@@ -358,6 +358,10 @@ func CsvFile(filepath string, tablename string) error {
 		Job_and_search_loader_jazz(records, tablename, filepath)
 		return nil
 	}
+	if tablename == "JOB_LIFECYCLE_JAZZ" && len(records) > 0 {
+		Jobs_LifecycleJazz(records, tablename, filepath)
+		return nil
+	}
 
 	if tablename == "JOBS_WORK_PARTIAL" && len(records) > 0 {
 		Job_and_search_loader_work(records, tablename, filepath)
@@ -5122,6 +5126,38 @@ func Jobs_LifecycleZoho(records []map[string]string, tablename string, filepath 
 			continue
 		}
 		lifecycle := models.JobLifeCycleZoho{
+			JobId:            id,
+			Job_state:        true,
+			FirstSeenAt:      seenAt,
+			LastSeenListedAt: seenAt,
+		}
+		res, err := AddNewRow(lifecycle, tablename)
+		switch {
+		case err != nil:
+			failed++
+			log.Printf("lifecycle insert failed job=%s: %v", id, err)
+		case res != 0:
+			existed++
+		default:
+			created++
+		}
+	}
+	log.Printf("%s: %d created, %d already tracked, %d failed", tablename, created, existed, failed)
+}
+func Jobs_LifecycleJazz(records []map[string]string, tablename string, filepath string) {
+	seenAt, err := fileTime(filepath)
+	if err != nil {
+		fmt.Println("bad filename timestamp", filepath, err)
+		return
+	}
+
+	created, existed, failed := 0, 0, 0
+	for _, record := range records {
+		id := strings.TrimSpace(record["job_id"])
+		if id == "" {
+			continue
+		}
+		lifecycle := models.JobLifeCycleJazz{
 			JobId:            id,
 			Job_state:        true,
 			FirstSeenAt:      seenAt,
