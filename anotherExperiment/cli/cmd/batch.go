@@ -317,12 +317,27 @@ func CsvFile(filepath string, tablename string) error {
 	}
 
 	if tablename == "COMPANY_ZOHO" && len(records) > 0 {
-		Company_Rip(records, tablename)
+		Company_Zoho(records, tablename)
+		return nil
+	}
+
+	if tablename == "JOBS_ZOHO" && len(records) > 0 {
+		Job_and_search_loader_jazz(records, tablename, filepath)
 		return nil
 	}
 
 	if tablename == "COMPANY_JAZZ" && len(records) > 0 {
-		Company_Rip(records, tablename)
+		Company_Jazz(records, tablename)
+		return nil
+	}
+
+	if tablename == "DEPARTMENT_JAZZ" && len(records) > 0 {
+		Department_Jazz(records)
+		return nil
+	}
+
+	if tablename == "JOBS_JAZZ" && len(records) > 0 {
+		Job_and_search_loader_jazz(records, tablename, filepath)
 		return nil
 	}
 
@@ -968,6 +983,15 @@ func ModelLoader(tablename string, record map[string]string) (interface{}, error
 
 	case "JOB_DESCRIPTIONS_BREZ":
 		return Jobs_DescriptionBrezLoader(record)
+
+	case "JOB_DESCRIPTIONS_PIN":
+		return Jobs_DescriptionPinLoader(record)
+
+	case "JOB_DESCRIPTIONS_JAZZ":
+		return Jobs_DescriptionJazzLoader(record)
+
+	case "JOB_DESCRIPTIONS_ZOHO":
+		return Jobs_DescriptionZohoLoader(record)
 
 	// case "JOB_DESCRIPTIONS_SMART":
 	// 	return Jobs_DescriptionSmartLoader(record)
@@ -5318,6 +5342,266 @@ func Job_and_search_loader_pin(records []map[string]string, tablename string, fi
 	}
 	return nil
 }
+
+func Jobs_DescriptionPinLoader(record map[string]string) (models.JobDescription_Pin, error) {
+
+	return models.JobDescription_Pin{
+		JobId:           record["job_id"],
+		DescriptionHtml: record["description_html"],
+	}, nil
+}
+
+func Company_JazzLoader(record map[string]string) (models.COMPANY_JAZZ, error) {
+	v := models.COMPANY_JAZZ{
+		Slug:        strings.ToLower(strings.TrimSpace(record["slug"])), // subdomain: DNS, case-insensitive
+		CustomerID:  strings.TrimSpace(record["customer_id"]),
+		CompanyName: strings.TrimSpace(record["company_name"]),
+		CompanyUrl:  record["company_url"],
+		PublicUrl:   record["job_board_public_url"],
+	}
+	if v.Slug == "" || v.CompanyName == "" {
+		return v, fmt.Errorf("company row missing slug or company_name: %v", record)
+	}
+	if len(v.CompanyName) > 128 { // company_name is VARCHAR(128)
+		v.CompanyName = v.CompanyName[:128]
+	}
+	return v, nil
+}
+
+func Company_Jazz(records []map[string]string, tablename string) {
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	for _, record := range records {
+		value, err := Company_JazzLoader(record)
+		if err != nil {
+			fmt.Println(ErrorHandler(err, "company loader"))
+			continue
+		}
+		// customer_id only comes through when a job page had a logo, so never blank it out.
+		_, err = db.Exec(`
+			INSERT INTO company_jazz (slug, customer_id, company_name, company_url, job_board_public_url)
+			VALUES ($1, $2, $3, $4, $5)
+			ON CONFLICT (slug) DO UPDATE SET
+				customer_id          = COALESCE(EXCLUDED.customer_id, company_jazz.customer_id),
+				company_name         = EXCLUDED.company_name,
+				company_url          = EXCLUDED.company_url,
+				job_board_public_url = EXCLUDED.job_board_public_url,
+				last_scanned_at      = NOW()`,
+			value.Slug, ns(value.CustomerID), value.CompanyName,
+			ns(value.CompanyUrl), ns(value.PublicUrl))
+		if err != nil {
+			fmt.Println("failed to insert company", value.Slug, ErrorHandler(err, "company insert"))
+			continue
+		}
+	}
+}
+
+func GetCompanyJazzID(db *sql.DB, slug string) (int, error) {
+	var id int
+	err := db.QueryRow(`SELECT company_id FROM company_jazz WHERE slug = $1`,
+		strings.ToLower(strings.TrimSpace(slug))).Scan(&id)
+	return id, err
+}
+
+func nb(s string) sql.NullBool {
+	b, err := strconv.ParseBool(strings.TrimSpace(s))
+	if err != nil {
+		return sql.NullBool{}
+	}
+	return sql.NullBool{Bool: b, Valid: true}
+}
+
+func Company_ZohoLoader(record map[string]string) (models.COMPANY_ZOHO, error) {
+	v := models.COMPANY_ZOHO{
+		Slug:         strings.TrimSpace(record["slug"]),
+		CompanyName:  strings.TrimSpace(record["company_name"]),
+		CompanyAbout: record["company_about"],
+		CompanyUrl:   record["company_url"],
+		PublicUrl:    record["job_board_public_url"],
+	}
+	if v.Slug == "" || v.CompanyName == "" {
+		return v, fmt.Errorf("company row missing slug or company_name: %v", record)
+	}
+	return v, nil
+}
+
+func Company_Zoho(records []map[string]string, tablename string) {
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	for _, record := range records {
+		value, err := Company_ZohoLoader(record)
+		if err != nil {
+			fmt.Println(ErrorHandler(err, "company loader"))
+			continue
+		}
+		_, err = db.Exec(`
+			INSERT INTO company_zoho (slug, company_name, company_about, company_url, job_board_public_url)
+			VALUES ($1, $2, $3, $4, $5)
+			ON CONFLICT (slug) DO UPDATE SET
+				company_name         = EXCLUDED.company_name,
+				company_about        = COALESCE(EXCLUDED.company_about, company_zoho.company_about),
+				company_url          = EXCLUDED.company_url,
+				job_board_public_url = EXCLUDED.job_board_public_url,
+				last_scanned_at      = NOW()`,
+			value.Slug, value.CompanyName, ns(value.CompanyAbout),
+			ns(value.CompanyUrl), ns(value.PublicUrl))
+		if err != nil {
+			fmt.Println("failed to insert company", value.Slug, ErrorHandler(err, "company insert"))
+			continue
+		}
+	}
+}
+
+func GetCompanyZohoID(db *sql.DB, slug string) (int, error) {
+	var id int
+	err := db.QueryRow(`SELECT company_id FROM company_zoho WHERE slug = $1`, slug).Scan(&id)
+	return id, err
+}
+
+func JobLoaderZoho(record map[string]string, companyID int) (models.JOBS_ZOHO, error) {
+	id := strings.TrimSpace(record["job_id"]) // numeric string; no lowercasing needed
+	v := models.JOBS_ZOHO{
+		JobID:         id,
+		Slug:          strings.TrimSpace(record["slug"]),
+		CompanyID:     companyID,
+		JobOpeningID:  ns(record["job_opening_id"]),
+		Title:         strings.TrimSpace(record["title"]),
+		CompanyName:   strings.TrimSpace(record["company_name"]),
+		JobUrl:        strings.TrimSpace(record["job_url"]),
+		JobType:       ns(record["job_type"]),
+		Industry:      ns(record["industry"]),
+		City:          ns(record["city"]),
+		State:         ns(record["state"]),
+		Country:       ns(record["country"]),
+		ZipCode:       ns(record["zip_code"]),
+		Location:      ns(record["location"]),
+		Remote:        nb(record["remote"]),
+		Salary:        ns(record["salary"]),
+		PublishedDate: ns(record["published_date"]),
+		ExtraFields:   nsJSON(record["extra_fields"], "extra_fields", id),
+	}
+	if v.JobID == "" || v.Title == "" || v.JobUrl == "" || v.CompanyName == "" {
+		return v, fmt.Errorf("job row missing job_id/title/job_url/company_name: %v", record)
+	}
+	return v, nil
+}
+
+func Job_and_search_loader_zoho(records []map[string]string, tablename string, filepath string) error {
+	db, err := ConnectDb()
+	if err != nil {
+		return ErrorHandler(err, "db conn error")
+	}
+	defer db.Close()
+
+	workflowID, ts, err := parseFilename(filepath)
+	if err != nil {
+		fmt.Println("error:", err)
+		return err
+	}
+	timestamp, err := parseTimestamp(ts)
+	if err != nil {
+		fmt.Println("bad timestamp parse")
+		return err
+	}
+
+	SearchWorkflow := models.SearchWorkflowZoho{
+		Workflow_id:      workflowID,
+		Run_at:           timestamp,
+		Total_jobs_found: 0,
+		Net_new_found:    0,
+	}
+	if _, err = AddNewRow(SearchWorkflow, "SEARCH_WORKFLOW_ZOHO"); err != nil {
+		fmt.Println("workflow insert failed:", err)
+		return err
+	}
+
+	FailedCount := 0
+	LinkFailedCount := 0
+	DuplicateCount := 0
+	companyIDs := map[string]int{}
+
+	for index, record := range records {
+		slug := strings.TrimSpace(record["slug"])
+		companyID, ok := companyIDs[slug]
+		if !ok {
+			companyID, err = GetCompanyZohoID(db, slug)
+			if err != nil {
+				fmt.Println("could not find companyId at index", index, slug, err)
+				FailedCount++
+				continue
+			}
+			companyIDs[slug] = companyID
+		}
+
+		value, err := JobLoaderZoho(record, companyID)
+		if err != nil {
+			fmt.Println("record not saved at index", index, ErrorHandler(err, "loader error"))
+			FailedCount++
+			continue
+		}
+
+		jobExisted, err := AddNewRow(value, "JOBS_ZOHO")
+		if err != nil {
+			fmt.Println("job insert failed", value.JobID, ErrorHandler(err, "insert error"))
+			FailedCount++
+			continue
+		}
+
+		if jobExisted == 0 {
+			lifecycle := models.JobLifeCycleZoho{
+				JobId:            value.JobID,
+				Job_state:        true,
+				FirstSeenAt:      timestamp,
+				LastSeenListedAt: timestamp,
+			}
+			if _, err := AddNewRow(lifecycle, "JOB_LIFECYCLE_ZOHO"); err != nil {
+				log.Printf("lifecycle insert failed job=%s: %v", value.JobID, err)
+			}
+		} else {
+			DuplicateCount++
+		}
+
+		link := models.JOB_SEARCH_TERM_ZOHO{
+			Job_id:      value.JobID,
+			Workflow_id: workflowID,
+			Is_new_job:  jobExisted == 0,
+		}
+		if _, err = AddNewRow(link, "JOB_SEARCH_TERM_ZOHO"); err != nil {
+			LinkFailedCount++
+			log.Printf("LINK INSERT FAILED workflow=%s job=%s: %v", workflowID, value.JobID, err)
+		}
+	}
+
+	log.Printf("workflow %s: %d records, %d duplicates, %d failed, %d link inserts failed",
+		workflowID, len(records), DuplicateCount, FailedCount, LinkFailedCount)
+
+	if err := RecountSearchWorkflow(db, "search_workflow_zoho", "job_search_term_zoho", workflowID); err != nil {
+		return ErrorHandler(err, "recount failed")
+	}
+	return nil
+}
+
+func Jobs_DescriptionZohoLoader(record map[string]string) (models.JobDescription_Zoho, error) {
+	v := models.JobDescription_Zoho{
+		JobId:           strings.TrimSpace(record["job_id"]),
+		DescriptionHtml: record["description_html"],
+	}
+	if v.JobId == "" {
+		return v, fmt.Errorf("description row missing job_id")
+	}
+	return v, nil
+}
+
 func Company_TailorLoader(record map[string]string) (models.COMPANY_TAILOR, error) {
 	v := models.COMPANY_TAILOR{
 		Slug:        strings.TrimSpace(record["slug"]),
@@ -5394,6 +5678,234 @@ func Company_Tailor(records []map[string]string, tablename string) {
 			continue
 		}
 	}
+}
+
+func Department_JazzLoader(record map[string]string, companyID int) (models.DEPARTMENT_JAZZ, error) {
+	v := models.DEPARTMENT_JAZZ{
+		Slug:           strings.ToLower(strings.TrimSpace(record["slug"])),
+		CompanyID:      companyID,
+		DepartmentName: strings.TrimSpace(record["department_name"]),
+		DepartmentTree: record["department_tree"],
+	}
+	if v.DepartmentName == "" {
+		return v, fmt.Errorf("department row missing department_name: %v", record)
+	}
+	return v, nil
+}
+
+func Department_Jazz(records []map[string]string) {
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	companyIDs := map[string]int{}
+	for index, record := range records {
+		slug := strings.ToLower(strings.TrimSpace(record["slug"]))
+		companyID, ok := companyIDs[slug]
+		if !ok {
+			companyID, err = GetCompanyJazzID(db, slug)
+			if err != nil {
+				fmt.Println("could not find company for department at index", index, slug, err)
+				continue
+			}
+			companyIDs[slug] = companyID
+		}
+		value, err := Department_JazzLoader(record, companyID)
+		if err != nil {
+			fmt.Println(ErrorHandler(err, "department loader"))
+			continue
+		}
+		_, err = db.Exec(`
+			INSERT INTO department_jazz (company_id, slug, department_name, department_tree)
+			VALUES ($1, $2, $3, $4)
+			ON CONFLICT (company_id, department_name) DO UPDATE SET
+				slug            = COALESCE(department_jazz.slug, EXCLUDED.slug),
+				department_tree = COALESCE(EXCLUDED.department_tree, department_jazz.department_tree)`,
+			value.CompanyID, ns(value.Slug), value.DepartmentName,
+			nsJSON(value.DepartmentTree, "department_tree", value.DepartmentName))
+		if err != nil {
+			fmt.Println("failed to insert department", value.DepartmentName, ErrorHandler(err, "department insert"))
+		}
+	}
+}
+
+var employmentTypes = map[string]string{
+	"FULL_TIME":  "Full Time",
+	"PART_TIME":  "Part Time",
+	"CONTRACTOR": "Contract",
+	"CONTRACT":   "Contract",
+	"TEMPORARY":  "Temporary",
+	"INTERN":     "Internship",
+	"INTERNSHIP": "Internship",
+	"PER_DIEM":   "Per Diem",
+	"VOLUNTEER":  "Volunteer",
+	"SEASONAL":   "Seasonal",
+	"OTHER":      "Other",
+}
+
+func normEmploymentType(s string) string {
+	s = strings.TrimSpace(s)
+	key := strings.ToUpper(strings.ReplaceAll(strings.ReplaceAll(s, " ", "_"), "-", "_"))
+	if v, ok := employmentTypes[key]; ok {
+		return v
+	}
+	return s
+}
+
+func JobLoaderJazz(record map[string]string, companyID int) (models.JOBS_JAZZ, error) {
+	// NOT lowercased: JazzHR board ids are mixed-case (eOp8Vh876S) and the lambda's
+	// lifecycle diff compares them exactly. Lowercasing would mark every job dead + new.
+	id := strings.TrimSpace(record["job_id"])
+	slug := strings.ToLower(strings.TrimSpace(record["slug"]))
+	v := models.JOBS_JAZZ{
+		JobID:          id,
+		Title:          strings.TrimSpace(record["title"]),
+		CompanyID:      companyID,
+		Slug:           slug,
+		JazzJobID:      ns(strings.TrimSpace(record["jazz_job_id"])),
+		Location:       nsJSON(record["location"], "location", id),
+		CompanyName:    strings.TrimSpace(record["company_name"]),
+		JobUrl:         strings.TrimSpace(record["job_url"]),
+		ApiEndpoint:    ns("https://app.jazz.co/feeds/export/jobs/" + slug),
+		Department:     ns(strings.TrimSpace(record["department"])),
+		EmploymentType: ns(normEmploymentType(record["employment_type"])),
+		Experience:     ns(strings.TrimSpace(record["experience"])),
+		Salary:         nsJSON(record["salary"], "salary", id),
+		PublishedDate:  ns(strings.TrimSpace(record["published_date"])),
+	}
+	if len(v.CompanyName) > 128 {
+		v.CompanyName = v.CompanyName[:128]
+	}
+	if v.JobID == "" || v.Title == "" || v.JobUrl == "" || v.CompanyName == "" {
+		return v, fmt.Errorf("job row missing job_id/title/job_url/company_name: %v", record)
+	}
+	return v, nil
+}
+
+func ensureDepartmentJazz(db *sql.DB, companyID int, slug, name string) error {
+	name = strings.TrimSpace(name)
+	if name == "" {
+		return nil
+	}
+	_, err := db.Exec(`
+		INSERT INTO department_jazz (company_id, slug, department_name)
+		VALUES ($1, $2, $3)
+		ON CONFLICT (company_id, department_name) DO NOTHING`, companyID, ns(slug), name)
+	return err
+}
+
+func Job_and_search_loader_jazz(records []map[string]string, tablename string, filepath string) error {
+	db, err := ConnectDb()
+	if err != nil {
+		return ErrorHandler(err, "db conn error")
+	}
+	defer db.Close()
+
+	workflowID, ts, err := parseFilename(filepath)
+	if err != nil {
+		fmt.Println("error:", err)
+		return err
+	}
+	timestamp, err := parseTimestamp(ts)
+	if err != nil {
+		fmt.Println("bad timestamp parse")
+		return err
+	}
+
+	SearchWorkflow := models.SearchWorkflowJazz{
+		Workflow_id:      workflowID,
+		Run_at:           timestamp,
+		Total_jobs_found: 0,
+		Net_new_found:    0,
+	}
+	if _, err = AddNewRow(SearchWorkflow, "SEARCH_WORKFLOW_JAZZ"); err != nil {
+		fmt.Println("workflow insert failed:", err)
+		return err
+	}
+
+	FailedCount := 0
+	LinkFailedCount := 0
+	DuplicateCount := 0
+	companyIDs := map[string]int{}
+
+	for index, record := range records {
+		slug := strings.ToLower(strings.TrimSpace(record["slug"]))
+		companyID, ok := companyIDs[slug]
+		if !ok {
+			companyID, err = GetCompanyJazzID(db, slug)
+			if err != nil {
+				fmt.Println("could not find companyId at index", index, slug, err)
+				FailedCount++
+				continue
+			}
+			companyIDs[slug] = companyID
+		}
+
+		if err := ensureDepartmentJazz(db, companyID, slug, record["department"]); err != nil {
+			// not fatal: the job row carries the department name itself
+			log.Printf("department upsert failed at index %d: %v", index, err)
+		}
+
+		value, err := JobLoaderJazz(record, companyID)
+		if err != nil {
+			fmt.Println("record not saved at index", index, ErrorHandler(err, "loader error"))
+			FailedCount++
+			continue
+		}
+
+		jobExisted, err := AddNewRow(value, "JOBS_JAZZ")
+		if err != nil {
+			fmt.Println("job insert failed", value.JobID, ErrorHandler(err, "insert error"))
+			FailedCount++
+			continue
+		}
+
+		if jobExisted == 0 {
+			lifecycle := models.JobLifeCycleJazz{
+				JobId:            value.JobID,
+				Job_state:        true,
+				FirstSeenAt:      timestamp,
+				LastSeenListedAt: timestamp,
+			}
+			if _, err := AddNewRow(lifecycle, "JOB_LIFECYCLE_JAZZ"); err != nil {
+				log.Printf("lifecycle insert failed job=%s: %v", value.JobID, err)
+			}
+		} else {
+			DuplicateCount++
+		}
+
+		JobSearchWorkflow := models.JOB_SEARCH_TERM_JAZZ{
+			Job_id:      value.JobID,
+			Workflow_id: workflowID,
+			Is_new_job:  jobExisted == 0,
+		}
+		if _, err = AddNewRow(JobSearchWorkflow, "JOB_SEARCH_TERM_JAZZ"); err != nil {
+			LinkFailedCount++
+			log.Printf("LINK INSERT FAILED workflow=%s job=%s: %v", workflowID, value.JobID, err)
+		}
+	}
+
+	log.Printf("workflow %s: %d records, %d duplicates, %d failed, %d link inserts failed",
+		workflowID, len(records), DuplicateCount, FailedCount, LinkFailedCount)
+
+	if err := RecountSearchWorkflow(db, "search_workflow_jazz", "job_search_term_jazz", workflowID); err != nil {
+		return ErrorHandler(err, "recount failed")
+	}
+	return nil
+}
+
+func Jobs_DescriptionJazzLoader(record map[string]string) (models.JobDescription_Jazz, error) {
+	v := models.JobDescription_Jazz{
+		JobId:           strings.TrimSpace(record["job_id"]), // same case rule as jobs
+		DescriptionHtml: record["description_html"],
+	}
+	if v.JobId == "" {
+		return v, fmt.Errorf("description row missing job_id")
+	}
+	return v, nil
 }
 
 // Jobs: AddNewRow for jobs, workflow and search-term rows.

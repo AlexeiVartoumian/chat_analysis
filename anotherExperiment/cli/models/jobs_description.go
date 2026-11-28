@@ -88,3 +88,18 @@ type JobDescription_Brez struct {
 	JobId           string `json:"job_id" db:"job_id"`
 	DescriptionHtml string `json:"description_html" db:"description_html"`
 }
+
+type JobDescription_Pin struct {
+	JobId           string `json:"job_id" db:"job_id"`
+	DescriptionHtml string `json:"description_html" db:"description_html"`
+}
+
+type JobDescription_Jazz struct {
+	JobId           string `json:"job_id" db:"job_id"`
+	DescriptionHtml string `json:"description_html" db:"description_html"`
+}
+
+type JobDescription_Zoho struct {
+	JobId           string `json:"job_id" db:"job_id"`
+	DescriptionHtml string `json:"description_html" db:"description_html"`
+}

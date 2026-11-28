@@ -207,6 +207,44 @@ type JOBS_PIN struct {
 	Deadline       sql.NullString `json:"deadline" db:"deadline"`             // ISO string
 }
 
+type JOBS_JAZZ struct {
+	JobID          string         `json:"job_id" db:"job_id"` // board id from the url, CASE-SENSITIVE
+	Title          string         `json:"title" db:"title"`
+	CompanyID      int            `db:"company_id"`
+	Slug           string         `json:"slug" db:"slug"`
+	JazzJobID      sql.NullString `json:"jazz_job_id" db:"jazz_job_id"` // job_YYYYMMDDhhmmss_XXXX
+	Location       sql.NullString `json:"location" db:"location"`       // JSON text -> JSONB
+	CompanyName    string         `json:"company_name" db:"company_name"`
+	JobUrl         string         `json:"job_url" db:"job_url"`
+	ApiEndpoint    sql.NullString `json:"api_endpoint" db:"api_endpoint"` // company XML feed
+	Department     sql.NullString `json:"department" db:"department"`
+	EmploymentType sql.NullString `json:"employment_type" db:"employment_type"`
+	Experience     sql.NullString `json:"experience" db:"experience"`
+	Salary         sql.NullString `json:"salary" db:"salary"` // JSON text -> JSONB
+	PublishedDate  sql.NullString `json:"published_date" db:"published_date"`
+}
+
+type JOBS_ZOHO struct {
+	JobID         string         `json:"job_id" db:"job_id"` // Zoho record id, numeric string
+	Slug          string         `json:"slug"`               // resolved to company_id, not stored
+	CompanyID     int            `db:"company_id"`
+	JobOpeningID  sql.NullString `json:"job_opening_id" db:"job_opening_id"` // per-account "10204"
+	Title         string         `json:"title" db:"title"`
+	CompanyName   string         `json:"company_name" db:"company_name"`
+	JobUrl        string         `json:"job_url" db:"job_url"`
+	JobType       sql.NullString `json:"job_type" db:"job_type"`
+	Industry      sql.NullString `json:"industry" db:"industry"`
+	City          sql.NullString `json:"city" db:"city"`
+	State         sql.NullString `json:"state" db:"state"`
+	Country       sql.NullString `json:"country" db:"country"`
+	ZipCode       sql.NullString `json:"zip_code" db:"zip_code"`
+	Location      sql.NullString `json:"location" db:"location"`
+	Remote        sql.NullBool   `json:"remote" db:"remote"`
+	Salary        sql.NullString `json:"salary" db:"salary"`
+	PublishedDate sql.NullString `json:"published_date" db:"published_date"` // "2026-11-19" -> DATE
+	ExtraFields   sql.NullString `json:"extra_fields" db:"extra_fields"`     // JSON text -> JSONB
+}
+
 type JOBS_TAILOR struct {
 	JobID          string         `json:"job_id" db:"job_id"`
 	Slug           string         `json:"slug"` // resolved to company_id

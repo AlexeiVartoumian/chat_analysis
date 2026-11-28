@@ -119,6 +119,14 @@ type COMPANY_PIN struct {
 	PublicUrl    string `json:"job_board_public_url" db:"job_board_public_url"`
 }
 
+type COMPANY_JAZZ struct {
+	Slug        string `json:"slug" db:"slug"`               // applytojob subdomain, UNIQUE
+	CustomerID  string `json:"customer_id" db:"customer_id"` // customer_YYYYMMDDhhmmss_XXXX, "" -> NULL
+	CompanyName string `json:"company_name" db:"company_name"`
+	CompanyUrl  string `json:"company_url" db:"company_url"`
+	PublicUrl   string `json:"job_board_public_url" db:"job_board_public_url"` // XML feed url
+}
+
 type COMPANY_TAILOR struct {
 	Slug        string `json:"slug" db:"slug"`
 	CompanyName string `json:"company_name" db:"company_name"`
@@ -167,4 +175,19 @@ type DEPARTMENT_PIN struct {
 	CompanyID      int    `db:"company_id"`
 	DepartmentName string `json:"department_name" db:"department_name"`
 	DepartmentTree string `json:"department_tree" db:"department_tree"` // JSON text, "" -> NULL
+}
+
+type DEPARTMENT_JAZZ struct {
+	Slug           string `json:"slug" db:"slug"` // resolved to company_id
+	CompanyID      int    `db:"company_id"`
+	DepartmentName string `json:"department_name" db:"department_name"`
+	DepartmentTree string `json:"department_tree" db:"department_tree"` // always "" for JazzHR -> NULL
+}
+
+type COMPANY_ZOHO struct {
+	Slug         string `json:"slug" db:"slug"`
+	CompanyName  string `json:"company_name" db:"company_name"`
+	CompanyAbout string `json:"company_about" db:"company_about"` // "" -> NULL
+	CompanyUrl   string `json:"company_url" db:"company_url"`
+	PublicUrl    string `json:"job_board_public_url" db:"job_board_public_url"`
 }
