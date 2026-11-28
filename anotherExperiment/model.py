@@ -2366,6 +2366,8 @@ def create_tables(conn) -> None:
                 zip_code                 TEXT,  
                 salary                  TEXT,
                 remote                  TEXT,
+                job_opening_id          TEXT,
+                location       TEXT;
                 published_date          TIMESTAMPTZ,
                 
                 
