@@ -339,7 +339,7 @@ func CsvFile(filepath string, tablename string) error {
 		Job_and_search_loader_zoho(records, tablename, filepath)
 		return nil
 	}
-	if tablename == "JOB_LIFECYCLE_ZOZHO" && len(records) > 0 {
+	if tablename == "JOB_LIFECYCLE_ZOHO" && len(records) > 0 {
 		Jobs_LifecycleZoho(records, tablename, filepath)
 		return nil
 	}
