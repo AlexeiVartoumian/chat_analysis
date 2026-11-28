@@ -4977,7 +4977,7 @@ func Job_and_search_loader_rip(records []map[string]string, tablename string, fi
 			lifecycle := models.JobLifeCycleRip{
 				JobId:            value.JobID,
 				Job_state:        true,
-				FirstSeenAt:      timestamp, // when the scrape ran (from the filename)
+				FirstSeenAt:      timestamp,
 				LastSeenListedAt: timestamp,
 			}
 			if _, err := AddNewRow(lifecycle, "JOB_LIFECYCLE_RIP"); err != nil {
@@ -5124,7 +5124,7 @@ func Jobs_LifecycleZoho(records []map[string]string, tablename string, filepath 
 		lifecycle := models.JobLifeCycleZoho{
 			JobId:            id,
 			Job_state:        true,
-			FirstSeenAt:      seenAt, // when the scrape ran (from the filename)
+			FirstSeenAt:      seenAt,
 			LastSeenListedAt: seenAt,
 		}
 		res, err := AddNewRow(lifecycle, tablename)
@@ -5397,7 +5397,7 @@ func Job_and_search_loader_pin(records []map[string]string, tablename string, fi
 			lifecycle := models.JobLifeCyclePin{
 				JobId:            value.JobID,
 				Job_state:        true,
-				FirstSeenAt:      timestamp, // when the scrape ran (from the filename)
+				FirstSeenAt:      timestamp,
 				LastSeenListedAt: timestamp,
 			}
 			if _, err := AddNewRow(lifecycle, "JOB_LIFECYCLE_PIN"); err != nil {
