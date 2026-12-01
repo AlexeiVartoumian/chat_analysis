@@ -293,13 +293,6 @@ func MainRouter(authMiddleware *auth.AuthMiddleware, h *handlers.Handler) *http.
 		http.HandlerFunc(h.SendHomeLifecycle),
 	))
 
-	mux.Handle("POST /seekhome", authMiddleware.Authenticate(models.ScopeAdmin)(
-		http.HandlerFunc(h.SendHome),
-	))
-	mux.Handle("POST /sendhomelifecycle", authMiddleware.Authenticate(models.ScopeAdmin)(
-		http.HandlerFunc(h.SendHomeLifecycle),
-	))
-
 	mux.Handle("POST /seekpers", authMiddleware.Authenticate(models.ScopeAdmin)(
 		http.HandlerFunc(h.SendPers),
 	))
