@@ -85,3 +85,33 @@ type PinLifecycle struct {
 	CompanyURL string   `json:"company_apply_url"`
 	JobIDs     []string `json:"job_ids"`
 }
+
+type ViteLifecycle struct {
+	CompanyId  int      `json:"company_id,omitempty" db:"company_id"`
+	CompanyURL string   `json:"company_apply_url"`
+	JobIDs     []string `json:"job_ids"`
+}
+
+type GemLifecycle struct {
+	CompanyId  int      `json:"company_id,omitempty" db:"company_id"`
+	CompanyURL string   `json:"company_apply_url"`
+	JobIDs     []string `json:"job_ids"`
+}
+
+type HomeLifecycle struct {
+	CompanyId  int      `json:"company_id,omitempty" db:"company_id"`
+	CompanyURL string   `json:"company_apply_url"`
+	JobIDs     []string `json:"job_ids"`
+}
+
+type PersLifecycle struct {
+	CompanyId  int      `json:"company_id,omitempty" db:"company_id"`
+	CompanyURL string   `json:"company_apply_url"`
+	JobIDs     []string `json:"job_ids"`
+}
+
+type DovLifecycle struct {
+	CompanyId  int      `json:"company_id,omitempty" db:"company_id"`
+	CompanyURL string   `json:"company_apply_url"`
+	JobIDs     []string `json:"job_ids"`
+}

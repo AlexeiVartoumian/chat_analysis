@@ -265,5 +265,46 @@ func MainRouter(authMiddleware *auth.AuthMiddleware, h *handlers.Handler) *http.
 		http.HandlerFunc(h.SendPinLifecycle),
 	))
 
+	mux.Handle("POST /seekvite", authMiddleware.Authenticate(models.ScopeAdmin)(
+		http.HandlerFunc(h.SendVite),
+	))
+	mux.Handle("POST /sendvitelifecycle", authMiddleware.Authenticate(models.ScopeAdmin)(
+		http.HandlerFunc(h.SendViteLifecycle),
+	))
+
+	mux.Handle("POST /seekdov", authMiddleware.Authenticate(models.ScopeAdmin)(
+		http.HandlerFunc(h.SendDov),
+	))
+	mux.Handle("POST /senddovelifecycle", authMiddleware.Authenticate(models.ScopeAdmin)(
+		http.HandlerFunc(h.SendDovLifecycle),
+	))
+
+	mux.Handle("POST /seekgem", authMiddleware.Authenticate(models.ScopeAdmin)(
+		http.HandlerFunc(h.SendGem),
+	))
+	mux.Handle("POST /sendgemlifecycle", authMiddleware.Authenticate(models.ScopeAdmin)(
+		http.HandlerFunc(h.SendGemLifecycle),
+	))
+
+	mux.Handle("POST /seekhome", authMiddleware.Authenticate(models.ScopeAdmin)(
+		http.HandlerFunc(h.SendHome),
+	))
+	mux.Handle("POST /sendhomelifecycle", authMiddleware.Authenticate(models.ScopeAdmin)(
+		http.HandlerFunc(h.SendHomeLifecycle),
+	))
+
+	mux.Handle("POST /seekhome", authMiddleware.Authenticate(models.ScopeAdmin)(
+		http.HandlerFunc(h.SendHome),
+	))
+	mux.Handle("POST /sendhomelifecycle", authMiddleware.Authenticate(models.ScopeAdmin)(
+		http.HandlerFunc(h.SendHomeLifecycle),
+	))
+
+	mux.Handle("POST /seekpers", authMiddleware.Authenticate(models.ScopeAdmin)(
+		http.HandlerFunc(h.SendPers),
+	))
+	mux.Handle("POST /sendperslifecycle", authMiddleware.Authenticate(models.ScopeAdmin)(
+		http.HandlerFunc(h.SendPersLifecycle),
+	))
 	return mux
 }
