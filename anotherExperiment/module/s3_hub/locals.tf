@@ -54,4 +54,19 @@ locals{
 
     s3_bucket_name_output_jazz_cache = var.s3_bucket_name_output_jazz_cache
     s3_bucket_name_output_jazz_store = var.s3_bucket_name_output_jazz_store
+
+    s3_bucket_name_output_dov_cache = var.s3_bucket_name_output_dov_cache
+    s3_bucket_name_output_dov_store = var.s3_bucket_name_output_dov_store
+
+    s3_bucket_name_output_home_cache = var.s3_bucket_name_output_home_cache
+    s3_bucket_name_output_home_store = var.s3_bucket_name_output_home_store
+
+    s3_bucket_name_output_gem_cache = var.s3_bucket_name_output_gem_cache
+    s3_bucket_name_output_gem_store = var.s3_bucket_name_output_gem_store
+
+    s3_bucket_name_output_vite_cache = var.s3_bucket_name_output_vite_cache
+    s3_bucket_name_output_vite_store = var.s3_bucket_name_output_vite_store
+
+    s3_bucket_name_output_pers_cache = var.s3_bucket_name_output_pers_cache
+    s3_bucket_name_output_pers_store = var.s3_bucket_name_output_pers_store
 }

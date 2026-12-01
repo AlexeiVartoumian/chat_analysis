@@ -263,3 +263,78 @@ output "coordinator_jazz_sqs_queue_name" {
     description = "sqs_queue_name"
     value = aws_sqs_queue.sqs_hub_requests_jazz.name
 }
+
+output "coordinator_dov_sqs_queue_arn" {
+    description = "sqs arn"
+    value = aws_sqs_queue.sqs_hub_requests_dov.arn   
+}
+
+output "coordinator_dov_sqs_queue_id" {
+    description = "sqs arn"
+    value = aws_sqs_queue.sqs_hub_requests_dov.id  
+}
+
+output "coordinator_dov_sqs_queue_name" {
+    description = "sqs_queue_name"
+    value = aws_sqs_queue.sqs_hub_requests_dov.name
+}
+
+output "coordinator_gem_sqs_queue_arn" {
+    description = "sqs arn"
+    value = aws_sqs_queue.sqs_hub_requests_gem.arn   
+}
+
+output "coordinator_gem_sqs_queue_id" {
+    description = "sqs arn"
+    value = aws_sqs_queue.sqs_hub_requests_gem.id  
+}
+
+output "coordinator_gem_sqs_queue_name" {
+    description = "sqs_queue_name"
+    value = aws_sqs_queue.sqs_hub_requests_gem.name
+}
+
+output "coordinator_vite_sqs_queue_arn" {
+    description = "sqs arn"
+    value = aws_sqs_queue.sqs_hub_requests_vite.arn   
+}
+
+output "coordinator_vite_sqs_queue_id" {
+    description = "sqs arn"
+    value = aws_sqs_queue.sqs_hub_requests_vite.id  
+}
+
+output "coordinator_vite_sqs_queue_name" {
+    description = "sqs_queue_name"
+    value = aws_sqs_queue.sqs_hub_requests_vite.name
+}
+
+output "coordinator_home_sqs_queue_arn" {
+    description = "sqs arn"
+    value = aws_sqs_queue.sqs_hub_requests_home.arn   
+}
+
+output "coordinator_home_sqs_queue_id" {
+    description = "sqs arn"
+    value = aws_sqs_queue.sqs_hub_requests_home.id  
+}
+
+output "coordinator_home_sqs_queue_name" {
+    description = "sqs_queue_name"
+    value = aws_sqs_queue.sqs_hub_requests_home.name
+}
+
+output "coordinator_pers_sqs_queue_arn" {
+    description = "sqs arn"
+    value = aws_sqs_queue.sqs_hub_requests_pers.arn   
+}
+
+output "coordinator_pers_sqs_queue_id" {
+    description = "sqs arn"
+    value = aws_sqs_queue.sqs_hub_requests_pers.id  
+}
+
+output "coordinator_pers_sqs_queue_name" {
+    description = "sqs_queue_name"
+    value = aws_sqs_queue.sqs_hub_requests_pers.name
+}

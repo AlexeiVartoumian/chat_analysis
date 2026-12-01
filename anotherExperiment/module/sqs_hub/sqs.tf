@@ -215,6 +215,65 @@ resource "aws_sqs_queue" "sqs_hub_requests_jazz" {
   }
 }
 
+resource "aws_sqs_queue" "sqs_hub_requests_dov" {
+  name                      = "workflow-cordinator-dov"
+  delay_seconds             = 90
+  max_message_size          = 2048
+  message_retention_seconds = 86400
+  receive_wait_time_seconds = 10
+  visibility_timeout_seconds = 1500
+  tags = {
+    Environment = "production"
+  }
+}
+
+resource "aws_sqs_queue" "sqs_hub_requests_gem" {
+  name                      = "workflow-cordinator-gem"
+  delay_seconds             = 90
+  max_message_size          = 2048
+  message_retention_seconds = 86400
+  receive_wait_time_seconds = 10
+  visibility_timeout_seconds = 1500
+  tags = {
+    Environment = "production"
+  }
+}
+
+resource "aws_sqs_queue" "sqs_hub_requests_vite" {
+  name                      = "workflow-cordinator-vite"
+  delay_seconds             = 90
+  max_message_size          = 2048
+  message_retention_seconds = 86400
+  receive_wait_time_seconds = 10
+  visibility_timeout_seconds = 1500
+  tags = {
+    Environment = "production"
+  }
+}
+
+resource "aws_sqs_queue" "sqs_hub_requests_home" {
+  name                      = "workflow-cordinator-home"
+  delay_seconds             = 90
+  max_message_size          = 2048
+  message_retention_seconds = 86400
+  receive_wait_time_seconds = 10
+  visibility_timeout_seconds = 1500
+  tags = {
+    Environment = "production"
+  }
+}
+
+resource "aws_sqs_queue" "sqs_hub_requests_pers" {
+  name                      = "workflow-cordinator-pers"
+  delay_seconds             = 90
+  max_message_size          = 2048
+  message_retention_seconds = 86400
+  receive_wait_time_seconds = 10
+  visibility_timeout_seconds = 1500
+  tags = {
+    Environment = "production"
+  }
+}
 
 
 
@@ -360,5 +419,45 @@ resource "aws_sqs_queue_policy" "sqs_hub_requests_jazz"{
     policy = templatefile("${path.module}/sqs_access.tpl" ,{
         aws_account  = data.aws_caller_identity.current.account_id
         sqs_queuename  = aws_sqs_queue.sqs_hub_requests_jazz.name
+    })
+}
+
+resource "aws_sqs_queue_policy" "sqs_hub_requests_dov"{
+    queue_url = aws_sqs_queue.sqs_hub_requests_dov.id
+    policy = templatefile("${path.module}/sqs_access.tpl" ,{
+        aws_account  = data.aws_caller_identity.current.account_id
+        sqs_queuename  = aws_sqs_queue.sqs_hub_requests_dov.name
+    })
+}
+
+resource "aws_sqs_queue_policy" "sqs_hub_requests_gem"{
+    queue_url = aws_sqs_queue.sqs_hub_requests_gem.id
+    policy = templatefile("${path.module}/sqs_access.tpl" ,{
+        aws_account  = data.aws_caller_identity.current.account_id
+        sqs_queuename  = aws_sqs_queue.sqs_hub_requests_gem.name
+    })
+}
+
+resource "aws_sqs_queue_policy" "sqs_hub_requests_vite"{
+    queue_url = aws_sqs_queue.sqs_hub_requests_vite.id
+    policy = templatefile("${path.module}/sqs_access.tpl" ,{
+        aws_account  = data.aws_caller_identity.current.account_id
+        sqs_queuename  = aws_sqs_queue.sqs_hub_requests_vite.name
+    })
+}
+
+resource "aws_sqs_queue_policy" "sqs_hub_requests_home"{
+    queue_url = aws_sqs_queue.sqs_hub_requests_home.id
+    policy = templatefile("${path.module}/sqs_access.tpl" ,{
+        aws_account  = data.aws_caller_identity.current.account_id
+        sqs_queuename  = aws_sqs_queue.sqs_hub_requests_home.name
+    })
+}
+
+resource "aws_sqs_queue_policy" "sqs_hub_requests_pers"{
+    queue_url = aws_sqs_queue.sqs_hub_requests_pers.id
+    policy = templatefile("${path.module}/sqs_access.tpl" ,{
+        aws_account  = data.aws_caller_identity.current.account_id
+        sqs_queuename  = aws_sqs_queue.sqs_hub_requests_pers.name
     })
 }

@@ -175,3 +175,43 @@ resource "aws_s3_bucket" "output_store_jazz_cache" {
 resource "aws_s3_bucket" "output_store_jazz_store" {
     bucket = "${local.s3_bucket_name_output_jazz_store }-${data.aws_caller_identity.current.account_id}"
 }
+
+resource "aws_s3_bucket" "output_store_dov_cache" {
+    bucket = "${local.s3_bucket_name_output_dov_cache}-${data.aws_caller_identity.current.account_id}"
+}
+
+resource "aws_s3_bucket" "output_store_dov_store" {
+    bucket = "${local.s3_bucket_name_output_dov_store }-${data.aws_caller_identity.current.account_id}"
+}
+
+resource "aws_s3_bucket" "output_store_gem_cache" {
+    bucket = "${local.s3_bucket_name_output_gem_cache}-${data.aws_caller_identity.current.account_id}"
+}
+
+resource "aws_s3_bucket" "output_store_gem_store" {
+    bucket = "${local.s3_bucket_name_output_gem_store }-${data.aws_caller_identity.current.account_id}"
+}
+
+resource "aws_s3_bucket" "output_store_home_cache" {
+    bucket = "${local.s3_bucket_name_output_home_cache}-${data.aws_caller_identity.current.account_id}"
+}
+
+resource "aws_s3_bucket" "output_store_home_store" {
+    bucket = "${local.s3_bucket_name_output_home_store }-${data.aws_caller_identity.current.account_id}"
+}
+
+resource "aws_s3_bucket" "output_store_pers_cache" {
+    bucket = "${local.s3_bucket_name_output_pers_cache}-${data.aws_caller_identity.current.account_id}"
+}
+
+resource "aws_s3_bucket" "output_store_pers_store" {
+    bucket = "${local.s3_bucket_name_output_pers_store }-${data.aws_caller_identity.current.account_id}"
+}
+
+resource "aws_s3_bucket" "output_store_vite_cache" {
+    bucket = "${local.s3_bucket_name_output_vite_cache}-${data.aws_caller_identity.current.account_id}"
+}
+
+resource "aws_s3_bucket" "output_store_vite_store" {
+    bucket = "${local.s3_bucket_name_output_vite_store }-${data.aws_caller_identity.current.account_id}"
+}

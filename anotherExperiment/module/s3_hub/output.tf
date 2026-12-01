@@ -533,3 +533,148 @@ output "s3_bucket_output_jazz_store_name" {
     description = "s3 bucket file"
     value = aws_s3_bucket.output_store_jazz_store.bucket
 }
+
+output "s3_bucket_output_dov_cache_arn" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_dov_cache.arn
+}
+output "s3_bucket_output_dov_cache_id" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_dov_cache.id
+}
+
+output "s3_bucket_output_dov_cache_name" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_dov_cache.bucket
+}
+
+
+output "s3_bucket_output_dov_store_arn" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_dov_store.arn
+}
+output "s3_bucket_output_dov_store_id" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_dov_store.id
+}
+
+output "s3_bucket_output_dov_store_name" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_dov_store.bucket
+}
+
+output "s3_bucket_output_vite_cache_arn" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_vite_cache.arn
+}
+output "s3_bucket_output_vite_cache_id" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_vite_cache.id
+}
+
+output "s3_bucket_output_vite_cache_name" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_vite_cache.bucket
+}
+
+
+output "s3_bucket_output_vite_store_arn" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_vite_store.arn
+}
+output "s3_bucket_output_vite_store_id" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_vite_store.id
+}
+
+output "s3_bucket_output_vite_store_name" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_vite_store.bucket
+}
+
+output "s3_bucket_output_gem_cache_arn" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_gem_cache.arn
+}
+output "s3_bucket_output_gem_cache_id" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_gem_cache.id
+}
+
+output "s3_bucket_output_gem_cache_name" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_gem_cache.bucket
+}
+
+
+output "s3_bucket_output_gem_store_arn" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_gem_store.arn
+}
+output "s3_bucket_output_gem_store_id" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_gem_store.id
+}
+
+output "s3_bucket_output_gem_store_name" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_gem_store.bucket
+}
+
+output "s3_bucket_output_pers_cache_arn" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_pers_cache.arn
+}
+output "s3_bucket_output_pers_cache_id" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_pers_cache.id
+}
+
+output "s3_bucket_output_pers_cache_name" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_pers_cache.bucket
+}
+
+
+output "s3_bucket_output_pers_store_arn" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_pers_store.arn
+}
+output "s3_bucket_output_pers_store_id" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_pers_store.id
+}
+
+output "s3_bucket_output_pers_store_name" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_pers_store.bucket
+}
+
+output "s3_bucket_output_home_cache_arn" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_home_cache.arn
+}
+output "s3_bucket_output_home_cache_id" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_home_cache.id
+}
+
+output "s3_bucket_output_home_cache_name" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_home_cache.bucket
+}
+
+
+output "s3_bucket_output_home_store_arn" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_home_store.arn
+}
+output "s3_bucket_output_home_store_id" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_home_store.id
+}
+
+output "s3_bucket_output_home_store_name" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_home_store.bucket
+}

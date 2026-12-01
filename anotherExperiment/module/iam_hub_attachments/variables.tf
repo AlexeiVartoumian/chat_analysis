@@ -134,6 +134,25 @@ variable sqs_coordinator_arn_jazz {
     type = string
 }
 
+variable sqs_coordinator_arn_dov {
+    type = string
+}
+
+variable sqs_coordinator_arn_vite {
+    type = string
+}
+
+variable sqs_coordinator_arn_gem {
+    type = string
+}
+
+variable sqs_coordinator_arn_home {
+    type = string
+}
+
+variable sqs_coordinator_arn_pers {
+    type = string
+}
 
 variable s3_output_bucket_ash_cache_arn {
     type =string
@@ -296,5 +315,50 @@ variable s3_output_bucket_tailor_cache_arn {
 
  
  variable s3_output_bucket_jazz_store_arn{
+    type = string
+ }
+
+variable s3_output_bucket_dov_cache_arn {
+    type = string
+}
+
+ 
+ variable s3_output_bucket_dov_store_arn{
+    type = string
+ }
+
+ variable s3_output_bucket_vite_cache_arn {
+    type = string
+}
+
+ 
+ variable s3_output_bucket_vite_store_arn{
+    type = string
+ }
+
+  variable s3_output_bucket_gem_cache_arn {
+    type = string
+}
+
+ 
+ variable s3_output_bucket_gem_store_arn{
+    type = string
+ }
+
+   variable s3_output_bucket_home_cache_arn {
+    type = string
+}
+
+ 
+ variable s3_output_bucket_home_store_arn{
+    type = string
+ }
+
+variable s3_output_bucket_pers_cache_arn {
+    type = string
+}
+
+ 
+ variable s3_output_bucket_pers_store_arn{
     type = string
  }

@@ -62,6 +62,16 @@ module "lambda_hub"{
     sqs_coordinator_jazz_sqs_queue_id = module.sqs_hub.coordinator_jazz_sqs_queue_id
     sqs_cordinator_rip_arn = module.sqs_hub.coordinator_rip_sqs_queue_arn
     sqs_coordinator_rip_sqs_queue_id = module.sqs_hub.coordinator_rip_sqs_queue_id
+    sqs_cordinator_dov_arn = module.sqs_hub.coordinator_dov_sqs_queue_arn
+    sqs_coordinator_dov_sqs_queue_id = module.sqs_hub.coordinator_dov_sqs_queue_id
+    sqs_cordinator_gem_arn = module.sqs_hub.coordinator_gem_sqs_queue_arn
+    sqs_coordinator_gem_sqs_queue_id = module.sqs_hub.coordinator_gem_sqs_queue_id
+    sqs_cordinator_vite_arn = module.sqs_hub.coordinator_vite_sqs_queue_arn
+    sqs_coordinator_vite_sqs_queue_id = module.sqs_hub.coordinator_vite_sqs_queue_id
+    sqs_cordinator_home_arn = module.sqs_hub.coordinator_home_sqs_queue_arn
+    sqs_coordinator_home_sqs_queue_id = module.sqs_hub.coordinator_home_sqs_queue_id
+    sqs_cordinator_pers_arn = module.sqs_hub.coordinator_pers_sqs_queue_arn
+    sqs_coordinator_pers_sqs_queue_id = module.sqs_hub.coordinator_pers_sqs_queue_id
     aws_iam_role_main_arn = module.iam_hub.aws_iam_role_main_arn
     account_pool_table =  module.dynamodb_hub.accountpool_table_name
     file_pool_table =  module.dynamodb_hub.filepool_table_name
@@ -82,6 +92,11 @@ module "lambda_hub"{
     s3_output_bucket_pin_cache_name = module.s3.s3_bucket_output_pin_cache_name
     s3_output_bucket_zoho_cache_name = module.s3.s3_bucket_output_zoho_cache_name
     s3_output_bucket_jazz_cache_name = module.s3.s3_bucket_output_jazz_cache_name
+    s3_output_bucket_dov_cache_name = module.s3.s3_bucket_output_dov_cache_name
+    s3_output_bucket_gem_cache_name = module.s3.s3_bucket_output_gem_cache_name
+    s3_output_bucket_vite_cache_name = module.s3.s3_bucket_output_vite_cache_name
+    s3_output_bucket_home_cache_name = module.s3.s3_bucket_output_home_cache_name
+    s3_output_bucket_pers_cache_name = module.s3.s3_bucket_output_pers_cache_name
     account_pool_table_work = module.dynamodb_hub.accountpoolwork_table_name
     account_pool_table_work_arn = module.dynamodb_hub.accountpoolwork_table_arn
     account_pool_table_orac_arn = module.dynamodb_hub.accountpoolorac_table_arn
@@ -148,6 +163,15 @@ module "iam_hub_attachments" {
 
     sqs_coordinator_arn_jazz = module.sqs_hub.coordinator_jazz_sqs_queue_arn
 
+    sqs_coordinator_arn_dov = module.sqs_hub.coordinator_dov_sqs_queue_arn
+
+    sqs_coordinator_arn_vite = module.sqs_hub.coordinator_vite_sqs_queue_arn
+
+    sqs_coordinator_arn_gem = module.sqs_hub.coordinator_gem_sqs_queue_arn
+
+    sqs_coordinator_arn_home = module.sqs_hub.coordinator_home_sqs_queue_arn
+
+    sqs_coordinator_arn_pers = module.sqs_hub.coordinator_pers_sqs_queue_arn
 
     account_pool_table_deed = module.dynamodb_hub.accountpooldeed_table_name
     account_pool_table_work = module.dynamodb_hub.accountpoolwork_table_name
@@ -213,6 +237,21 @@ module "iam_hub_attachments" {
 
     s3_output_bucket_jazz_cache_arn = module.s3.s3_bucket_output_jazz_cache_arn
     s3_output_bucket_jazz_store_arn = module.s3.s3_bucket_output_jazz_store_arn
+
+    s3_output_bucket_dov_cache_arn = module.s3.s3_bucket_output_dov_cache_arn
+    s3_output_bucket_dov_store_arn = module.s3.s3_bucket_output_dov_store_arn
+
+    s3_output_bucket_vite_cache_arn = module.s3.s3_bucket_output_vite_cache_arn
+    s3_output_bucket_vite_store_arn = module.s3.s3_bucket_output_vite_store_arn
+
+    s3_output_bucket_gem_cache_arn = module.s3.s3_bucket_output_gem_cache_arn
+    s3_output_bucket_gem_store_arn = module.s3.s3_bucket_output_gem_store_arn
+
+    s3_output_bucket_home_cache_arn = module.s3.s3_bucket_output_home_cache_arn
+    s3_output_bucket_home_store_arn = module.s3.s3_bucket_output_home_store_arn
+
+    s3_output_bucket_pers_cache_arn = module.s3.s3_bucket_output_pers_cache_arn
+    s3_output_bucket_pers_store_arn = module.s3.s3_bucket_output_pers_store_arn
 
     providers = {
         aws = aws.hub

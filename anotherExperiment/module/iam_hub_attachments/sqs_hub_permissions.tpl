@@ -27,7 +27,12 @@
                 "arn:aws:sqs:eu-west-2:${aws_account}:${sqs_workflow_coordinator_rip}",
                 "arn:aws:sqs:eu-west-2:${aws_account}:${sqs_workflow_coordinator_pin}",
                 "arn:aws:sqs:eu-west-2:${aws_account}:${sqs_workflow_coordinator_zoho}",
-                "arn:aws:sqs:eu-west-2:${aws_account}:${sqs_workflow_coordinator_jazz}"
+                "arn:aws:sqs:eu-west-2:${aws_account}:${sqs_workflow_coordinator_jazz}",
+                "arn:aws:sqs:eu-west-2:${aws_account}:${sqs_workflow_coordinator_dov}",
+                 "arn:aws:sqs:eu-west-2:${aws_account}:${sqs_workflow_coordinator_gem}",
+                 "arn:aws:sqs:eu-west-2:${aws_account}:${sqs_workflow_coordinator_vite}",
+                 "arn:aws:sqs:eu-west-2:${aws_account}:${sqs_workflow_coordinator_home}",
+                 "arn:aws:sqs:eu-west-2:${aws_account}:${sqs_workflow_coordinator_pers}"
             ]
         }
     ]

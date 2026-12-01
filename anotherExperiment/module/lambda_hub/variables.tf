@@ -97,6 +97,46 @@ variable "sqs_coordinator_jazz_sqs_queue_id" {
     type = string 
 }
 
+variable "sqs_cordinator_dov_arn" {
+    type =string
+}
+
+variable "sqs_coordinator_dov_sqs_queue_id" {
+    type = string 
+}
+
+variable "sqs_cordinator_gem_arn" {
+    type =string
+}
+
+variable "sqs_coordinator_gem_sqs_queue_id" {
+    type = string 
+}
+
+variable "sqs_cordinator_vite_arn" {
+    type =string
+}
+
+variable "sqs_coordinator_vite_sqs_queue_id" {
+    type = string 
+}
+
+variable "sqs_cordinator_home_arn" {
+    type =string
+}
+
+variable "sqs_coordinator_home_sqs_queue_id" {
+    type = string 
+}
+
+variable "sqs_cordinator_pers_arn" {
+    type =string
+}
+
+variable "sqs_coordinator_pers_sqs_queue_id" {
+    type = string 
+}
+
 variable "account_pool_table"{
     type = string
 }
@@ -209,6 +249,26 @@ variable "s3_output_bucket_zoho_cache_name" {
 }
 
 variable "s3_output_bucket_jazz_cache_name" {
+    type = string
+}
+
+variable "s3_output_bucket_dov_cache_name" {
+    type = string
+}
+
+variable "s3_output_bucket_home_cache_name" {
+    type = string
+}
+
+variable "s3_output_bucket_gem_cache_name" {
+    type = string
+}
+
+variable "s3_output_bucket_vite_cache_name" {
+    type = string
+}
+
+variable "s3_output_bucket_pers_cache_name" {
     type = string
 }
 

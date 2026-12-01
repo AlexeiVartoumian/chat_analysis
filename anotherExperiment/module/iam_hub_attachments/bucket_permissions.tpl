@@ -82,7 +82,27 @@
                 "${s3_output_bucket_jazz_cache_arn}",
                 "${s3_output_bucket_jazz_cache_arn}/*",
                 "${s3_output_bucket_jazz_store_arn}",
-                "${s3_output_bucket_jazz_store_arn}/*"   
+                "${s3_output_bucket_jazz_store_arn}/*",
+                "${s3_output_bucket_dov_cache_arn}",
+                "${s3_output_bucket_dov_cache_arn}/*",
+                "${s3_output_bucket_dov_store_arn}",
+                "${s3_output_bucket_dov_store_arn}/*",
+                "${s3_output_bucket_gem_cache_arn}",
+                "${s3_output_bucket_gem_cache_arn}/*",
+                "${s3_output_bucket_gem_store_arn}",
+                "${s3_output_bucket_gem_store_arn}/*",
+                "${s3_output_bucket_vite_cache_arn}",
+                "${s3_output_bucket_vite_cache_arn}/*",
+                "${s3_output_bucket_vite_store_arn}",
+                "${s3_output_bucket_vite_store_arn}/*",
+                "${s3_output_bucket_home_cache_arn}",
+                "${s3_output_bucket_home_cache_arn}/*",
+                "${s3_output_bucket_home_store_arn}",
+                "${s3_output_bucket_home_store_arn}/*",
+                "${s3_output_bucket_pers_cache_arn}",
+                "${s3_output_bucket_pers_cache_arn}/*",
+                "${s3_output_bucket_pers_store_arn}",
+                "${s3_output_bucket_pers_store_arn}/*" 
             ]
         }
     ]

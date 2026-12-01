@@ -140,6 +140,36 @@ data "archive_file" "seek_jazz_posts" {
     output_path = "${path.root}/module/sources/seek_jazz_posts/seek_jazz_posts.zip"
 }
 
+data "archive_file" "seek_dov_posts" {
+    type = "zip"
+    source_file = "${path.root}/module/sources/seek_dov_posts/seek_dov_posts.py"
+    output_path = "${path.root}/module/sources/seek_dov_posts/seek_dov_posts.zip"
+}
+
+data "archive_file" "seek_gem_posts" {
+    type = "zip"
+    source_file = "${path.root}/module/sources/seek_gem_posts/seek_gem_posts.py"
+    output_path = "${path.root}/module/sources/seek_gem_posts/seek_gem_posts.zip"
+}
+
+data "archive_file" "seek_vite_posts" {
+    type = "zip"
+    source_file = "${path.root}/module/sources/seek_vite_posts/seek_vite_posts.py"
+    output_path = "${path.root}/module/sources/seek_vite_posts/seek_vite_posts.zip"
+}
+
+data "archive_file" "seek_home_posts" {
+    type = "zip"
+    source_file = "${path.root}/module/sources/seek_home_posts/seek_home_posts.py"
+    output_path = "${path.root}/module/sources/seek_home_posts/seek_home_posts.zip"
+}
+
+data "archive_file" "seek_pers_posts" {
+    type = "zip"
+    source_file = "${path.root}/module/sources/seek_pers_posts/seek_pers_posts.py"
+    output_path = "${path.root}/module/sources/seek_pers_posts/seek_pers_posts.zip"
+}
+
 
 
 resource "aws_lambda_layer_version" "requests_hub_layer" {
@@ -582,6 +612,7 @@ resource "aws_lambda_function" "seek_rip_posts" {
     #depends_on = [aws_cloudwatch_log_group.processor]
 }
 
+
 resource "aws_lambda_function" "seek_pin_posts" {
     filename = data.archive_file.seek_pin_posts.output_path
     source_code_hash = data.archive_file.seek_pin_posts.output_base64sha256
@@ -644,6 +675,112 @@ resource "aws_lambda_function" "seek_jazz_posts" {
     }
     #depends_on = [aws_cloudwatch_log_group.processor]
 }
+
+resource "aws_lambda_function" "seek_dov_posts" {
+    filename = data.archive_file.seek_dov_posts.output_path
+    source_code_hash = data.archive_file.seek_dov_posts.output_base64sha256
+    function_name = "seek_dov_posts"
+    role = var.aws_iam_role_main_arn
+    handler = "seek_dov_posts.lambda_handler"
+    runtime = "python3.13" 
+    timeout     = 900
+    layers = [aws_lambda_layer_version.requests_hub_layer.arn]
+    memory_size = 356
+    environment {
+        variables = {
+            RoleArn = var.aws_iam_role_main_arn
+            output_bucket= var.s3_output_bucket_dov_cache_name
+            sqs_queue_id = var.sqs_coordinator_dov_sqs_queue_id
+            //TODO : if sqs_deadletter_arn = var.sqs_deadletter_arn it means parsing has gone wrong
+        }
+    }
+    #depends_on = [aws_cloudwatch_log_group.processor]
+}
+
+resource "aws_lambda_function" "seek_gem_posts" {
+    filename = data.archive_file.seek_gem_posts.output_path
+    source_code_hash = data.archive_file.seek_gem_posts.output_base64sha256
+    function_name = "seek_gem_posts"
+    role = var.aws_iam_role_main_arn
+    handler = "seek_gem_posts.lambda_handler"
+    runtime = "python3.13" 
+    timeout     = 900
+    layers = [aws_lambda_layer_version.requests_hub_layer.arn]
+    memory_size = 356
+    environment {
+        variables = {
+            RoleArn = var.aws_iam_role_main_arn
+            output_bucket= var.s3_output_bucket_gem_cache_name
+            sqs_queue_id = var.sqs_coordinator_gem_sqs_queue_id
+            //TODO : if sqs_deadletter_arn = var.sqs_deadletter_arn it means parsing has gone wrong
+        }
+    }
+    #depends_on = [aws_cloudwatch_log_group.processor]
+}
+
+resource "aws_lambda_function" "seek_vite_posts" {
+    filename = data.archive_file.seek_vite_posts.output_path
+    source_code_hash = data.archive_file.seek_vite_posts.output_base64sha256
+    function_name = "seek_vite_posts"
+    role = var.aws_iam_role_main_arn
+    handler = "seek_vite_posts.lambda_handler"
+    runtime = "python3.13" 
+    timeout     = 900
+    layers = [aws_lambda_layer_version.requests_hub_layer.arn]
+    memory_size = 356
+    environment {
+        variables = {
+            RoleArn = var.aws_iam_role_main_arn
+            output_bucket= var.s3_output_bucket_vite_cache_name
+            sqs_queue_id = var.sqs_coordinator_vite_sqs_queue_id
+            //TODO : if sqs_deadletter_arn = var.sqs_deadletter_arn it means parsing has gone wrong
+        }
+    }
+    #depends_on = [aws_cloudwatch_log_group.processor]
+}
+
+resource "aws_lambda_function" "seek_home_posts" {
+    filename = data.archive_file.seek_home_posts.output_path
+    source_code_hash = data.archive_file.seek_home_posts.output_base64sha256
+    function_name = "seek_home_posts"
+    role = var.aws_iam_role_main_arn
+    handler = "seek_home_posts.lambda_handler"
+    runtime = "python3.13" 
+    timeout     = 900
+    layers = [aws_lambda_layer_version.requests_hub_layer.arn]
+    memory_size = 356
+    environment {
+        variables = {
+            RoleArn = var.aws_iam_role_main_arn
+            output_bucket= var.s3_output_bucket_home_cache_name
+            sqs_queue_id = var.sqs_coordinator_home_sqs_queue_id
+            //TODO : if sqs_deadletter_arn = var.sqs_deadletter_arn it means parsing has gone wrong
+        }
+    }
+    #depends_on = [aws_cloudwatch_log_group.processor]
+}
+
+resource "aws_lambda_function" "seek_pers_posts" {
+    filename = data.archive_file.seek_pers_posts.output_path
+    source_code_hash = data.archive_file.seek_pers_posts.output_base64sha256
+    function_name = "seek_pers_posts"
+    role = var.aws_iam_role_main_arn
+    handler = "seek_pers_posts.lambda_handler"
+    runtime = "python3.13" 
+    timeout     = 900
+    layers = [aws_lambda_layer_version.requests_hub_layer.arn]
+    memory_size = 356
+    environment {
+        variables = {
+            RoleArn = var.aws_iam_role_main_arn
+            output_bucket= var.s3_output_bucket_pers_cache_name
+            sqs_queue_id = var.sqs_coordinator_pers_sqs_queue_id
+            //TODO : if sqs_deadletter_arn = var.sqs_deadletter_arn it means parsing has gone wrong
+        }
+    }
+    #depends_on = [aws_cloudwatch_log_group.processor]
+}
+
 
 resource "aws_lambda_permission" "allow_sqs_request_deed" {
   statement_id  = "AllowExecutionFromSqs"
@@ -914,4 +1051,80 @@ resource "aws_lambda_event_source_mapping" "processor_trigger_jazz" {
   batch_size       = 10
   enabled          = var.polling_enabled
   depends_on = [aws_lambda_function.seek_jazz_posts]
+}
+
+resource "aws_lambda_event_source_mapping" "processor_trigger_dov" {
+  event_source_arn = var.sqs_cordinator_dov_arn
+  function_name    = aws_lambda_function.seek_dov_posts.arn
+  batch_size       = 10
+  enabled          = var.polling_enabled
+  depends_on = [aws_lambda_function.seek_dov_posts]
+}
+resource "aws_lambda_permission" "allow_sqs_request_dov" {
+  statement_id  = "AllowExecutionFromSqs"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.seek_dov_posts.function_name
+  principal     = "sqs.amazonaws.com"
+  source_arn    = var.sqs_cordinator_dov_arn
+}
+
+resource "aws_lambda_event_source_mapping" "processor_trigger_gem" {
+  event_source_arn = var.sqs_cordinator_gem_arn
+  function_name    = aws_lambda_function.seek_gem_posts.arn
+  batch_size       = 10
+  enabled          = var.polling_enabled
+  depends_on = [aws_lambda_function.seek_gem_posts]
+}
+resource "aws_lambda_permission" "allow_sqs_request_gem" {
+  statement_id  = "AllowExecutionFromSqs"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.seek_gem_posts.function_name
+  principal     = "sqs.amazonaws.com"
+  source_arn    = var.sqs_cordinator_gem_arn
+}
+
+resource "aws_lambda_event_source_mapping" "processor_trigger_home" {
+  event_source_arn = var.sqs_cordinator_home_arn
+  function_name    = aws_lambda_function.seek_home_posts.arn
+  batch_size       = 10
+  enabled          = var.polling_enabled
+  depends_on = [aws_lambda_function.seek_home_posts]
+}
+resource "aws_lambda_permission" "allow_sqs_request_home" {
+  statement_id  = "AllowExecutionFromSqs"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.seek_home_posts.function_name
+  principal     = "sqs.amazonaws.com"
+  source_arn    = var.sqs_cordinator_home_arn
+}
+
+resource "aws_lambda_event_source_mapping" "processor_trigger_vite" {
+  event_source_arn = var.sqs_cordinator_vite_arn
+  function_name    = aws_lambda_function.seek_vite_posts.arn
+  batch_size       = 10
+  enabled          = var.polling_enabled
+  depends_on = [aws_lambda_function.seek_vite_posts]
+}
+resource "aws_lambda_permission" "allow_sqs_request_vite" {
+  statement_id  = "AllowExecutionFromSqs"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.seek_vite_posts.function_name
+  principal     = "sqs.amazonaws.com"
+  source_arn    = var.sqs_cordinator_vite_arn
+}
+
+
+resource "aws_lambda_event_source_mapping" "processor_trigger_pers" {
+  event_source_arn = var.sqs_cordinator_pers_arn
+  function_name    = aws_lambda_function.seek_pers_posts.arn
+  batch_size       = 10
+  enabled          = var.polling_enabled
+  depends_on = [aws_lambda_function.seek_pers_posts]
+}
+resource "aws_lambda_permission" "allow_sqs_request_pers" {
+  statement_id  = "AllowExecutionFromSqs"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.seek_pers_posts.function_name
+  principal     = "sqs.amazonaws.com"
+  source_arn    = var.sqs_cordinator_pers_arn
 }
