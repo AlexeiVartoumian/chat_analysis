@@ -1995,6 +1995,107 @@ def create_tables(conn) -> None:
                 );
         """)
 
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS COMPANY_PERS (
+                company_id            SERIAL        PRIMARY KEY,
+                slug                  TEXT          NOT NULL UNIQUE,
+                company_name          VARCHAR(128)  NOT NULL,
+                company_about         TEXT,
+                last_scanned_at       TIMESTAMPTZ   NOT NULL DEFAULT NOW(),
+                company_url           TEXT,
+                job_board_public_url  TEXT,
+                visited               BOOLEAN       NOT NULL DEFAULT FALSE
+            );
+        """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS DEPARTMENT_PERS (
+                department_id    SERIAL  PRIMARY KEY,
+                company_id       INT     NOT NULL REFERENCES COMPANY_PERS (company_id) ON DELETE CASCADE,
+                slug             TEXT,
+                department_name  TEXT    NOT NULL,
+                department_tree  TEXT,
+                UNIQUE (company_id, department_name)
+            );
+        """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS JOBS_PERS (
+                job_id                  TEXT            PRIMARY KEY,
+                title                   TEXT            NOT NULL,
+                company_id              BIGINT          NOT NULL,
+                posting_id              TEXT,
+                slug                    TEXT,
+                jazz_job_id             TEXT,
+                location                JSONB,
+                company_name            VARCHAR(128)    NOT NULL,
+                job_url                 TEXT            NOT NULL,
+                api_endpoint            TEXT,
+                workplace_type          TEXT,
+                department              TEXT,
+                employment_type         TEXT,
+                experience              TEXT,
+                salary                  JSONB,
+                published_date          TIMESTAMPTZ,
+                deadline                TIMESTAMPTZ,
+                remote                  BOOLEAN,
+
+                CONSTRAINT fk_jobs_company
+                    FOREIGN KEY (company_id)
+                    REFERENCES COMPANY_PERS (company_id)
+                    ON DELETE CASCADE
+                    );
+            """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS JOB_DESCRIPTIONS_PERS (
+                job_id            TEXT        PRIMARY KEY,
+                description_html  TEXT,
+                CONSTRAINT fk_description_job
+                    FOREIGN KEY (job_id)
+                    REFERENCES JOBS_PERS(job_id)
+                    ON DELETE CASCADE
+            );
+        """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS JOB_LIFECYCLE_PERS (
+                job_id               TEXT            PRIMARY KEY,
+                job_state            BOOLEAN         NOT NULL DEFAULT TRUE,
+                first_seen_at        TIMESTAMPTZ     NOT NULL DEFAULT NOW(),
+                last_seen_listed_at  TIMESTAMPTZ     NOT NULL DEFAULT NOW(),
+                first_seen_closed_at TIMESTAMPTZ,
+                next_scan_at         TIMESTAMPTZ,
+                visited              BOOLEAN         NOT NULL DEFAULT FALSE,
+                CONSTRAINT fk_job_lifecycle_jobs
+                    FOREIGN KEY (job_id)
+                    REFERENCES JOBS_PERS (job_id)
+                    ON DELETE CASCADE
+                    );
+                """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS SEARCH_WORKFLOW_PERS (
+                workflow_id         UUID      PRIMARY KEY,
+                run_at              TIMESTAMPTZ   NOT NULL DEFAULT NOW(),
+                total_jobs_found    INTEGER     NOT NULL,
+                net_new_jobs        INTEGER     NOT NULL
+            );
+        """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS JOB_SEARCH_TERM_PERS(
+                job_id              TEXT         NOT NULL,
+                workflow_id         UUID        NOT NULL,
+                is_new_job          BOOLEAN     NOT NULL DEFAULT false,
+                PRIMARY KEY (job_id, workflow_id),
+                CONSTRAINT fk_jst_job
+                    FOREIGN KEY (job_id) REFERENCES JOBS_PERS(job_id) ON DELETE CASCADE,
+                CONSTRAINT fk_jst_workflow
+                    FOREIGN KEY (workflow_id) REFERENCES SEARCH_WORKFLOW_PERS (workflow_id) ON DELETE CASCADE
+            );
+        """)
+
         ##################################################
         cur.execute("""
             CREATE TABLE IF NOT EXISTS PIN_COMPANIES_ATHENA (
@@ -2140,6 +2241,110 @@ def create_tables(conn) -> None:
                     visited      boolean NOT NULL DEFAULT false,
                     mid_run      boolean NOT NULL DEFAULT false
                 );
+        """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS COMPANY_JOBVITE (
+                company_id              SERIAL          PRIMARY KEY,
+                slug                    TEXT            NOT NULL UNIQUE,   -- jobs.jobvite.com/{slug}/jobs
+                customer_id             TEXT,
+                company_name            VARCHAR(128)    NOT NULL,
+                company_about           TEXT,
+                last_scanned_at         TIMESTAMPTZ     NOT NULL DEFAULT NOW(),
+                company_url             TEXT,                              -- JSON-LD hiringOrganization.sameAs, else board url
+                job_board_public_url    TEXT,                              -- https://jobs.jobvite.com/{slug}/jobs
+                visited                 BOOLEAN         NOT NULL DEFAULT FALSE
+            );
+        """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS DEPARTMENT_JOBVITE (
+                department_id           SERIAL          PRIMARY KEY,
+                company_id              INT             NOT NULL,
+                department_name         TEXT            NOT NULL,          -- job-page meta, text before the separator
+                department_tree         JSONB,                             -- always NULL for Jobvite (flat)
+                CONSTRAINT uq_department_jobvite UNIQUE (company_id, department_name),
+                CONSTRAINT fk_department_company
+                    FOREIGN KEY (company_id)
+                    REFERENCES COMPANY_JOBVITE (company_id)
+                    ON DELETE CASCADE
+            );
+        """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS JOBS_JOBVITE (
+                job_id                  TEXT            PRIMARY KEY,       -- Jobvite job id, e.g. oOoHAfwd (case-sensitive)
+                title                   TEXT            NOT NULL,
+                company_id              INT             NOT NULL,
+                slug                    TEXT,
+                location                JSONB,                             -- [{city, region, country, postal_code}] or [{name}]
+                company_name            VARCHAR(128)    NOT NULL,
+                job_url                 TEXT            NOT NULL,          -- https://jobs.jobvite.com/{slug}/job/{job_id}
+                api_endpoint            TEXT,                              -- always NULL for Jobvite (no API)
+                job_type                TEXT,                              -- always NULL for Jobvite
+                department              TEXT,
+                employment_type         TEXT,                              -- JSON-LD employmentType (FULL_TIME, ...), often NULL
+                experience              TEXT,                              -- always NULL for Jobvite
+                salary                  JSONB,                             -- {currency, min, max, value, unit, source:'jsonld'}
+                                                                           -- or {currency_symbol, min, max, unit, text, source:'description'}
+                published_date          TIMESTAMPTZ,                       -- JSON-LD datePosted; NULL -> use lifecycle first_seen_at
+                industry                TEXT,                              -- JSON-LD industry
+                remote                  BOOLEAN,                           -- TRUE or NULL, never FALSE
+
+                CONSTRAINT fk_jobs_company
+                    FOREIGN KEY (company_id)
+                    REFERENCES COMPANY_JOBVITE (company_id)
+                    ON DELETE CASCADE
+            );
+        """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS JOB_DESCRIPTIONS_JOBVITE (
+                job_id            TEXT        PRIMARY KEY,
+                description_html  TEXT,
+                CONSTRAINT fk_description_job
+                    FOREIGN KEY (job_id)
+                    REFERENCES JOBS_JOBVITE (job_id)
+                    ON DELETE CASCADE
+            );
+        """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS JOB_LIFECYCLE_JOBVITE (
+                job_id               TEXT            PRIMARY KEY,
+                job_state            BOOLEAN         NOT NULL DEFAULT TRUE,
+                first_seen_at        TIMESTAMPTZ     NOT NULL DEFAULT NOW(),
+                last_seen_listed_at  TIMESTAMPTZ     NOT NULL DEFAULT NOW(),
+                first_seen_closed_at TIMESTAMPTZ,
+                next_scan_at         TIMESTAMPTZ,
+                visited              BOOLEAN         NOT NULL DEFAULT FALSE,
+                CONSTRAINT fk_job_lifecycle_jobs
+                    FOREIGN KEY (job_id)
+                    REFERENCES JOBS_JOBVITE (job_id)
+                    ON DELETE CASCADE
+            );
+        """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS SEARCH_WORKFLOW_JOBVITE (
+                workflow_id         UUID          PRIMARY KEY,             -- the Lambda's workflow_id
+                run_at              TIMESTAMPTZ   NOT NULL DEFAULT NOW(),
+                total_jobs_found    INTEGER       NOT NULL,
+                net_new_jobs        INTEGER       NOT NULL
+            );
+        """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS JOB_SEARCH_TERM_JOBVITE (
+                job_id              TEXT        NOT NULL,
+                workflow_id         UUID        NOT NULL,
+                is_new_job          BOOLEAN     NOT NULL DEFAULT false,
+                PRIMARY KEY (job_id, workflow_id),
+                CONSTRAINT fk_jst_job
+                    FOREIGN KEY (job_id) REFERENCES JOBS_JOBVITE (job_id) ON DELETE CASCADE,
+                CONSTRAINT fk_jst_workflow
+                    FOREIGN KEY (workflow_id) REFERENCES SEARCH_WORKFLOW_JOBVITE (workflow_id) ON DELETE CASCADE
+            );
         """)
 
         #####################################################
@@ -2288,6 +2493,101 @@ def create_tables(conn) -> None:
                         mid_run      boolean NOT NULL DEFAULT false
                         );
         """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS COMPANY_HOME (
+                company_id            SERIAL        PRIMARY KEY,
+                slug                  TEXT          NOT NULL UNIQUE,
+                company_name          VARCHAR(128)  NOT NULL,
+                company_about         TEXT,
+                last_scanned_at       TIMESTAMPTZ   NOT NULL DEFAULT NOW(),
+                company_url           TEXT,
+                job_board_public_url  TEXT,
+                visited               BOOLEAN       NOT NULL DEFAULT FALSE
+            );
+        """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS DEPARTMENT_HOME (
+                department_id    SERIAL  PRIMARY KEY,
+                company_id       INT     NOT NULL REFERENCES COMPANY_HOME (company_id) ON DELETE CASCADE,
+                slug             TEXT,
+                department_name  TEXT    NOT NULL,
+                department_tree  TEXT,
+                UNIQUE (company_id, department_name)
+            );
+        """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS JOBS_HOME (
+                job_id                  TEXT            PRIMARY KEY,
+                title                   TEXT            NOT NULL,
+                company_id              BIGINT          NOT NULL,
+                slug                    TEXT,
+                location                JSONB,
+                company_name            VARCHAR(128)    NOT NULL,
+                job_url                 TEXT            NOT NULL,
+                department              TEXT,
+                employment_type         TEXT,
+                salary                  JSONB,
+                published_date          TIMESTAMPTZ,
+                remote                  BOOLEAN,
+
+                CONSTRAINT fk_jobs_company
+                    FOREIGN KEY (company_id)
+                    REFERENCES COMPANY_HOME (company_id)
+                    ON DELETE CASCADE
+                    );
+            """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS JOB_DESCRIPTIONS_HOME (
+                job_id            TEXT        PRIMARY KEY,
+                description_html  TEXT,
+                CONSTRAINT fk_description_job
+                    FOREIGN KEY (job_id)
+                    REFERENCES JOBS_HOME(job_id)
+                    ON DELETE CASCADE
+            );
+        """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS JOB_LIFECYCLE_HOME (
+                job_id               TEXT            PRIMARY KEY,
+                job_state            BOOLEAN         NOT NULL DEFAULT TRUE,
+                first_seen_at        TIMESTAMPTZ     NOT NULL DEFAULT NOW(),
+                last_seen_listed_at  TIMESTAMPTZ     NOT NULL DEFAULT NOW(),
+                first_seen_closed_at TIMESTAMPTZ,
+                next_scan_at         TIMESTAMPTZ,
+                visited              BOOLEAN         NOT NULL DEFAULT FALSE,
+                CONSTRAINT fk_job_lifecycle_jobs
+                    FOREIGN KEY (job_id)
+                    REFERENCES JOBS_HOME (job_id)
+                    ON DELETE CASCADE
+                    );
+                """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS SEARCH_WORKFLOW_HOME (
+                workflow_id         UUID      PRIMARY KEY,
+                run_at              TIMESTAMPTZ   NOT NULL DEFAULT NOW(),
+                total_jobs_found    INTEGER     NOT NULL,
+                net_new_jobs        INTEGER     NOT NULL
+            );
+        """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS JOB_SEARCH_TERM_HOME(
+                job_id              TEXT         NOT NULL,
+                workflow_id         UUID        NOT NULL,
+                is_new_job          BOOLEAN     NOT NULL DEFAULT false,
+                PRIMARY KEY (job_id, workflow_id),
+                CONSTRAINT fk_jst_job
+                    FOREIGN KEY (job_id) REFERENCES JOBS_HOME(job_id) ON DELETE CASCADE,
+                CONSTRAINT fk_jst_workflow
+                    FOREIGN KEY (workflow_id) REFERENCES SEARCH_WORKFLOW_HOME (workflow_id) ON DELETE CASCADE
+            );
+        """)
         ####################################################
 
         cur.execute("""
@@ -2304,6 +2604,101 @@ def create_tables(conn) -> None:
                     );
             """)
 
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS COMPANY_GEM (
+                company_id            SERIAL        PRIMARY KEY,
+                slug                  TEXT          NOT NULL UNIQUE,
+                company_name          VARCHAR(128)  NOT NULL,
+                company_about         TEXT,
+                last_scanned_at       TIMESTAMPTZ   NOT NULL DEFAULT NOW(),
+                company_url           TEXT,
+                job_board_public_url  TEXT,
+                visited               BOOLEAN       NOT NULL DEFAULT FALSE
+            );
+        """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS DEPARTMENT_GEM (
+                department_id    SERIAL  PRIMARY KEY,
+                company_id       INT     NOT NULL REFERENCES COMPANY_GEM (company_id) ON DELETE CASCADE,
+                slug             TEXT,
+                department_name  TEXT    NOT NULL,
+                department_tree  TEXT,
+                UNIQUE (company_id, department_name)
+            );
+        """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS JOBS_GEM (
+                job_id                  TEXT            PRIMARY KEY,
+                title                   TEXT            NOT NULL,
+                company_id              BIGINT          NOT NULL,
+                slug                    TEXT,
+                location                JSONB,
+                company_name            VARCHAR(128)    NOT NULL,
+                job_url                 TEXT            NOT NULL,
+                department              TEXT,
+                employment_type         TEXT,
+                salary                  JSONB,
+                published_date          TIMESTAMPTZ,
+                remote                  BOOLEAN,
+
+                CONSTRAINT fk_jobs_company
+                    FOREIGN KEY (company_id)
+                    REFERENCES COMPANY_GEM (company_id)
+                    ON DELETE CASCADE
+                    );
+            """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS JOB_DESCRIPTIONS_GEM (
+                job_id            TEXT        PRIMARY KEY,
+                description_html  TEXT,
+                CONSTRAINT fk_description_job
+                    FOREIGN KEY (job_id)
+                    REFERENCES JOBS_GEM(job_id)
+                    ON DELETE CASCADE
+            );
+        """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS JOB_LIFECYCLE_GEM (
+                job_id               TEXT            PRIMARY KEY,
+                job_state            BOOLEAN         NOT NULL DEFAULT TRUE,
+                first_seen_at        TIMESTAMPTZ     NOT NULL DEFAULT NOW(),
+                last_seen_listed_at  TIMESTAMPTZ     NOT NULL DEFAULT NOW(),
+                first_seen_closed_at TIMESTAMPTZ,
+                next_scan_at         TIMESTAMPTZ,
+                visited              BOOLEAN         NOT NULL DEFAULT FALSE,
+                CONSTRAINT fk_job_lifecycle_jobs
+                    FOREIGN KEY (job_id)
+                    REFERENCES JOBS_GEM (job_id)
+                    ON DELETE CASCADE
+                    );
+                """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS SEARCH_WORKFLOW_GEM (
+                workflow_id         UUID      PRIMARY KEY,
+                run_at              TIMESTAMPTZ   NOT NULL DEFAULT NOW(),
+                total_jobs_found    INTEGER     NOT NULL,
+                net_new_jobs        INTEGER     NOT NULL
+            );
+        """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS JOB_SEARCH_TERM_GEM(
+                job_id              TEXT         NOT NULL,
+                workflow_id         UUID        NOT NULL,
+                is_new_job          BOOLEAN     NOT NULL DEFAULT false,
+                PRIMARY KEY (job_id, workflow_id),
+                CONSTRAINT fk_jst_job
+                    FOREIGN KEY (job_id) REFERENCES JOBS_GEM(job_id) ON DELETE CASCADE,
+                CONSTRAINT fk_jst_workflow
+                    FOREIGN KEY (workflow_id) REFERENCES SEARCH_WORKFLOW_GEM (workflow_id) ON DELETE CASCADE
+            );
+        """)
+
         #####################################################
         
         cur.execute("""
@@ -2319,6 +2714,94 @@ def create_tables(conn) -> None:
                     mid_run      boolean NOT NULL DEFAULT false
                     );
             """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS COMPANY_DOV (
+                company_id              SERIAL          PRIMARY KEY,
+                slug                    TEXT            NOT NULL UNIQUE,  
+                customer_id             TEXT,
+                company_name            VARCHAR(128)    NOT NULL,
+                company_about           TEXT,                             
+                last_scanned_at         TIMESTAMPTZ     NOT NULL DEFAULT NOW(),
+                company_url             TEXT,                             
+                job_board_public_url    TEXT,                              
+                visited                 BOOLEAN         NOT NULL DEFAULT FALSE
+            );
+        """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS JOBS_DOV (
+                job_id                  TEXT            PRIMARY KEY,       -- DOV job UUID
+                title                   TEXT            NOT NULL,
+                company_id              INT             NOT NULL,
+                slug                    TEXT,
+                location                JSONB,                             -- [{name, city, state, country, type, option_type}]
+                company_name            VARCHAR(128)    NOT NULL,
+                job_url                 TEXT            NOT NULL,          -- https://jobs.DOV.com/{slug}/{job_id}
+                api_endpoint            TEXT,
+                job_type                TEXT,
+                department              TEXT,                              -- always NULL for DOV
+                employment_type         TEXT,                              -- FULL_TIME, CONTRACT, ...
+                experience              TEXT,
+                salary                  JSONB,                             -- {min, max, currency, period, source}
+                published_date          TIMESTAMPTZ,                       -- detail.created
+                remote                  BOOLEAN,                           -- TRUE or NULL, never FALSE
+
+                CONSTRAINT fk_jobs_company
+                    FOREIGN KEY (company_id)
+                    REFERENCES COMPANY_DOV (company_id)
+                    ON DELETE CASCADE
+            );
+        """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS JOB_DESCRIPTIONS_DOV (
+                job_id            TEXT        PRIMARY KEY,
+                description_html  TEXT,
+                CONSTRAINT fk_description_job
+                    FOREIGN KEY (job_id)
+                    REFERENCES JOBS_DOV (job_id)
+                    ON DELETE CASCADE
+            );
+        """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS JOB_LIFECYCLE_DOV (
+                job_id               TEXT            PRIMARY KEY,
+                job_state            BOOLEAN         NOT NULL DEFAULT TRUE,
+                first_seen_at        TIMESTAMPTZ     NOT NULL DEFAULT NOW(),
+                last_seen_listed_at  TIMESTAMPTZ     NOT NULL DEFAULT NOW(),
+                first_seen_closed_at TIMESTAMPTZ,
+                next_scan_at         TIMESTAMPTZ,
+                visited              BOOLEAN         NOT NULL DEFAULT FALSE,
+                CONSTRAINT fk_job_lifecycle_jobs
+                    FOREIGN KEY (job_id)
+                    REFERENCES JOBS_DOV (job_id)
+                    ON DELETE CASCADE
+            );
+        """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS SEARCH_WORKFLOW_DOV (
+                workflow_id         UUID          PRIMARY KEY,             -- the Lambda's workflow_id
+                run_at              TIMESTAMPTZ   NOT NULL DEFAULT NOW(),
+                total_jobs_found    INTEGER       NOT NULL,
+                net_new_jobs        INTEGER       NOT NULL
+            );
+        """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS JOB_SEARCH_TERM_DOV (
+                job_id              TEXT        NOT NULL,
+                workflow_id         UUID        NOT NULL,
+                is_new_job          BOOLEAN     NOT NULL DEFAULT false,
+                PRIMARY KEY (job_id, workflow_id),
+                CONSTRAINT fk_jst_job
+                    FOREIGN KEY (job_id) REFERENCES JOBS_DOV (job_id) ON DELETE CASCADE,
+                CONSTRAINT fk_jst_workflow
+                    FOREIGN KEY (workflow_id) REFERENCES SEARCH_WORKFLOW_DOV (workflow_id) ON DELETE CASCADE
+            );
+        """)
 
         ####################################################
 
@@ -2363,7 +2846,7 @@ def create_tables(conn) -> None:
                 city                    TEXT,
                 state                   TEXT,
                 country                 TEXT,
-                zip_code                 TEXT,  
+                zip_code                TEXT,  
                 salary                  TEXT,
                 remote                  TEXT,
                 job_opening_id          TEXT,
