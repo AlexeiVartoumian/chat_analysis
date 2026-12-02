@@ -94,12 +94,36 @@ type JobDescription_Pin struct {
 	DescriptionHtml string `json:"description_html" db:"description_html"`
 }
 
+type JobDescription_Gem struct {
+	JobId           string `json:"job_id" db:"job_id"`
+	DescriptionHtml string `json:"description_html" db:"description_html"`
+}
+
+type JobDescription_Home struct {
+	JobId           string `json:"job_id" db:"job_id"`
+	DescriptionHtml string `json:"description_html" db:"description_html"`
+}
 type JobDescription_Jazz struct {
 	JobId           string `json:"job_id" db:"job_id"`
 	DescriptionHtml string `json:"description_html" db:"description_html"`
 }
 
 type JobDescription_Zoho struct {
+	JobId           string `json:"job_id" db:"job_id"`
+	DescriptionHtml string `json:"description_html" db:"description_html"`
+}
+
+type JobDescription_Personio struct {
+	JobId           string `json:"job_id" db:"job_id"`
+	DescriptionHtml string `json:"description_html" db:"description_html"`
+}
+
+type JobDescription_Dover struct {
+	JobId           string `json:"job_id" db:"job_id"`
+	DescriptionHtml string `json:"description_html" db:"description_html"`
+}
+
+type JobDescription_Gem struct {
 	JobId           string `json:"job_id" db:"job_id"`
 	DescriptionHtml string `json:"description_html" db:"description_html"`
 }

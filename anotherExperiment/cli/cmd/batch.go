@@ -149,6 +149,36 @@ func CsvFile(filepath string, tablename string) error {
 		return nil
 	}
 
+	if tablename == "FILE_KEYS_JAZZ" {
+		InsertNewKeys(filepath, tablename)
+		return nil
+	}
+
+	if tablename == "FILE_KEYS_DOV" {
+		InsertNewKeys(filepath, tablename)
+		return nil
+	}
+
+	if tablename == "FILE_KEYS_GEM" {
+		InsertNewKeys(filepath, tablename)
+		return nil
+	}
+
+	if tablename == "FILE_KEYS_HOME" {
+		InsertNewKeys(filepath, tablename)
+		return nil
+	}
+
+	if tablename == "FILE_KEYS_VITE" {
+		InsertNewKeys(filepath, tablename)
+		return nil
+	}
+
+	if tablename == "FILE_KEYS_PERS" {
+		InsertNewKeys(filepath, tablename)
+		return nil
+	}
+
 	file, err := os.Open(filepath)
 	if err != nil {
 		//return ErrorHandler(err, ""), jobModel
@@ -312,6 +342,25 @@ func CsvFile(filepath string, tablename string) error {
 	}
 
 	if tablename == "COMPANY_PIN" && len(records) > 0 {
+		Company_Pin(records, tablename)
+		return nil
+	}
+	if tablename == "DEPARTMENT_PIN" && len(records) > 0 {
+		Department_Pin(records)
+		return nil
+	}
+
+	if tablename == "JOBS_PIN" && len(records) > 0 {
+		Job_and_search_loader_pin(records, tablename, filepath)
+		return nil
+	}
+
+	if tablename == "JOB_LIFECYCLE_PIN" && len(records) > 0 {
+		Jobs_LifecyclePin(records, tablename, filepath)
+		return nil
+	}
+
+	if tablename == "COMPANY_VITE" && len(records) > 0 {
 		Company_Pin(records, tablename)
 		return nil
 	}
@@ -6761,4 +6810,1041 @@ func DeadLinks_Brez(records []map[string]string, filepath string) {
 			fmt.Println("dead update failed", id, ErrorHandler(err, "dead update"))
 		}
 	}
+}
+
+func Company_HomeLoader(record map[string]string) (models.COMPANY_HOME, error) {
+	v := models.COMPANY_HOME{
+		Slug:         strings.ToLower(strings.TrimSpace(record["slug"])),
+		CompanyName:  strings.TrimSpace(record["company_name"]),
+		CompanyAbout: record["company_about"],
+		CompanyUrl:   record["company_url"],
+		PublicUrl:    record["job_board_public_url"],
+	}
+	if v.Slug == "" || v.CompanyName == "" {
+		return v, fmt.Errorf("company row missing slug or company_name: %v", record)
+	}
+	return v, nil
+}
+
+func Company_Home(records []map[string]string, tablename string) {
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	for _, record := range records {
+		value, err := Company_HomeLoader(record)
+		if err != nil {
+			fmt.Println(ErrorHandler(err, "company loader"))
+			continue
+		}
+		_, err = db.Exec(`
+			INSERT INTO company_home (slug, company_name, company_about, company_url, job_board_public_url)
+			VALUES ($1, $2, $3, $4, $5)
+			ON CONFLICT (slug) DO UPDATE SET
+				company_name         = EXCLUDED.company_name,
+				company_about        = COALESCE(EXCLUDED.company_about, company_home.company_about),
+				company_url          = EXCLUDED.company_url,
+				job_board_public_url = EXCLUDED.job_board_public_url,
+				last_scanned_at      = NOW()`,
+			value.Slug, value.CompanyName, ns(value.CompanyAbout),
+			ns(value.CompanyUrl), ns(value.PublicUrl))
+		if err != nil {
+			fmt.Println("failed to insert company", value.Slug, ErrorHandler(err, "company insert"))
+			continue
+		}
+	}
+}
+
+func GetCompanyHomeID(db *sql.DB, slug string) (int, error) {
+	var id int
+	err := db.QueryRow(`SELECT company_id FROM company_home WHERE slug = $1`,
+		strings.ToLower(slug)).Scan(&id)
+	return id, err
+}
+
+func Department_HomeLoader(record map[string]string, companyID int) (models.DEPARTMENT_HOME, error) {
+	v := models.DEPARTMENT_HOME{
+		Slug:           strings.ToLower(strings.TrimSpace(record["slug"])),
+		CompanyID:      companyID,
+		DepartmentName: strings.TrimSpace(record["department_name"]),
+		DepartmentTree: record["department_tree"],
+	}
+	if v.DepartmentName == "" {
+		return v, fmt.Errorf("department row missing department_name: %v", record)
+	}
+	return v, nil
+}
+
+func Department_Home(records []map[string]string) {
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	companyIDs := map[string]int{}
+	for index, record := range records {
+		slug := strings.ToLower(strings.TrimSpace(record["slug"]))
+		companyID, ok := companyIDs[slug]
+		if !ok {
+			companyID, err = GetCompanyHomeID(db, slug)
+			if err != nil {
+				fmt.Println("could not find company for department at index", index, slug, err)
+				continue
+			}
+			companyIDs[slug] = companyID
+		}
+		value, err := Department_HomeLoader(record, companyID)
+		if err != nil {
+			fmt.Println(ErrorHandler(err, "department loader"))
+			continue
+		}
+		// department_tree is always empty for Homerun; kept for the shared shape.
+		_, err = db.Exec(`
+			INSERT INTO department_home (company_id, slug, department_name, department_tree)
+			VALUES ($1, $2, $3, $4)
+			ON CONFLICT (company_id, department_name) DO UPDATE SET
+				slug            = COALESCE(department_home.slug, EXCLUDED.slug),
+				department_tree = COALESCE(EXCLUDED.department_tree, department_home.department_tree)`,
+			value.CompanyID, ns(value.Slug), value.DepartmentName,
+			nsJSON(value.DepartmentTree, "department_tree", value.DepartmentName))
+		if err != nil {
+			fmt.Println("failed to insert department", value.DepartmentName, ErrorHandler(err, "department insert"))
+		}
+	}
+}
+
+func salaryHome(raw, id string) sql.NullString {
+	s := strings.TrimSpace(raw)
+	if s == "" {
+		return sql.NullString{}
+	}
+	if json.Valid([]byte(s)) {
+		return nsJSON(s, "salary", id)
+	}
+	b, err := json.Marshal(map[string]string{"text": s})
+	if err != nil {
+		return sql.NullString{}
+	}
+	return sql.NullString{String: string(b), Valid: true}
+}
+
+func remoteHome(raw string) sql.NullBool {
+	switch strings.ToLower(strings.TrimSpace(raw)) {
+	case "true", "1", "yes":
+		return sql.NullBool{Bool: true, Valid: true}
+	case "false", "0", "no":
+		return sql.NullBool{Bool: false, Valid: true}
+	}
+	return sql.NullBool{}
+}
+
+func JobLoaderHome(record map[string]string, companyID int) (models.JOBS_HOME, error) {
+	id := strings.TrimSpace(record["job_id"]) // case-sensitive: do NOT lowercase
+	v := models.JOBS_HOME{
+		JobID:          id,
+		Slug:           strings.ToLower(strings.TrimSpace(record["slug"])),
+		Title:          strings.TrimSpace(record["title"]),
+		CompanyID:      companyID,
+		Department:     ns(record["department"]),
+		CompanyName:    strings.TrimSpace(record["company_name"]),
+		JobUrl:         strings.TrimSpace(record["job_url"]),
+		EmploymentType: ns(record["employment_type"]),
+		Location:       nsJSON(record["location"], "location", id),
+		Salary:         salaryHome(record["salary"], id),
+		PublishedDate:  ns(record["published_date"]),
+		Remote:         remoteHome(record["remote"]),
+	}
+	if v.JobID == "" || v.Title == "" || v.JobUrl == "" || v.CompanyName == "" {
+		return v, fmt.Errorf("job row missing job_id/title/job_url/company_name: %v", record)
+	}
+	return v, nil
+}
+
+func insertDepartmentHome(db *sql.DB, companyID int, slug, name string) (sql.NullInt64, error) {
+	name = strings.TrimSpace(name)
+	if name == "" {
+		return sql.NullInt64{}, nil
+	}
+	var id int64
+	// the no-op update is there so RETURNING gives the id on conflict too
+	err := db.QueryRow(`
+		INSERT INTO department_home (company_id, slug, department_name)
+		VALUES ($1, $2, $3)
+		ON CONFLICT (company_id, department_name)
+		DO UPDATE SET department_name = EXCLUDED.department_name
+		RETURNING department_id`, companyID, ns(slug), name).Scan(&id)
+	if err != nil {
+		return sql.NullInt64{}, err
+	}
+	return sql.NullInt64{Int64: id, Valid: true}, nil
+}
+
+func Job_and_search_loader_home(records []map[string]string, tablename string, filepath string) error {
+	db, err := ConnectDb()
+	if err != nil {
+		return ErrorHandler(err, "db conn error")
+	}
+	defer db.Close()
+
+	workflowID, ts, err := parseFilename(filepath)
+	if err != nil {
+		fmt.Println("error:", err)
+		return err
+	}
+	timestamp, err := parseTimestamp(ts)
+	if err != nil {
+		fmt.Println("bad timestamp parse")
+		return err
+	}
+
+	SearchWorkflow := models.SearchWorkflowHome{
+		Workflow_id:      workflowID,
+		Run_at:           timestamp,
+		Total_jobs_found: 0,
+		Net_new_found:    0,
+	}
+	if _, err = AddNewRow(SearchWorkflow, "SEARCH_WORKFLOW_HOME"); err != nil {
+		fmt.Println("workflow insert failed:", err)
+		return err
+	}
+
+	FailedCount := 0
+	LinkFailedCount := 0
+	DuplicateCount := 0
+	companyIDs := map[string]int{}
+
+	for index, record := range records {
+		slug := strings.ToLower(strings.TrimSpace(record["slug"]))
+		companyID, ok := companyIDs[slug]
+		if !ok {
+			companyID, err = GetCompanyHomeID(db, slug)
+			if err != nil {
+				fmt.Println("could not find companyId at index", index, slug, err)
+				FailedCount++
+				continue
+			}
+			companyIDs[slug] = companyID
+		}
+
+		// Department row is still created (as PIN does); JOBS_HOME has no department_id to store.
+		if _, err := insertDepartmentHome(db, companyID, slug, record["department"]); err != nil {
+			fmt.Println("failed to insert department at index", index, err)
+			FailedCount++
+			continue
+		}
+
+		value, err := JobLoaderHome(record, companyID)
+		if err != nil {
+			fmt.Println("record not saved at index", index, ErrorHandler(err, "loader error"))
+			FailedCount++
+			continue
+		}
+
+		jobExisted, err := AddNewRow(value, "JOBS_HOME")
+		if err != nil {
+			fmt.Println("job insert failed", value.JobID, ErrorHandler(err, "insert error"))
+			FailedCount++
+			continue
+		}
+
+		if jobExisted == 0 {
+			lifecycle := models.JobLifeCycleHome{
+				JobId:            value.JobID,
+				Job_state:        true,
+				FirstSeenAt:      timestamp,
+				LastSeenListedAt: timestamp,
+			}
+			if _, err := AddNewRow(lifecycle, "JOB_LIFECYCLE_HOME"); err != nil {
+				log.Printf("lifecycle insert failed job=%s: %v", value.JobID, err)
+			}
+		} else {
+			DuplicateCount++
+		}
+
+		JobSearchWorkflow := models.JOB_SEARCH_TERM_HOME{
+			Job_id:      value.JobID,
+			Workflow_id: workflowID,
+			Is_new_job:  jobExisted == 0,
+		}
+		if _, err = AddNewRow(JobSearchWorkflow, "JOB_SEARCH_TERM_HOME"); err != nil {
+			LinkFailedCount++
+			log.Printf("LINK INSERT FAILED workflow=%s job=%s: %v", workflowID, value.JobID, err)
+		}
+	}
+
+	log.Printf("workflow %s: %d records, %d duplicates, %d failed, %d link inserts failed",
+		workflowID, len(records), DuplicateCount, FailedCount, LinkFailedCount)
+
+	if err := RecountSearchWorkflow(db, "search_workflow_home", "job_search_term_home", workflowID); err != nil {
+		return ErrorHandler(err, "recount failed")
+	}
+	return nil
+}
+
+func Jobs_DescriptionHomeLoader(record map[string]string) (models.JobDescription_Home, error) {
+	return models.JobDescription_Home{
+		JobId:           strings.TrimSpace(record["job_id"]), // case-sensitive, matches JOBS_HOME
+		DescriptionHtml: record["description_html"],
+	}, nil
+}
+
+func Jobs_LifecycleHome(records []map[string]string, tablename string, filepath string) {
+	seenAt, err := fileTime(filepath)
+	if err != nil {
+		fmt.Println("bad filename timestamp", filepath, err)
+		return
+	}
+
+	created, existed, failed := 0, 0, 0
+	for _, record := range records {
+		id := strings.TrimSpace(record["job_id"])
+		if id == "" {
+			continue
+		}
+		lifecycle := models.JobLifeCycleHome{
+			JobId:            id,
+			Job_state:        true,
+			FirstSeenAt:      seenAt, // when the scrape ran (from the filename)
+			LastSeenListedAt: seenAt,
+		}
+		res, err := AddNewRow(lifecycle, tablename)
+		switch {
+		case err != nil:
+			failed++
+			log.Printf("lifecycle insert failed job=%s: %v", id, err)
+		case res != 0:
+			existed++
+		default:
+			created++
+		}
+	}
+	log.Printf("%s: %d created, %d already tracked, %d failed", tablename, created, existed, failed)
+}
+
+func nbTrue(s string) sql.NullBool {
+	switch strings.ToLower(strings.TrimSpace(s)) {
+	case "true", "t", "1":
+		return sql.NullBool{Bool: true, Valid: true}
+	}
+	return sql.NullBool{}
+}
+
+func Company_PersonioLoader(record map[string]string) (models.COMPANY_PERSONIO, error) {
+	v := models.COMPANY_PERSONIO{
+		Slug:         strings.ToLower(strings.TrimSpace(record["slug"])),
+		CompanyName:  strings.TrimSpace(record["company_name"]),
+		CompanyAbout: record["company_about"],
+		CompanyUrl:   record["company_url"],
+		PublicUrl:    record["job_board_public_url"],
+	}
+	if v.Slug == "" || v.CompanyName == "" {
+		return v, fmt.Errorf("company row missing slug or company_name: %v", record)
+	}
+	if r := []rune(v.CompanyName); len(r) > 128 { // company_name is VARCHAR(128)
+		v.CompanyName = string(r[:128])
+	}
+	return v, nil
+}
+
+func Company_Personio(records []map[string]string, tablename string) {
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	for _, record := range records {
+		value, err := Company_PersonioLoader(record)
+		if err != nil {
+			fmt.Println(ErrorHandler(err, "company loader"))
+			continue
+		}
+		_, err = db.Exec(`
+			INSERT INTO company_personio (slug, company_name, company_about, company_url, job_board_public_url)
+			VALUES ($1, $2, $3, $4, $5)
+			ON CONFLICT (slug) DO UPDATE SET
+				company_name         = EXCLUDED.company_name,
+				company_about        = COALESCE(EXCLUDED.company_about, company_personio.company_about),
+				company_url          = EXCLUDED.company_url,
+				job_board_public_url = EXCLUDED.job_board_public_url,
+				last_scanned_at      = NOW()`,
+			value.Slug, value.CompanyName, ns(value.CompanyAbout),
+			ns(value.CompanyUrl), ns(value.PublicUrl))
+		if err != nil {
+			fmt.Println("failed to insert company", value.Slug, ErrorHandler(err, "company insert"))
+			continue
+		}
+	}
+}
+
+func GetCompanyPersonioID(db *sql.DB, slug string) (int, error) {
+	var id int
+	err := db.QueryRow(`SELECT company_id FROM company_personio WHERE slug = $1`,
+		strings.ToLower(slug)).Scan(&id)
+	return id, err
+}
+
+func Department_PersonioLoader(record map[string]string, companyID int) (models.DEPARTMENT_PERSONIO, error) {
+	v := models.DEPARTMENT_PERSONIO{
+		Slug:           strings.ToLower(strings.TrimSpace(record["slug"])),
+		CompanyID:      companyID,
+		DepartmentName: strings.TrimSpace(record["department_name"]),
+		DepartmentTree: record["department_tree"],
+	}
+	if v.DepartmentName == "" {
+		return v, fmt.Errorf("department row missing department_name: %v", record)
+	}
+	return v, nil
+}
+
+func Department_Personio(records []map[string]string) {
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	companyIDs := map[string]int{}
+	for index, record := range records {
+		slug := strings.ToLower(strings.TrimSpace(record["slug"]))
+		companyID, ok := companyIDs[slug]
+		if !ok {
+			companyID, err = GetCompanyPersonioID(db, slug)
+			if err != nil {
+				fmt.Println("could not find company for department at index", index, slug, err)
+				continue
+			}
+			companyIDs[slug] = companyID
+		}
+		value, err := Department_PersonioLoader(record, companyID)
+		if err != nil {
+			fmt.Println(ErrorHandler(err, "department loader"))
+			continue
+		}
+		// Personio has no department tree (always empty), so nsJSON just yields NULL here.
+		_, err = db.Exec(`
+			INSERT INTO department_personio (company_id, slug, department_name, department_tree)
+			VALUES ($1, $2, $3, $4)
+			ON CONFLICT (company_id, department_name) DO UPDATE SET
+				slug            = COALESCE(department_personio.slug, EXCLUDED.slug),
+				department_tree = COALESCE(EXCLUDED.department_tree, department_personio.department_tree)`,
+			value.CompanyID, ns(value.Slug), value.DepartmentName,
+			nsJSON(value.DepartmentTree, "department_tree", value.DepartmentName))
+		if err != nil {
+			fmt.Println("failed to insert department", value.DepartmentName, ErrorHandler(err, "department insert"))
+		}
+	}
+}
+
+func JobLoaderPersonio(record map[string]string, companyID int, deptID sql.NullInt64) (models.JOBS_PERSONIO, error) {
+	id := strings.TrimSpace(record["job_id"]) // Personio's numeric position id, used as-is
+	v := models.JOBS_PERSONIO{
+		JobID:          id,
+		PostingID:      ns(record["posting_id"]),
+		Slug:           strings.ToLower(strings.TrimSpace(record["slug"])),
+		Title:          strings.TrimSpace(record["title"]),
+		CompanyID:      companyID,
+		DepartmentID:   deptID,
+		Department:     ns(record["department"]),
+		CompanyName:    strings.TrimSpace(record["company_name"]),
+		JobUrl:         strings.TrimSpace(record["job_url"]),
+		EmploymentType: ns(record["employment_type"]),
+		WorkplaceType:  ns(record["workplace_type"]),
+		Location:       nsJSON(record["location"], "location", id),
+		Salary:         nsJSON(record["salary"], "salary", id),
+		PublishedDate:  ns(record["published_date"]),
+		Deadline:       ns(record["deadline"]),
+		Remote:         nbTrue(record["remote"]),
+	}
+	if v.JobID == "" || v.Title == "" || v.JobUrl == "" || v.CompanyName == "" {
+		return v, fmt.Errorf("job row missing job_id/title/job_url/company_name: %v", record)
+	}
+	if r := []rune(v.CompanyName); len(r) > 128 {
+		v.CompanyName = string(r[:128])
+	}
+	return v, nil
+}
+
+func JobLoaderPersonio(record map[string]string, companyID int, deptID sql.NullInt64) (models.JOBS_PERSONIO, error) {
+	id := strings.TrimSpace(record["job_id"]) // Personio's numeric position id, used as-is
+	v := models.JOBS_PERSONIO{
+		JobID:          id,
+		PostingID:      ns(record["posting_id"]),
+		Slug:           strings.ToLower(strings.TrimSpace(record["slug"])),
+		Title:          strings.TrimSpace(record["title"]),
+		CompanyID:      companyID,
+		DepartmentID:   deptID,
+		Department:     ns(record["department"]),
+		CompanyName:    strings.TrimSpace(record["company_name"]),
+		JobUrl:         strings.TrimSpace(record["job_url"]),
+		EmploymentType: ns(record["employment_type"]),
+		WorkplaceType:  ns(record["workplace_type"]),
+		Location:       nsJSON(record["location"], "location", id),
+		Salary:         nsJSON(record["salary"], "salary", id),
+		PublishedDate:  ns(record["published_date"]),
+		Deadline:       ns(record["deadline"]),
+		Remote:         nbTrue(record["remote"]),
+	}
+	if v.JobID == "" || v.Title == "" || v.JobUrl == "" || v.CompanyName == "" {
+		return v, fmt.Errorf("job row missing job_id/title/job_url/company_name: %v", record)
+	}
+	if r := []rune(v.CompanyName); len(r) > 128 {
+		v.CompanyName = string(r[:128])
+	}
+	return v, nil
+}
+
+func Job_and_search_loader_personio(records []map[string]string, tablename string, filepath string) error {
+	db, err := ConnectDb()
+	if err != nil {
+		return ErrorHandler(err, "db conn error")
+	}
+	defer db.Close()
+
+	workflowID, ts, err := parseFilename(filepath)
+	if err != nil {
+		fmt.Println("error:", err)
+		return err
+	}
+	timestamp, err := parseTimestamp(ts)
+	if err != nil {
+		fmt.Println("bad timestamp parse")
+		return err
+	}
+
+	SearchWorkflow := models.SearchWorkflowPersonio{
+		Workflow_id:      workflowID,
+		Run_at:           timestamp,
+		Total_jobs_found: 0,
+		Net_new_found:    0,
+	}
+	if _, err = AddNewRow(SearchWorkflow, "SEARCH_WORKFLOW_PERSONIO"); err != nil {
+		fmt.Println("workflow insert failed:", err)
+		return err
+	}
+
+	FailedCount := 0
+	LinkFailedCount := 0
+	DuplicateCount := 0
+	companyIDs := map[string]int{} // one board per file usually: avoid a lookup per row
+
+	for index, record := range records {
+		slug := strings.ToLower(strings.TrimSpace(record["slug"]))
+		companyID, ok := companyIDs[slug]
+		if !ok {
+			companyID, err = GetCompanyPersonioID(db, slug)
+			if err != nil {
+				fmt.Println("could not find companyId at index", index, slug, err)
+				FailedCount++
+				continue
+			}
+			companyIDs[slug] = companyID
+		}
+
+		deptID, err := insertDepartmentPersonio(db, companyID, slug, record["department"])
+		if err != nil {
+			fmt.Println("failed to insert department at index", index, err)
+			FailedCount++
+			continue
+		}
+
+		value, err := JobLoaderPersonio(record, companyID, deptID)
+		if err != nil {
+			fmt.Println("record not saved at index", index, ErrorHandler(err, "loader error"))
+			FailedCount++
+			continue
+		}
+
+		jobExisted, err := AddNewRow(value, "JOBS_PERSONIO")
+		if err != nil {
+			fmt.Println("job insert failed", value.JobID, ErrorHandler(err, "insert error"))
+			FailedCount++
+			continue
+		}
+
+		if jobExisted == 0 {
+			lifecycle := models.JobLifeCyclePersonio{
+				JobId:            value.JobID,
+				Job_state:        true,
+				FirstSeenAt:      timestamp,
+				LastSeenListedAt: timestamp,
+			}
+			if _, err := AddNewRow(lifecycle, "JOB_LIFECYCLE_PERSONIO"); err != nil {
+				log.Printf("lifecycle insert failed job=%s: %v", value.JobID, err)
+			}
+		} else {
+			DuplicateCount++
+		}
+
+		JobSearchWorkflow := models.JOB_SEARCH_TERM_PERSONIO{
+			Job_id:      value.JobID,
+			Workflow_id: workflowID,
+			Is_new_job:  jobExisted == 0,
+		}
+		if _, err = AddNewRow(JobSearchWorkflow, "JOB_SEARCH_TERM_PERSONIO"); err != nil {
+			LinkFailedCount++
+			log.Printf("LINK INSERT FAILED workflow=%s job=%s: %v", workflowID, value.JobID, err)
+		}
+	}
+
+	log.Printf("workflow %s: %d records, %d duplicates, %d failed, %d link inserts failed",
+		workflowID, len(records), DuplicateCount, FailedCount, LinkFailedCount)
+
+	if err := RecountSearchWorkflow(db, "search_workflow_personio", "job_search_term_personio", workflowID); err != nil {
+		return ErrorHandler(err, "recount failed")
+	}
+	return nil
+}
+
+func Jobs_DescriptionPersonioLoader(record map[string]string) (models.JobDescription_Personio, error) {
+
+	return models.JobDescription_Personio{
+		JobId:           strings.TrimSpace(record["job_id"]),
+		DescriptionHtml: record["description_html"],
+	}, nil
+}
+
+func Jobs_LifecyclePersonio(records []map[string]string, tablename string, filepath string) error {
+	db, err := ConnectDb()
+	if err != nil {
+		return ErrorHandler(err, "db conn error")
+	}
+	defer db.Close()
+
+	_, isDead := records[0]["origin"]
+	updated, missing, failed := 0, 0, 0
+	for index, record := range records {
+		id := strings.TrimSpace(record["job_id"])
+		if id == "" || (isDead && strings.TrimSpace(record["origin"]) != "personio") {
+			continue
+		}
+		var res sql.Result
+		if isDead {
+			// first_seen_closed_at is set once and kept on repeat dead reports
+			res, err = db.Exec(`
+				UPDATE job_lifecycle_personio SET
+					job_state            = FALSE,
+					first_seen_closed_at = COALESCE(first_seen_closed_at, NOW())
+				WHERE job_id = $1`, id)
+		} else {
+			res, err = db.Exec(`
+				UPDATE job_lifecycle_personio SET
+					job_state            = TRUE,
+					last_seen_listed_at  = NOW(),
+					first_seen_closed_at = NULL
+				WHERE job_id = $1`, id)
+		}
+		if err != nil {
+			fmt.Println("lifecycle update failed at index", index, id, ErrorHandler(err, "lifecycle update"))
+			failed++
+			continue
+		}
+		if n, _ := res.RowsAffected(); n == 0 {
+			missing++
+			continue
+		}
+		updated++
+	}
+	log.Printf("%s %s: %d updated, %d not in lifecycle table, %d failed (dead=%v)",
+		tablename, filepath, updated, missing, failed, isDead)
+	return nil
+}
+
+func nbDover(s string) sql.NullBool {
+	b, err := strconv.ParseBool(strings.TrimSpace(s))
+	if err != nil {
+		return sql.NullBool{}
+	}
+	return sql.NullBool{Bool: b, Valid: true}
+}
+
+func Company_DoverLoader(record map[string]string) (models.COMPANY_DOVER, error) {
+	v := models.COMPANY_DOVER{
+		Slug:         strings.TrimSpace(record["slug"]),
+		CompanyName:  strings.TrimSpace(record["company_name"]),
+		CompanyAbout: record["company_about"],
+		CompanyUrl:   record["company_url"],
+		PublicUrl:    record["job_board_public_url"],
+	}
+	if v.Slug == "" || v.CompanyName == "" {
+		return v, fmt.Errorf("company row missing slug or company_name: %v", record)
+	}
+	return v, nil
+}
+
+func Company_Dover(records []map[string]string, tablename string) {
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	for _, record := range records {
+		value, err := Company_DoverLoader(record)
+		if err != nil {
+			fmt.Println(ErrorHandler(err, "company loader"))
+			continue
+		}
+		_, err = db.Exec(`
+			INSERT INTO company_dover (slug, company_name, company_about, company_url, job_board_public_url)
+			VALUES ($1, $2, $3, $4, $5)
+			ON CONFLICT (slug) DO UPDATE SET
+				company_name         = EXCLUDED.company_name,
+				company_about        = COALESCE(EXCLUDED.company_about, company_dover.company_about),
+				company_url          = EXCLUDED.company_url,
+				job_board_public_url = EXCLUDED.job_board_public_url,
+				last_scanned_at      = NOW()`,
+			value.Slug, value.CompanyName, ns(value.CompanyAbout),
+			ns(value.CompanyUrl), ns(value.PublicUrl))
+		if err != nil {
+			fmt.Println("failed to insert company", value.Slug, ErrorHandler(err, "company insert"))
+			continue
+		}
+	}
+}
+
+func GetCompanyDoverID(db *sql.DB, slug string) (int, error) {
+	var id int
+	err := db.QueryRow(`SELECT company_id FROM company_dover WHERE slug = $1`, slug).Scan(&id)
+	return id, err
+}
+
+func Department_DoverLoader(record map[string]string, companyID int) (models.DEPARTMENT_DOVER, error) {
+	v := models.DEPARTMENT_DOVER{
+		Slug:           strings.TrimSpace(record["slug"]),
+		CompanyID:      companyID,
+		DepartmentName: strings.TrimSpace(record["department_name"]),
+		DepartmentTree: record["department_tree"],
+	}
+	if v.DepartmentName == "" {
+		return v, fmt.Errorf("department row missing department_name: %v", record)
+	}
+	return v, nil
+}
+
+func Department_Dover(records []map[string]string) {
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	companyIDs := map[string]int{}
+	for index, record := range records {
+		slug := strings.TrimSpace(record["slug"])
+		companyID, ok := companyIDs[slug]
+		if !ok {
+			companyID, err = GetCompanyDoverID(db, slug)
+			if err != nil {
+				fmt.Println("could not find company for department at index", index, slug, err)
+				continue
+			}
+			companyIDs[slug] = companyID
+		}
+		value, err := Department_DoverLoader(record, companyID)
+		if err != nil {
+			fmt.Println(ErrorHandler(err, "department loader"))
+			continue
+		}
+		_, err = db.Exec(`
+			INSERT INTO department_dover (company_id, slug, department_name, department_tree)
+			VALUES ($1, $2, $3, $4)
+			ON CONFLICT (company_id, department_name) DO UPDATE SET
+				slug            = COALESCE(department_dover.slug, EXCLUDED.slug),
+				department_tree = COALESCE(EXCLUDED.department_tree, department_dover.department_tree)`,
+			value.CompanyID, ns(value.Slug), value.DepartmentName,
+			nsJSON(value.DepartmentTree, "department_tree", value.DepartmentName))
+		if err != nil {
+			fmt.Println("failed to insert department", value.DepartmentName, ErrorHandler(err, "department insert"))
+		}
+	}
+}
+
+func JobLoaderDover(record map[string]string, companyID int) (models.JOBS_DOVER, error) {
+	id := strings.TrimSpace(record["job_id"]) // natural Dover UUID, kept exactly as the API gave it
+	v := models.JOBS_DOVER{
+		JobID:          id,
+		Slug:           strings.TrimSpace(record["slug"]),
+		Title:          strings.TrimSpace(record["title"]),
+		CompanyID:      companyID,
+		Department:     ns(record["department"]),
+		CompanyName:    strings.TrimSpace(record["company_name"]),
+		JobUrl:         strings.TrimSpace(record["job_url"]),
+		EmploymentType: ns(record["employment_type"]),
+		Location:       nsJSON(record["location"], "location", id),
+		Salary:         nsJSON(record["salary"], "salary", id),
+		PublishedDate:  ns(record["published_date"]),
+		Remote:         nbDover(record["remote"]),
+	}
+	if v.JobID == "" || v.Title == "" || v.JobUrl == "" || v.CompanyName == "" {
+		return v, fmt.Errorf("job row missing job_id/title/job_url/company_name: %v", record)
+	}
+	return v, nil
+}
+
+func Job_and_search_loader_dover(records []map[string]string, tablename string, filepath string) error {
+	db, err := ConnectDb()
+	if err != nil {
+		return ErrorHandler(err, "db conn error")
+	}
+	defer db.Close()
+
+	workflowID, ts, err := parseFilename(filepath)
+	if err != nil {
+		fmt.Println("error:", err)
+		return err
+	}
+	timestamp, err := parseTimestamp(ts)
+	if err != nil {
+		fmt.Println("bad timestamp parse")
+		return err
+	}
+
+	SearchWorkflow := models.SearchWorkflowDover{
+		Workflow_id:      workflowID,
+		Run_at:           timestamp,
+		Total_jobs_found: 0,
+		Net_new_found:    0,
+	}
+	if _, err = AddNewRow(SearchWorkflow, "SEARCH_WORKFLOW_DOVER"); err != nil {
+		fmt.Println("workflow insert failed:", err)
+		return err
+	}
+
+	FailedCount := 0
+	LinkFailedCount := 0
+	DuplicateCount := 0
+	companyIDs := map[string]int{} // one board per file usually: avoid a lookup per row
+
+	for index, record := range records {
+		slug := strings.TrimSpace(record["slug"])
+		companyID, ok := companyIDs[slug]
+		if !ok {
+			companyID, err = GetCompanyDoverID(db, slug)
+			if err != nil {
+				fmt.Println("could not find companyId at index", index, slug, err)
+				FailedCount++
+				continue
+			}
+			companyIDs[slug] = companyID
+		}
+
+		// No department step: Dover has no departments.
+
+		value, err := JobLoaderDover(record, companyID)
+		if err != nil {
+			fmt.Println("record not saved at index", index, ErrorHandler(err, "loader error"))
+			FailedCount++
+			continue
+		}
+
+		jobExisted, err := AddNewRow(value, "JOBS_DOVER")
+		if err != nil {
+			fmt.Println("job insert failed", value.JobID, ErrorHandler(err, "insert error"))
+			FailedCount++
+			continue
+		}
+
+		if jobExisted == 0 {
+			lifecycle := models.JobLifeCycleDover{
+				JobId:            value.JobID,
+				Job_state:        true,
+				FirstSeenAt:      timestamp,
+				LastSeenListedAt: timestamp,
+			}
+			if _, err := AddNewRow(lifecycle, "JOB_LIFECYCLE_DOVER"); err != nil {
+				log.Printf("lifecycle insert failed job=%s: %v", value.JobID, err)
+			}
+		} else {
+			DuplicateCount++
+		}
+
+		JobSearchWorkflow := models.JOB_SEARCH_TERM_DOVER{
+			Job_id:      value.JobID,
+			Workflow_id: workflowID,
+			Is_new_job:  jobExisted == 0,
+		}
+		if _, err = AddNewRow(JobSearchWorkflow, "JOB_SEARCH_TERM_DOVER"); err != nil {
+			LinkFailedCount++
+			log.Printf("LINK INSERT FAILED workflow=%s job=%s: %v", workflowID, value.JobID, err)
+		}
+	}
+
+	log.Printf("workflow %s: %d records, %d duplicates, %d failed, %d link inserts failed",
+		workflowID, len(records), DuplicateCount, FailedCount, LinkFailedCount)
+
+	if err := RecountSearchWorkflow(db, "search_workflow_dover", "job_search_term_dover", workflowID); err != nil {
+		return ErrorHandler(err, "recount failed")
+	}
+	return nil
+}
+
+// ---- descriptions -----------------------------------------------------------
+
+func Jobs_DescriptionDoverLoader(record map[string]string) (models.JobDescription_Dover, error) {
+	return models.JobDescription_Dover{
+		JobId:           strings.TrimSpace(record["job_id"]), // same id handling as JobLoaderDover
+		DescriptionHtml: record["description_html"],
+	}, nil
+}
+
+func Jobs_LifecycleDover(records []map[string]string, tablename string, filepath string) {
+	seenAt, err := fileTime(filepath)
+	if err != nil {
+		fmt.Println("bad filename timestamp", filepath, err)
+		return
+	}
+
+	created, existed, failed := 0, 0, 0
+	for _, record := range records {
+		id := strings.TrimSpace(record["job_id"]) // same id handling as JobLoaderDover
+		if id == "" {
+			continue
+		}
+		lifecycle := models.JobLifeCycleDover{
+			JobId:            id,
+			Job_state:        true,
+			FirstSeenAt:      seenAt,
+			LastSeenListedAt: seenAt,
+		}
+		res, err := AddNewRow(lifecycle, tablename)
+		switch {
+		case err != nil:
+			failed++
+			log.Printf("lifecycle insert failed job=%s: %v", id, err)
+		case res != 0:
+			existed++
+		default:
+			created++
+		}
+	}
+	log.Printf("%s: %d created, %d already tracked, %d failed", tablename, created, existed, failed)
+}
+
+func nbGem(s string) sql.NullBool {
+	b, err := strconv.ParseBool(strings.TrimSpace(s))
+	if err != nil {
+		return sql.NullBool{}
+	}
+	return sql.NullBool{Bool: b, Valid: true}
+}
+
+func Company_GemLoader(record map[string]string) (models.COMPANY_GEM, error) {
+	v := models.COMPANY_GEM{
+		Slug:         strings.TrimSpace(record["slug"]),
+		CompanyName:  strings.TrimSpace(record["company_name"]),
+		CompanyAbout: record["company_about"],
+		CompanyUrl:   record["company_url"],
+		PublicUrl:    record["job_board_public_url"],
+	}
+	if v.Slug == "" || v.CompanyName == "" {
+		return v, fmt.Errorf("company row missing slug or company_name: %v", record)
+	}
+	return v, nil
+}
+
+func Company_Gem(records []map[string]string, tablename string) {
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	for _, record := range records {
+		value, err := Company_GemLoader(record)
+		if err != nil {
+			fmt.Println(ErrorHandler(err, "company loader"))
+			continue
+		}
+		_, err = db.Exec(`
+			INSERT INTO company_gem (slug, company_name, company_about, company_url, job_board_public_url)
+			VALUES ($1, $2, $3, $4, $5)
+			ON CONFLICT (slug) DO UPDATE SET
+				company_name         = EXCLUDED.company_name,
+				company_about        = COALESCE(EXCLUDED.company_about, company_gem.company_about),
+				company_url          = EXCLUDED.company_url,
+				job_board_public_url = EXCLUDED.job_board_public_url,
+				last_scanned_at      = NOW()`,
+			value.Slug, value.CompanyName, ns(value.CompanyAbout),
+			ns(value.CompanyUrl), ns(value.PublicUrl))
+		if err != nil {
+			fmt.Println("failed to insert company", value.Slug, ErrorHandler(err, "company insert"))
+			continue
+		}
+	}
+}
+
+func GetCompanyGemID(db *sql.DB, slug string) (int, error) {
+	var id int
+	err := db.QueryRow(`SELECT company_id FROM company_gem WHERE slug = $1`, slug).Scan(&id)
+	return id, err
+}
+
+func Department_GemLoader(record map[string]string, companyID int) (models.DEPARTMENT_GEM, error) {
+	v := models.DEPARTMENT_GEM{
+		Slug:           strings.TrimSpace(record["slug"]),
+		CompanyID:      companyID,
+		DepartmentName: strings.TrimSpace(record["department_name"]),
+		DepartmentTree: record["department_tree"],
+	}
+	if v.DepartmentName == "" {
+		return v, fmt.Errorf("department row missing department_name: %v", record)
+	}
+	return v, nil
+}
+
+func Department_Gem(records []map[string]string) {
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	companyIDs := map[string]int{}
+	for index, record := range records {
+		slug := strings.TrimSpace(record["slug"])
+		companyID, ok := companyIDs[slug]
+		if !ok {
+			companyID, err = GetCompanyGemID(db, slug)
+			if err != nil {
+				fmt.Println("could not find company for department at index", index, slug, err)
+				continue
+			}
+			companyIDs[slug] = companyID
+		}
+		value, err := Department_GemLoader(record, companyID)
+		if err != nil {
+			fmt.Println(ErrorHandler(err, "department loader"))
+			continue
+		}
+		_, err = db.Exec(`
+			INSERT INTO department_gem (company_id, slug, department_name, department_tree)
+			VALUES ($1, $2, $3, $4)
+			ON CONFLICT (company_id, department_name) DO UPDATE SET
+				slug            = COALESCE(department_gem.slug, EXCLUDED.slug),
+				department_tree = COALESCE(EXCLUDED.department_tree, department_gem.department_tree)`,
+			value.CompanyID, ns(value.Slug), value.DepartmentName,
+			nsJSON(value.DepartmentTree, "department_tree", value.DepartmentName))
+		if err != nil {
+			fmt.Println("failed to insert department", value.DepartmentName, ErrorHandler(err, "department insert"))
+		}
+	}
+}
+
+func nb(s string) sql.NullBool {
+	if strings.EqualFold(strings.TrimSpace(s), "true") {
+		return sql.NullBool{Bool: true, Valid: true}
+	}
+	return sql.NullBool{}
 }

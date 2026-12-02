@@ -140,6 +140,14 @@ type COMPANY_RECRUIT struct {
 	CompanyUrl  string `json:"company_url" db:"company_url"`
 	PublicUrl   string `json:"job_board_public_url" db:"job_board_public_url"`
 }
+type COMPANY_HOME struct {
+	CompanyID    int    `db:"company_id"` // SERIAL
+	Slug         string `json:"slug" db:"slug"`
+	CompanyName  string `json:"company_name" db:"company_name"`
+	CompanyAbout string `json:"company_about" db:"company_about"`
+	CompanyUrl   string `json:"company_url" db:"company_url"`
+	PublicUrl    string `json:"job_board_public_url" db:"job_board_public_url"`
+}
 
 type COMPANY_BREZ struct {
 	Slug        string `json:"slug" db:"slug"`
@@ -184,10 +192,65 @@ type DEPARTMENT_JAZZ struct {
 	DepartmentTree string `json:"department_tree" db:"department_tree"` // always "" for JazzHR -> NULL
 }
 
+type DEPARTMENT_HOME struct {
+	DepartmentID   int    `db:"department_id"` // SERIAL
+	CompanyID      int    `db:"company_id"`    // resolved from slug
+	Slug           string `json:"slug" db:"slug"`
+	DepartmentName string `json:"department_name" db:"department_name"`
+	DepartmentTree string `json:"department_tree" db:"department_tree"`
+}
+
 type COMPANY_ZOHO struct {
 	Slug         string `json:"slug" db:"slug"`
 	CompanyName  string `json:"company_name" db:"company_name"`
 	CompanyAbout string `json:"company_about" db:"company_about"` // "" -> NULL
 	CompanyUrl   string `json:"company_url" db:"company_url"`
 	PublicUrl    string `json:"job_board_public_url" db:"job_board_public_url"`
+}
+
+type COMPANY_PERSONIO struct {
+	Slug         string `json:"slug" db:"slug"`
+	CompanyName  string `json:"company_name" db:"company_name"`
+	CompanyAbout string `json:"company_about" db:"company_about"`
+	CompanyUrl   string `json:"company_url" db:"company_url"`
+	PublicUrl    string `json:"job_board_public_url" db:"job_board_public_url"`
+}
+
+type DEPARTMENT_PERSONIO struct {
+	Slug           string `json:"slug" db:"slug"`
+	CompanyID      int    `db:"company_id"`
+	DepartmentName string `json:"department_name" db:"department_name"`
+	DepartmentTree string `json:"department_tree" db:"department_tree"`
+}
+
+type COMPANY_DOVER struct {
+	Slug         string `json:"slug" db:"slug"`
+	CompanyName  string `json:"company_name" db:"company_name"`
+	CompanyAbout string `json:"company_about" db:"company_about"` // Markdown or HTML
+	CompanyUrl   string `json:"company_url" db:"company_url"`
+	PublicUrl    string `json:"job_board_public_url" db:"job_board_public_url"`
+}
+
+type DEPARTMENT_DOVER struct {
+	Slug           string `json:"slug" db:"slug"`
+	CompanyID      int    `db:"company_id"`
+	DepartmentName string `json:"department_name" db:"department_name"`
+	DepartmentTree string `json:"department_tree" db:"department_tree"`
+}
+
+type COMPANY_GEM struct {
+	CompanyID    int    `db:"company_id"`
+	Slug         string `json:"slug" db:"slug"`
+	CompanyName  string `json:"company_name" db:"company_name"`
+	CompanyAbout string `json:"company_about" db:"company_about"`
+	CompanyUrl   string `json:"company_url" db:"company_url"`
+	PublicUrl    string `json:"job_board_public_url" db:"job_board_public_url"`
+}
+
+type DEPARTMENT_GEM struct {
+	DepartmentID   int    `db:"department_id"`
+	CompanyID      int    `db:"company_id"`
+	Slug           string `json:"slug" db:"slug"`
+	DepartmentName string `json:"department_name" db:"department_name"`
+	DepartmentTree string `json:"department_tree" db:"department_tree"`
 }

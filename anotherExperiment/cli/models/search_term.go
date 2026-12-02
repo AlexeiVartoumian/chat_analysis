@@ -187,6 +187,31 @@ type JOB_SEARCH_TERM_TAILOR struct {
 	Is_new_job  bool   `db:"is_new_job"`
 }
 
+type JOB_SEARCH_TERM_HOME struct {
+	Job_id      string `db:"job_id"`
+	Workflow_id string `db:"workflow_id"`
+	Is_new_job  bool   `db:"is_new_job"`
+}
+
+type SearchWorkflowHome struct {
+	Workflow_id      string    `db:"workflow_id"`
+	Run_at           time.Time `db:"run_at"`
+	Total_jobs_found int       `db:"total_jobs_found"`
+	Net_new_found    int       `db:"net_new_jobs"`
+}
+type JOB_SEARCH_TERM_GEM struct {
+	Job_id      string `db:"job_id"`
+	Workflow_id string `db:"workflow_id"`
+	Is_new_job  bool   `db:"is_new_job"`
+}
+
+type SearchWorkflowGem struct {
+	Workflow_id      string    `db:"workflow_id"`
+	Run_at           time.Time `db:"run_at"`
+	Total_jobs_found int       `db:"total_jobs_found"`
+	Net_new_found    int       `db:"net_new_jobs"`
+}
+
 type SearchWorkflowRecruit struct {
 	Workflow_id      string    `db:"workflow_id"`
 	Run_at           time.Time `db:"run_at"`
@@ -223,4 +248,30 @@ type JOB_SEARCH_TERM_BREZ struct {
 	Job_id      string `db:"job_id"`
 	Workflow_id string `db:"workflow_id"`
 	Is_new_job  bool   `db:"is_new_job"`
+}
+
+type JOB_SEARCH_TERM_PERSONIO struct {
+	Job_id      string `db:"job_id"`
+	Workflow_id string `db:"workflow_id"`
+	Is_new_job  bool   `db:"is_new_job"`
+}
+
+type SearchWorkflowPersonio struct {
+	Workflow_id      string    `db:"workflow_id"`
+	Run_at           time.Time `db:"run_at"`
+	Total_jobs_found int       `db:"total_jobs_found"`
+	Net_new_found    int       `db:"net_new_jobs"`
+}
+
+type JOB_SEARCH_TERM_DOVER struct {
+	Job_id      string `db:"job_id"`
+	Workflow_id string `db:"workflow_id"`
+	Is_new_job  bool   `db:"is_new_job"`
+}
+
+type SearchWorkflowDover struct {
+	Workflow_id      string    `db:"workflow_id"`
+	Run_at           time.Time `db:"run_at"`
+	Total_jobs_found int       `db:"total_jobs_found"`
+	Net_new_found    int       `db:"net_new_jobs"`
 }
