@@ -1199,7 +1199,7 @@ func ModelLoader(tablename string, record map[string]string) (interface{}, error
 	case "JOB_DESCRIPTIONS_HOME":
 		return Jobs_DescriptionHomeLoader(record)
 
-	case "JOB_DESCRIPTIONS_VITE":
+	case "JOB_DESCRIPTIONS_JOBVITE":
 		return Jobs_DescriptionJobviteLoader(record)
 
 	case "JOB_DESCRIPTIONS_PERS":
