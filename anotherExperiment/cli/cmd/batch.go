@@ -1064,6 +1064,20 @@ func ModelLoader(tablename string, record map[string]string) (interface{}, error
 	case "JOB_DESCRIPTIONS_ZOHO":
 		return Jobs_DescriptionZohoLoader(record)
 
+	case "JOB_DESCRIPTIONS_DOVER":
+		return Jobs_DescriptionDoverLoader(record)
+
+	case "JOB_DESCRIPTIONS_GEM":
+		return Jobs_DescriptionGemLoader(record)
+
+	case "JOB_DESCRIPTIONS_HOME":
+		return Jobs_DescriptionHomeLoader(record)
+
+	case "JOB_DESCRIPTIONS_VITE":
+		return Jobs_DescriptionJobviteLoader(record)
+
+	case "JOB_DESCRIPTIONS_PERS":
+		return Jobs_DescriptionPersonioLoader(record)
 	// case "JOB_DESCRIPTIONS_SMART":
 	// 	return Jobs_DescriptionSmartLoader(record)
 
@@ -7272,33 +7286,23 @@ func JobLoaderPersonio(record map[string]string, companyID int, deptID sql.NullI
 	return v, nil
 }
 
-func JobLoaderPersonio(record map[string]string, companyID int, deptID sql.NullInt64) (models.JOBS_PERSONIO, error) {
-	id := strings.TrimSpace(record["job_id"]) // Personio's numeric position id, used as-is
-	v := models.JOBS_PERSONIO{
-		JobID:          id,
-		PostingID:      ns(record["posting_id"]),
-		Slug:           strings.ToLower(strings.TrimSpace(record["slug"])),
-		Title:          strings.TrimSpace(record["title"]),
-		CompanyID:      companyID,
-		DepartmentID:   deptID,
-		Department:     ns(record["department"]),
-		CompanyName:    strings.TrimSpace(record["company_name"]),
-		JobUrl:         strings.TrimSpace(record["job_url"]),
-		EmploymentType: ns(record["employment_type"]),
-		WorkplaceType:  ns(record["workplace_type"]),
-		Location:       nsJSON(record["location"], "location", id),
-		Salary:         nsJSON(record["salary"], "salary", id),
-		PublishedDate:  ns(record["published_date"]),
-		Deadline:       ns(record["deadline"]),
-		Remote:         nbTrue(record["remote"]),
+func insertDepartmentPersonio(db *sql.DB, companyID int, slug, name string) (sql.NullInt64, error) {
+	name = strings.TrimSpace(name)
+	if name == "" {
+		return sql.NullInt64{}, nil
 	}
-	if v.JobID == "" || v.Title == "" || v.JobUrl == "" || v.CompanyName == "" {
-		return v, fmt.Errorf("job row missing job_id/title/job_url/company_name: %v", record)
+	var id int64
+	// the no-op update is there so RETURNING gives the id on conflict too
+	err := db.QueryRow(`
+		INSERT INTO department_personio (company_id, slug, department_name)
+		VALUES ($1, $2, $3)
+		ON CONFLICT (company_id, department_name)
+		DO UPDATE SET department_name = EXCLUDED.department_name
+		RETURNING department_id`, companyID, ns(strings.ToLower(slug)), name).Scan(&id)
+	if err != nil {
+		return sql.NullInt64{}, err
 	}
-	if r := []rune(v.CompanyName); len(r) > 128 {
-		v.CompanyName = string(r[:128])
-	}
-	return v, nil
+	return sql.NullInt64{Int64: id, Valid: true}, nil
 }
 
 func Job_and_search_loader_personio(records []map[string]string, tablename string, filepath string) error {
@@ -7688,6 +7692,13 @@ func Job_and_search_loader_dover(records []map[string]string, tablename string, 
 	return nil
 }
 
+// func nb(s string) sql.NullBool {
+// 	if strings.EqualFold(strings.TrimSpace(s), "true") {
+// 		return sql.NullBool{Bool: true, Valid: true}
+// 	}
+// 	return sql.NullBool{}
+// }
+
 // ---- descriptions -----------------------------------------------------------
 
 func Jobs_DescriptionDoverLoader(record map[string]string) (models.JobDescription_Dover, error) {
@@ -7842,9 +7853,343 @@ func Department_Gem(records []map[string]string) {
 	}
 }
 
-func nb(s string) sql.NullBool {
-	if strings.EqualFold(strings.TrimSpace(s), "true") {
-		return sql.NullBool{Bool: true, Valid: true}
+func Jobs_DescriptionGemLoader(record map[string]string) (models.JobDescription_Gem, error) {
+	return models.JobDescription_Gem{
+		JobId:           strings.TrimSpace(record["job_id"]), // same id handling as JobLoaderGem
+		DescriptionHtml: record["description_html"],
+	}, nil
+}
+
+func Jobs_LifecycleGem(records []map[string]string, tablename string, filepath string) {
+	seenAt, err := fileTime(filepath)
+	if err != nil {
+		fmt.Println("bad filename timestamp", filepath, err)
+		return
 	}
-	return sql.NullBool{}
+
+	created, existed, failed := 0, 0, 0
+	for _, record := range records {
+		id := strings.TrimSpace(record["job_id"]) // same id handling as JobLoaderGem
+		if id == "" {
+			continue
+		}
+		lifecycle := models.JobLifeCycleGem{
+			JobId:            id,
+			Job_state:        true,
+			FirstSeenAt:      seenAt,
+			LastSeenListedAt: seenAt,
+		}
+		res, err := AddNewRow(lifecycle, tablename)
+		switch {
+		case err != nil:
+			failed++
+			log.Printf("lifecycle insert failed job=%s: %v", id, err)
+		case res != 0:
+			existed++
+		default:
+			created++
+		}
+	}
+	log.Printf("%s: %d created, %d already tracked, %d failed", tablename, created, existed, failed)
+}
+func nbJobvite(s string) sql.NullBool {
+	b, err := strconv.ParseBool(strings.TrimSpace(s)) // lambda writes "True" or ""
+	if err != nil {
+		return sql.NullBool{}
+	}
+	return sql.NullBool{Bool: b, Valid: true}
+}
+
+func Company_JobviteLoader(record map[string]string) (models.COMPANY_JOBVITE, error) {
+	v := models.COMPANY_JOBVITE{
+		Slug:         strings.TrimSpace(record["slug"]),
+		CompanyName:  strings.TrimSpace(record["company_name"]),
+		CompanyAbout: record["company_about"],
+		CompanyUrl:   record["company_url"],
+		PublicUrl:    record["job_board_public_url"],
+	}
+	if v.Slug == "" || v.CompanyName == "" {
+		return v, fmt.Errorf("company row missing slug or company_name: %v", record)
+	}
+	return v, nil
+}
+
+func Company_Jobvite(records []map[string]string, tablename string) {
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	for _, record := range records {
+		value, err := Company_JobviteLoader(record)
+		if err != nil {
+			fmt.Println(ErrorHandler(err, "company loader"))
+			continue
+		}
+		_, err = db.Exec(`
+			INSERT INTO company_jobvite (slug, company_name, company_about, company_url, job_board_public_url)
+			VALUES ($1, $2, $3, $4, $5)
+			ON CONFLICT (slug) DO UPDATE SET
+				company_name         = EXCLUDED.company_name,
+				company_about        = COALESCE(EXCLUDED.company_about, company_jobvite.company_about),
+				company_url          = EXCLUDED.company_url,
+				job_board_public_url = EXCLUDED.job_board_public_url,
+				last_scanned_at      = NOW()`,
+			value.Slug, value.CompanyName, ns(value.CompanyAbout),
+			ns(value.CompanyUrl), ns(value.PublicUrl))
+		if err != nil {
+			fmt.Println("failed to insert company", value.Slug, ErrorHandler(err, "company insert"))
+			continue
+		}
+	}
+}
+
+func GetCompanyJobviteID(db *sql.DB, slug string) (int, error) {
+	var id int
+	err := db.QueryRow(`SELECT company_id FROM company_jobvite WHERE slug = $1`, slug).Scan(&id)
+	return id, err
+}
+
+func Department_JobviteLoader(record map[string]string, companyID int) (models.DEPARTMENT_JOBVITE, error) {
+	v := models.DEPARTMENT_JOBVITE{
+		Slug:           strings.TrimSpace(record["slug"]),
+		CompanyID:      companyID,
+		DepartmentName: strings.TrimSpace(record["department_name"]),
+		DepartmentTree: record["department_tree"],
+	}
+	if v.DepartmentName == "" {
+		return v, fmt.Errorf("department row missing department_name: %v", record)
+	}
+	return v, nil
+}
+
+func Department_Jobvite(records []map[string]string) {
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	companyIDs := map[string]int{}
+	for index, record := range records {
+		slug := strings.TrimSpace(record["slug"])
+		companyID, ok := companyIDs[slug]
+		if !ok {
+			companyID, err = GetCompanyJobviteID(db, slug)
+			if err != nil {
+				fmt.Println("could not find company for department at index", index, slug, err)
+				continue
+			}
+			companyIDs[slug] = companyID
+		}
+		value, err := Department_JobviteLoader(record, companyID)
+		if err != nil {
+			fmt.Println(ErrorHandler(err, "department loader"))
+			continue
+		}
+		_, err = db.Exec(`
+			INSERT INTO department_jobvite (company_id, slug, department_name, department_tree)
+			VALUES ($1, $2, $3, $4)
+			ON CONFLICT (company_id, department_name) DO UPDATE SET
+				slug            = COALESCE(department_jobvite.slug, EXCLUDED.slug),
+				department_tree = COALESCE(EXCLUDED.department_tree, department_jobvite.department_tree)`,
+			value.CompanyID, ns(value.Slug), value.DepartmentName,
+			nsJSON(value.DepartmentTree, "department_tree", value.DepartmentName))
+		if err != nil {
+			fmt.Println("failed to insert department", value.DepartmentName, ErrorHandler(err, "department insert"))
+		}
+	}
+}
+
+// Jobvite has departments (unlike Dover), so jobs get a department_id like PIN does.
+func insertDepartmentJobvite(db *sql.DB, companyID int, slug, name string) (sql.NullInt64, error) {
+	name = strings.TrimSpace(name)
+	if name == "" {
+		return sql.NullInt64{}, nil
+	}
+	var id int64
+	// the no-op update is there so RETURNING gives the id on conflict too
+	err := db.QueryRow(`
+		INSERT INTO department_jobvite (company_id, slug, department_name)
+		VALUES ($1, $2, $3)
+		ON CONFLICT (company_id, department_name)
+		DO UPDATE SET department_name = EXCLUDED.department_name
+		RETURNING department_id`, companyID, ns(slug), name).Scan(&id)
+	if err != nil {
+		return sql.NullInt64{}, err
+	}
+	return sql.NullInt64{Int64: id, Valid: true}, nil
+}
+
+func JobLoaderJobvite(record map[string]string, companyID int, deptID sql.NullInt64) (models.JOBS_JOBVITE, error) {
+	id := strings.TrimSpace(record["job_id"]) // natural Jobvite id (oOoHAfwd), case-sensitive: kept exactly
+	v := models.JOBS_JOBVITE{
+		JobID:          id,
+		Slug:           strings.TrimSpace(record["slug"]),
+		Title:          strings.TrimSpace(record["title"]),
+		CompanyID:      companyID,
+		DepartmentID:   deptID,
+		Department:     ns(record["department"]),
+		CompanyName:    strings.TrimSpace(record["company_name"]),
+		JobUrl:         strings.TrimSpace(record["job_url"]),
+		EmploymentType: ns(record["employment_type"]),
+		Location:       nsJSON(record["location"], "location", id),
+		Salary:         nsJSON(record["salary"], "salary", id),
+		PublishedDate:  ns(record["published_date"]),
+		Industry:       ns(record["industry"]),
+		Remote:         nbJobvite(record["remote"]),
+	}
+	if v.JobID == "" || v.Title == "" || v.JobUrl == "" || v.CompanyName == "" {
+		return v, fmt.Errorf("job row missing job_id/title/job_url/company_name: %v", record)
+	}
+	return v, nil
+}
+
+func Job_and_search_loader_jobvite(records []map[string]string, tablename string, filepath string) error {
+	db, err := ConnectDb()
+	if err != nil {
+		return ErrorHandler(err, "db conn error")
+	}
+	defer db.Close()
+
+	workflowID, ts, err := parseFilename(filepath)
+	if err != nil {
+		fmt.Println("error:", err)
+		return err
+	}
+	timestamp, err := parseTimestamp(ts)
+	if err != nil {
+		fmt.Println("bad timestamp parse")
+		return err
+	}
+
+	SearchWorkflow := models.SearchWorkflowJobvite{
+		Workflow_id:      workflowID,
+		Run_at:           timestamp,
+		Total_jobs_found: 0,
+		Net_new_found:    0,
+	}
+	if _, err = AddNewRow(SearchWorkflow, "SEARCH_WORKFLOW_JOBVITE"); err != nil {
+		fmt.Println("workflow insert failed:", err)
+		return err
+	}
+
+	FailedCount := 0
+	LinkFailedCount := 0
+	DuplicateCount := 0
+	companyIDs := map[string]int{} // one board per file usually: avoid a lookup per row
+
+	for index, record := range records {
+		slug := strings.TrimSpace(record["slug"])
+		companyID, ok := companyIDs[slug]
+		if !ok {
+			companyID, err = GetCompanyJobviteID(db, slug)
+			if err != nil {
+				fmt.Println("could not find companyId at index", index, slug, err)
+				FailedCount++
+				continue
+			}
+			companyIDs[slug] = companyID
+		}
+
+		deptID, err := insertDepartmentJobvite(db, companyID, slug, record["department"])
+		if err != nil {
+			fmt.Println("failed to insert department at index", index, err)
+			FailedCount++
+			continue
+		}
+
+		value, err := JobLoaderJobvite(record, companyID, deptID)
+		if err != nil {
+			fmt.Println("record not saved at index", index, ErrorHandler(err, "loader error"))
+			FailedCount++
+			continue
+		}
+
+		jobExisted, err := AddNewRow(value, "JOBS_JOBVITE")
+		if err != nil {
+			fmt.Println("job insert failed", value.JobID, ErrorHandler(err, "insert error"))
+			FailedCount++
+			continue
+		}
+
+		if jobExisted == 0 {
+			lifecycle := models.JobLifeCycleJobvite{
+				JobId:            value.JobID,
+				Job_state:        true,
+				FirstSeenAt:      timestamp,
+				LastSeenListedAt: timestamp,
+			}
+			if _, err := AddNewRow(lifecycle, "JOB_LIFECYCLE_JOBVITE"); err != nil {
+				log.Printf("lifecycle insert failed job=%s: %v", value.JobID, err)
+			}
+		} else {
+			DuplicateCount++
+		}
+
+		JobSearchWorkflow := models.JOB_SEARCH_TERM_JOBVITE{
+			Job_id:      value.JobID,
+			Workflow_id: workflowID,
+			Is_new_job:  jobExisted == 0,
+		}
+		if _, err = AddNewRow(JobSearchWorkflow, "JOB_SEARCH_TERM_JOBVITE"); err != nil {
+			LinkFailedCount++
+			log.Printf("LINK INSERT FAILED workflow=%s job=%s: %v", workflowID, value.JobID, err)
+		}
+	}
+
+	log.Printf("workflow %s: %d records, %d duplicates, %d failed, %d link inserts failed",
+		workflowID, len(records), DuplicateCount, FailedCount, LinkFailedCount)
+
+	if err := RecountSearchWorkflow(db, "search_workflow_jobvite", "job_search_term_jobvite", workflowID); err != nil {
+		return ErrorHandler(err, "recount failed")
+	}
+	return nil
+}
+
+// ---- descriptions -----------------------------------------------------------
+
+func Jobs_DescriptionJobviteLoader(record map[string]string) (models.JobDescription_Jobvite, error) {
+	return models.JobDescription_Jobvite{
+		JobId:           strings.TrimSpace(record["job_id"]), // same id handling as JobLoaderJobvite
+		DescriptionHtml: record["description_html"],
+	}, nil
+}
+
+// ---- lifecycle (liveJobvite-<workflow_id>.csv: job_id) ----------------------
+
+func Jobs_LifecycleJobvite(records []map[string]string, tablename string, filepath string) {
+	seenAt, err := fileTime(filepath)
+	if err != nil {
+		fmt.Println("bad filename timestamp", filepath, err)
+		return
+	}
+
+	created, existed, failed := 0, 0, 0
+	for _, record := range records {
+		id := strings.TrimSpace(record["job_id"]) // same id handling as JobLoaderJobvite
+		if id == "" {
+			continue
+		}
+		lifecycle := models.JobLifeCycleJobvite{
+			JobId:            id,
+			Job_state:        true,
+			FirstSeenAt:      seenAt,
+			LastSeenListedAt: seenAt,
+		}
+		res, err := AddNewRow(lifecycle, tablename)
+		switch {
+		case err != nil:
+			failed++
+			log.Printf("lifecycle insert failed job=%s: %v", id, err)
+		case res != 0:
+			existed++
+		default:
+			created++
+		}
+	}
+	log.Printf("%s: %d created, %d already tracked, %d failed", tablename, created, existed, failed)
 }

@@ -254,3 +254,18 @@ type DEPARTMENT_GEM struct {
 	DepartmentName string `json:"department_name" db:"department_name"`
 	DepartmentTree string `json:"department_tree" db:"department_tree"`
 }
+
+type COMPANY_JOBVITE struct {
+	Slug         string `json:"slug" db:"slug"`
+	CompanyName  string `json:"company_name" db:"company_name"`
+	CompanyAbout string `json:"company_about" db:"company_about"`
+	CompanyUrl   string `json:"company_url" db:"company_url"`
+	PublicUrl    string `json:"job_board_public_url" db:"job_board_public_url"`
+}
+
+type DEPARTMENT_JOBVITE struct {
+	Slug           string `json:"slug" db:"slug"`
+	CompanyID      int    `db:"company_id"`
+	DepartmentName string `json:"department_name" db:"department_name"`
+	DepartmentTree string `json:"department_tree" db:"department_tree"`
+}

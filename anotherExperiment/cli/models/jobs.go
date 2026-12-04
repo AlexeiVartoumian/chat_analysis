@@ -357,6 +357,22 @@ type JOBS_DOVER struct {
 	PublishedDate  sql.NullString `json:"published_date" db:"published_date"` // ISO string
 	Remote         sql.NullBool   `json:"remote" db:"remote"`                 // CSV "True" or ""
 }
+type JOBS_JOBVITE struct {
+	JobID          string         `json:"job_id" db:"job_id"` // natural Jobvite id, case-sensitive (oOoHAfwd)
+	Slug           string         `json:"slug" db:"slug"`
+	Title          string         `json:"title" db:"title"`
+	CompanyID      int            `db:"company_id"`
+	DepartmentID   sql.NullInt64  `db:"department_id"`
+	Department     sql.NullString `json:"department" db:"department"`
+	CompanyName    string         `json:"company_name" db:"company_name"`
+	JobUrl         string         `json:"job_url" db:"job_url"`
+	EmploymentType sql.NullString `json:"employment_type" db:"employment_type"`
+	Location       sql.NullString `json:"location" db:"location"`             // JSON text
+	Salary         sql.NullString `json:"salary" db:"salary"`                 // JSON text
+	PublishedDate  sql.NullString `json:"published_date" db:"published_date"` // ISO date (JSON-LD datePosted) or NULL
+	Industry       sql.NullString `json:"industry" db:"industry"`
+	Remote         sql.NullBool   `json:"remote" db:"remote"` // TRUE or NULL, never FALSE
+}
 
 type Everything struct {
 	JOBS
