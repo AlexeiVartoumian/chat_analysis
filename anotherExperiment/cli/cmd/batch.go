@@ -606,32 +606,32 @@ func CsvFile(filepath string, tablename string) error {
 		return nil
 	}
 
-	if tablename == "COMPANY_VITE" && len(records) > 0 {
+	if tablename == "COMPANY_JOBVITE" && len(records) > 0 {
 		Company_Jobvite(records, tablename)
 		return nil
 	}
 
-	if tablename == "DEPARTMENT_VITE" && len(records) > 0 {
+	if tablename == "DEPARTMENT_JOBVITE" && len(records) > 0 {
 		Department_Jobvite(records)
 		return nil
 	}
 
-	if tablename == "JOBS_VITE" && len(records) > 0 {
+	if tablename == "JOBS_JOBVITE" && len(records) > 0 {
 		Job_and_search_loader_jobvite(records, tablename, filepath)
 		return nil
 	}
 
-	if tablename == "JOB_LIFECYCLE_VITE" && len(records) > 0 {
+	if tablename == "JOB_LIFECYCLE_JOBVITE" && len(records) > 0 {
 		Jobs_LifecycleJobvite(records, tablename, filepath)
 		return nil
 	}
 
-	if tablename == "LIVE_VITE" && len(records) > 0 {
+	if tablename == "LIVE_JOBVITE" && len(records) > 0 {
 		Live_Jobvite(records, filepath)
 		return nil
 	}
 
-	if tablename == "DEADLINKS_VITE" && len(records) > 0 {
+	if tablename == "DEADLINKS_JOBVITE" && len(records) > 0 {
 		DeadLinks_Jobvite(records, filepath)
 		return nil
 	}
