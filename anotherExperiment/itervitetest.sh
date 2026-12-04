@@ -12,12 +12,12 @@ while IFS= read -r file; do
 
     elif [ "$type" = "PROCESSEDJOBSJOBVITE" ]; then
         ./start insert $file JOBS_JOBVITE
-        ./start insert $file JOB_LIFECYCLEJOBVITE
+        ./start insert $file JOB_LIFECYCLE_JOBVITE
 
     elif [ "$type" = "JOBDESCRIPTIONJOBVITE" ]; then
         ./start insert $file JOB_DESCRIPTIONS_JOBVITE
 
-    elif [ "$type" = "LIVEVITE" ]; then
+    elif [ "$type" = "LIVEJOBVITE" ]; then
         ./start insert $file LIVE_JOBVITE
 
     elif [ "$type" = "DEADLINKS" ]; then
