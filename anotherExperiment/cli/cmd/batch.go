@@ -360,25 +360,6 @@ func CsvFile(filepath string, tablename string) error {
 		return nil
 	}
 
-	if tablename == "COMPANY_VITE" && len(records) > 0 {
-		Company_Pin(records, tablename)
-		return nil
-	}
-	if tablename == "DEPARTMENT_PIN" && len(records) > 0 {
-		Department_Pin(records)
-		return nil
-	}
-
-	if tablename == "JOBS_PIN" && len(records) > 0 {
-		Job_and_search_loader_pin(records, tablename, filepath)
-		return nil
-	}
-
-	if tablename == "JOB_LIFECYCLE_PIN" && len(records) > 0 {
-		Jobs_LifecyclePin(records, tablename, filepath)
-		return nil
-	}
-
 	if tablename == "COMPANY_ZOHO" && len(records) > 0 {
 		Company_Zoho(records, tablename)
 		return nil
