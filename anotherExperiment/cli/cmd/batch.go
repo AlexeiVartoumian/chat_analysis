@@ -570,6 +570,151 @@ func CsvFile(filepath string, tablename string) error {
 		return nil
 	}
 
+	if tablename == "COMPANY_DOVER" && len(records) > 0 {
+		Company_Dover(records, tablename)
+		return nil
+	}
+
+	if tablename == "JOBS_DOVER" && len(records) > 0 {
+		Job_and_search_loader_dover(records, tablename, filepath)
+		return nil
+	}
+
+	if tablename == "JOB_LIFECYCLE_DOVER" && len(records) > 0 {
+		Jobs_LifecycleDover(records, tablename, filepath)
+		return nil
+	}
+
+	if tablename == "LIVE_DOVER" && len(records) > 0 {
+		Live_Dover(records, filepath)
+		return nil
+	}
+
+	if tablename == "DEADLINKS_DOVER" && len(records) > 0 {
+		DeadLinks_Dover(records, filepath)
+		return nil
+	}
+
+	if tablename == "COMPANY_GEM" && len(records) > 0 {
+		Company_Gem(records, tablename)
+		return nil
+	}
+
+	if tablename == "DEPARTMENT_GEM" && len(records) > 0 {
+		Department_Gem(records)
+		return nil
+	}
+
+	if tablename == "JOBS_GEM" && len(records) > 0 {
+		Job_and_search_loader_gem(records, tablename, filepath)
+		return nil
+	}
+
+	if tablename == "JOB_LIFECYCLE_GEM" && len(records) > 0 {
+		Jobs_LifecycleGem(records, tablename, filepath)
+		return nil
+	}
+
+	if tablename == "LIVE_GEM" && len(records) > 0 {
+		Live_Gem(records, filepath)
+		return nil
+	}
+
+	if tablename == "DEADLINKS_GEM" && len(records) > 0 {
+		DeadLinks_Gem(records, filepath)
+		return nil
+	}
+
+	if tablename == "COMPANY_VITE" && len(records) > 0 {
+		Company_Jobvite(records, tablename)
+		return nil
+	}
+
+	if tablename == "DEPARTMENT_VITE" && len(records) > 0 {
+		Department_Jobvite(records)
+		return nil
+	}
+
+	if tablename == "JOBS_VITE" && len(records) > 0 {
+		Job_and_search_loader_jobvite(records, tablename, filepath)
+		return nil
+	}
+
+	if tablename == "JOB_LIFECYCLE_VITE" && len(records) > 0 {
+		Jobs_LifecycleJobvite(records, tablename, filepath)
+		return nil
+	}
+
+	if tablename == "LIVE_VITE" && len(records) > 0 {
+		Live_Jobvite(records, filepath)
+		return nil
+	}
+
+	if tablename == "DEADLINKS_VITE" && len(records) > 0 {
+		DeadLinks_Jobvite(records, filepath)
+		return nil
+	}
+
+	if tablename == "COMPANY_HOME" && len(records) > 0 {
+		Company_Home(records, tablename)
+		return nil
+	}
+
+	if tablename == "COMPANY_HOME" && len(records) > 0 {
+		Department_Home(records)
+		return nil
+	}
+
+	if tablename == "JOBS_HOME" && len(records) > 0 {
+		Job_and_search_loader_home(records, tablename, filepath)
+		return nil
+	}
+
+	if tablename == "JOB_LIFECYCLE_HOME" && len(records) > 0 {
+		Jobs_LifecycleHome(records, tablename, filepath)
+		return nil
+	}
+
+	if tablename == "LIVE_HOME" && len(records) > 0 {
+		Live_Home(records, filepath)
+		return nil
+	}
+
+	if tablename == "DEADLINKS_HOME" && len(records) > 0 {
+		DeadLinks_Home(records, filepath)
+		return nil
+	}
+
+	if tablename == "COMPANY_PERS" && len(records) > 0 {
+		Company_Personio(records, tablename)
+		return nil
+	}
+
+	if tablename == "DEPARTMENT_PERS" && len(records) > 0 {
+		Department_Personio(records)
+		return nil
+	}
+
+	if tablename == "JOBS_PERS" && len(records) > 0 {
+		Job_and_search_loader_personio(records, tablename, filepath)
+		return nil
+	}
+
+	if tablename == "JOB_LIFECYCLE_PERS" && len(records) > 0 {
+		Jobs_LifecyclePersonio(records, tablename, filepath)
+		return nil
+	}
+
+	if tablename == "LIVE_PERS" && len(records) > 0 {
+		Live_Personio(records, filepath)
+		return nil
+	}
+
+	if tablename == "DEADLINKS_PERS" && len(records) > 0 {
+		DeadLinks_Personio(records, filepath)
+		return nil
+	}
+
 	for index, record := range records {
 		fmt.Println(record)
 		fmt.Println(" ")
@@ -7140,6 +7285,68 @@ func Jobs_LifecycleHome(records []map[string]string, tablename string, filepath 
 	log.Printf("%s: %d created, %d already tracked, %d failed", tablename, created, existed, failed)
 }
 
+// liveHomerun-<workflow_id>_<ts>.csv (lifecycle): job_id
+func Live_Home(records []map[string]string, filepath string) {
+	seenAt, err := fileTime(filepath)
+	if err != nil {
+		fmt.Println("bad filename timestamp", filepath, err)
+		return
+	}
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	for _, record := range records {
+		id := strings.TrimSpace(record["job_id"]) // case-sensitive: do NOT lowercase
+		if id == "" {
+			continue
+		}
+		if _, err := db.Exec(`
+			UPDATE job_lifecycle_home
+			SET job_state = TRUE, last_seen_listed_at = $2, first_seen_closed_at = NULL
+			WHERE job_id = $1`, id, seenAt); err != nil {
+			fmt.Println("live update failed", id, ErrorHandler(err, "live update"))
+		}
+	}
+}
+
+// deadlinks-<workflow_id>_<ts>.csv (shared across ATSs): only acts on origin=homerun rows
+// (homerun_lambda.py writes origin "homerun"). Matches on job_id only; job_url is ignored,
+// so the board-page fallback URL the lambda uses for dead jobs doesn't matter here.
+func DeadLinks_Home(records []map[string]string, filepath string) {
+	closedAt, err := fileTime(filepath)
+	if err != nil {
+		fmt.Println("bad filename timestamp", filepath, err)
+		return
+	}
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	for _, record := range records {
+		if strings.TrimSpace(record["origin"]) != "homerun" {
+			continue
+		}
+		id := strings.TrimSpace(record["job_id"])
+		if id == "" {
+			continue
+		}
+		if _, err := db.Exec(`
+			UPDATE job_lifecycle_home
+			SET job_state = FALSE,
+			    first_seen_closed_at = COALESCE(first_seen_closed_at, $2)
+			WHERE job_id = $1`, id, closedAt); err != nil {
+			fmt.Println("dead update failed", id, ErrorHandler(err, "dead update"))
+		}
+	}
+}
+
 func nbTrue(s string) sql.NullBool {
 	switch strings.ToLower(strings.TrimSpace(s)) {
 	case "true", "t", "1":
@@ -7461,6 +7668,66 @@ func Jobs_LifecyclePersonio(records []map[string]string, tablename string, filep
 	return nil
 }
 
+// livePersonio-<workflow_id>_<ts>.csv (lifecycle): job_id
+func Live_Personio(records []map[string]string, filepath string) {
+	seenAt, err := fileTime(filepath)
+	if err != nil {
+		fmt.Println("bad filename timestamp", filepath, err)
+		return
+	}
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	for _, record := range records {
+		id := strings.TrimSpace(record["job_id"])
+		if id == "" {
+			continue
+		}
+		if _, err := db.Exec(`
+			UPDATE job_lifecycle_personio
+			SET job_state = TRUE, last_seen_listed_at = $2, first_seen_closed_at = NULL
+			WHERE job_id = $1`, id, seenAt); err != nil {
+			fmt.Println("live update failed", id, ErrorHandler(err, "live update"))
+		}
+	}
+}
+
+// deadlinks-<workflow_id>_<ts>.csv (shared across ATSs): only acts on origin=personio rows.
+func DeadLinks_Personio(records []map[string]string, filepath string) {
+	closedAt, err := fileTime(filepath)
+	if err != nil {
+		fmt.Println("bad filename timestamp", filepath, err)
+		return
+	}
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	for _, record := range records {
+		if strings.TrimSpace(record["origin"]) != "personio" {
+			continue
+		}
+		id := strings.TrimSpace(record["job_id"])
+		if id == "" {
+			continue
+		}
+		if _, err := db.Exec(`
+			UPDATE job_lifecycle_personio
+			SET job_state = FALSE,
+			    first_seen_closed_at = COALESCE(first_seen_closed_at, $2)
+			WHERE job_id = $1`, id, closedAt); err != nil {
+			fmt.Println("dead update failed", id, ErrorHandler(err, "dead update"))
+		}
+	}
+}
+
 func nbDover(s string) sql.NullBool {
 	b, err := strconv.ParseBool(strings.TrimSpace(s))
 	if err != nil {
@@ -7741,6 +8008,67 @@ func Jobs_LifecycleDover(records []map[string]string, tablename string, filepath
 	log.Printf("%s: %d created, %d already tracked, %d failed", tablename, created, existed, failed)
 }
 
+// liveDover-<workflow_id>_<ts>.csv (lifecycle): job_id
+func Live_Dover(records []map[string]string, filepath string) {
+	seenAt, err := fileTime(filepath)
+	if err != nil {
+		fmt.Println("bad filename timestamp", filepath, err)
+		return
+	}
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	for _, record := range records {
+		id := strings.TrimSpace(record["job_id"]) // same id handling as JobLoaderDover
+		if id == "" {
+			continue
+		}
+		if _, err := db.Exec(`
+			UPDATE job_lifecycle_dover
+			SET job_state = TRUE, last_seen_listed_at = $2, first_seen_closed_at = NULL
+			WHERE job_id = $1`, id, seenAt); err != nil {
+			fmt.Println("live update failed", id, ErrorHandler(err, "live update"))
+		}
+	}
+}
+
+// deadlinks-<workflow_id>_<ts>.csv (shared across ATSs): only acts on origin=dover rows
+// (dover_lambda.py: ORIGIN = "dover").
+func DeadLinks_Dover(records []map[string]string, filepath string) {
+	closedAt, err := fileTime(filepath)
+	if err != nil {
+		fmt.Println("bad filename timestamp", filepath, err)
+		return
+	}
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	for _, record := range records {
+		if strings.TrimSpace(record["origin"]) != "dover" {
+			continue
+		}
+		id := strings.TrimSpace(record["job_id"])
+		if id == "" {
+			continue
+		}
+		if _, err := db.Exec(`
+			UPDATE job_lifecycle_dover
+			SET job_state = FALSE,
+			    first_seen_closed_at = COALESCE(first_seen_closed_at, $2)
+			WHERE job_id = $1`, id, closedAt); err != nil {
+			fmt.Println("dead update failed", id, ErrorHandler(err, "dead update"))
+		}
+	}
+}
+
 func nbGem(s string) sql.NullBool {
 	b, err := strconv.ParseBool(strings.TrimSpace(s))
 	if err != nil {
@@ -7795,6 +8123,150 @@ func Company_Gem(records []map[string]string, tablename string) {
 	}
 }
 
+func insertDepartmentGem(db *sql.DB, companyID int, slug, name string) (sql.NullInt64, error) {
+	name = strings.TrimSpace(name)
+	if name == "" {
+		return sql.NullInt64{}, nil
+	}
+	var id int64
+	// the no-op update is there so RETURNING gives the id on conflict too
+	err := db.QueryRow(`
+		INSERT INTO department_gem (company_id, slug, department_name)
+		VALUES ($1, $2, $3)
+		ON CONFLICT (company_id, department_name)
+		DO UPDATE SET department_name = EXCLUDED.department_name
+		RETURNING department_id`, companyID, ns(slug), name).Scan(&id)
+	if err != nil {
+		return sql.NullInt64{}, err
+	}
+	return sql.NullInt64{Int64: id, Valid: true}, nil
+}
+
+func JobLoaderGem(record map[string]string, companyID int, deptID sql.NullInt64) (models.JOBS_GEM, error) {
+	id := strings.TrimSpace(record["job_id"]) // natural Gem id (case-sensitive base64 or UUID), kept exactly as the API gave it
+	v := models.JOBS_GEM{
+		JobID:          id,
+		Slug:           strings.TrimSpace(record["slug"]),
+		Title:          strings.TrimSpace(record["title"]),
+		CompanyID:      companyID,
+		DepartmentID:   deptID, // GEM: Gem has departments (as Pin)
+		Department:     ns(record["department"]),
+		CompanyName:    strings.TrimSpace(record["company_name"]),
+		JobUrl:         strings.TrimSpace(record["job_url"]),
+		EmploymentType: ns(record["employment_type"]),
+		WorkplaceType:  ns(record["workplace_type"]), // GEM: hybrid / in_office / remote (as Pin)
+		Location:       nsJSON(record["location"], "location", id),
+		Salary:         nsJSON(record["salary"], "salary", id),
+		PublishedDate:  ns(record["published_date"]),
+		Remote:         nbGem(record["remote"]),
+	}
+	if v.JobID == "" || v.Title == "" || v.JobUrl == "" || v.CompanyName == "" {
+		return v, fmt.Errorf("job row missing job_id/title/job_url/company_name: %v", record)
+	}
+	return v, nil
+}
+
+func Job_and_search_loader_gem(records []map[string]string, tablename string, filepath string) error {
+	db, err := ConnectDb()
+	if err != nil {
+		return ErrorHandler(err, "db conn error")
+	}
+	defer db.Close()
+
+	workflowID, ts, err := parseFilename(filepath)
+	if err != nil {
+		fmt.Println("error:", err)
+		return err
+	}
+	timestamp, err := parseTimestamp(ts)
+	if err != nil {
+		fmt.Println("bad timestamp parse")
+		return err
+	}
+
+	SearchWorkflow := models.SearchWorkflowGem{
+		Workflow_id:      workflowID,
+		Run_at:           timestamp,
+		Total_jobs_found: 0,
+		Net_new_found:    0,
+	}
+	if _, err = AddNewRow(SearchWorkflow, "SEARCH_WORKFLOW_GEM"); err != nil {
+		fmt.Println("workflow insert failed:", err)
+		return err
+	}
+
+	FailedCount := 0
+	LinkFailedCount := 0
+	DuplicateCount := 0
+	companyIDs := map[string]int{} // one board per file usually: avoid a lookup per row
+
+	for index, record := range records {
+		slug := strings.TrimSpace(record["slug"])
+		companyID, ok := companyIDs[slug]
+		if !ok {
+			companyID, err = GetCompanyGemID(db, slug)
+			if err != nil {
+				fmt.Println("could not find companyId at index", index, slug, err)
+				FailedCount++
+				continue
+			}
+			companyIDs[slug] = companyID
+		}
+
+		deptID, err := insertDepartmentGem(db, companyID, slug, record["department"]) // GEM: department step (as Pin)
+		if err != nil {
+			fmt.Println("failed to insert department at index", index, err)
+			FailedCount++
+			continue
+		}
+
+		value, err := JobLoaderGem(record, companyID, deptID)
+		if err != nil {
+			fmt.Println("record not saved at index", index, ErrorHandler(err, "loader error"))
+			FailedCount++
+			continue
+		}
+
+		jobExisted, err := AddNewRow(value, "JOBS_GEM")
+		if err != nil {
+			fmt.Println("job insert failed", value.JobID, ErrorHandler(err, "insert error"))
+			FailedCount++
+			continue
+		}
+
+		if jobExisted == 0 {
+			lifecycle := models.JobLifeCycleGem{
+				JobId:            value.JobID,
+				Job_state:        true,
+				FirstSeenAt:      timestamp,
+				LastSeenListedAt: timestamp,
+			}
+			if _, err := AddNewRow(lifecycle, "JOB_LIFECYCLE_GEM"); err != nil {
+				log.Printf("lifecycle insert failed job=%s: %v", value.JobID, err)
+			}
+		} else {
+			DuplicateCount++
+		}
+
+		JobSearchWorkflow := models.JOB_SEARCH_TERM_GEM{
+			Job_id:      value.JobID,
+			Workflow_id: workflowID,
+			Is_new_job:  jobExisted == 0,
+		}
+		if _, err = AddNewRow(JobSearchWorkflow, "JOB_SEARCH_TERM_GEM"); err != nil {
+			LinkFailedCount++
+			log.Printf("LINK INSERT FAILED workflow=%s job=%s: %v", workflowID, value.JobID, err)
+		}
+	}
+
+	log.Printf("workflow %s: %d records, %d duplicates, %d failed, %d link inserts failed",
+		workflowID, len(records), DuplicateCount, FailedCount, LinkFailedCount)
+
+	if err := RecountSearchWorkflow(db, "search_workflow_gem", "job_search_term_gem", workflowID); err != nil {
+		return ErrorHandler(err, "recount failed")
+	}
+	return nil
+}
 func GetCompanyGemID(db *sql.DB, slug string) (int, error) {
 	var id int
 	err := db.QueryRow(`SELECT company_id FROM company_gem WHERE slug = $1`, slug).Scan(&id)
@@ -7891,6 +8363,66 @@ func Jobs_LifecycleGem(records []map[string]string, tablename string, filepath s
 		}
 	}
 	log.Printf("%s: %d created, %d already tracked, %d failed", tablename, created, existed, failed)
+}
+
+// liveGem-<workflow_id>_<ts>.csv (lifecycle): job_id
+func Live_Gem(records []map[string]string, filepath string) {
+	seenAt, err := fileTime(filepath)
+	if err != nil {
+		fmt.Println("bad filename timestamp", filepath, err)
+		return
+	}
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	for _, record := range records {
+		id := strings.TrimSpace(record["job_id"])
+		if id == "" {
+			continue
+		}
+		if _, err := db.Exec(`
+			UPDATE job_lifecycle_gem
+			SET job_state = TRUE, last_seen_listed_at = $2, first_seen_closed_at = NULL
+			WHERE job_id = $1`, id, seenAt); err != nil {
+			fmt.Println("live update failed", id, ErrorHandler(err, "live update"))
+		}
+	}
+}
+
+// deadlinks-<workflow_id>_<ts>.csv (shared across ATSs): only acts on origin=gem rows.
+func DeadLinks_Gem(records []map[string]string, filepath string) {
+	closedAt, err := fileTime(filepath)
+	if err != nil {
+		fmt.Println("bad filename timestamp", filepath, err)
+		return
+	}
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	for _, record := range records {
+		if strings.TrimSpace(record["origin"]) != "gem" {
+			continue
+		}
+		id := strings.TrimSpace(record["job_id"])
+		if id == "" {
+			continue
+		}
+		if _, err := db.Exec(`
+			UPDATE job_lifecycle_gem
+			SET job_state = FALSE,
+			    first_seen_closed_at = COALESCE(first_seen_closed_at, $2)
+			WHERE job_id = $1`, id, closedAt); err != nil {
+			fmt.Println("dead update failed", id, ErrorHandler(err, "dead update"))
+		}
+	}
 }
 func nbJobvite(s string) sql.NullBool {
 	b, err := strconv.ParseBool(strings.TrimSpace(s)) // lambda writes "True" or ""
@@ -8192,4 +8724,64 @@ func Jobs_LifecycleJobvite(records []map[string]string, tablename string, filepa
 		}
 	}
 	log.Printf("%s: %d created, %d already tracked, %d failed", tablename, created, existed, failed)
+}
+
+// liveJobvite-<workflow_id>_<ts>.csv (lifecycle): job_id
+func Live_Jobvite(records []map[string]string, filepath string) {
+	seenAt, err := fileTime(filepath)
+	if err != nil {
+		fmt.Println("bad filename timestamp", filepath, err)
+		return
+	}
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	for _, record := range records {
+		id := strings.TrimSpace(record["job_id"]) // same id handling as JobLoaderJobvite
+		if id == "" {
+			continue
+		}
+		if _, err := db.Exec(`
+			UPDATE job_lifecycle_jobvite
+			SET job_state = TRUE, last_seen_listed_at = $2, first_seen_closed_at = NULL
+			WHERE job_id = $1`, id, seenAt); err != nil {
+			fmt.Println("live update failed", id, ErrorHandler(err, "live update"))
+		}
+	}
+}
+
+// deadlinks-<workflow_id>_<ts>.csv (shared across ATSs): only acts on origin=jobvite rows.
+func DeadLinks_Jobvite(records []map[string]string, filepath string) {
+	closedAt, err := fileTime(filepath)
+	if err != nil {
+		fmt.Println("bad filename timestamp", filepath, err)
+		return
+	}
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	for _, record := range records {
+		if strings.TrimSpace(record["origin"]) != "jobvite" { // ORIGIN in jobvite_lambda.py
+			continue
+		}
+		id := strings.TrimSpace(record["job_id"])
+		if id == "" {
+			continue
+		}
+		if _, err := db.Exec(`
+			UPDATE job_lifecycle_jobvite
+			SET job_state = FALSE,
+			    first_seen_closed_at = COALESCE(first_seen_closed_at, $2)
+			WHERE job_id = $1`, id, closedAt); err != nil {
+			fmt.Println("dead update failed", id, ErrorHandler(err, "dead update"))
+		}
+	}
 }
