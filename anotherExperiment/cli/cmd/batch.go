@@ -641,7 +641,7 @@ func CsvFile(filepath string, tablename string) error {
 		return nil
 	}
 
-	if tablename == "COMPANY_HOME" && len(records) > 0 {
+	if tablename == "DEPARTMENT_HOME" && len(records) > 0 {
 		Department_Home(records)
 		return nil
 	}
