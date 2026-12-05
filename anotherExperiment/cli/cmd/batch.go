@@ -1190,7 +1190,7 @@ func ModelLoader(tablename string, record map[string]string) (interface{}, error
 	case "JOB_DESCRIPTIONS_ZOHO":
 		return Jobs_DescriptionZohoLoader(record)
 
-	case "JOB_DESCRIPTIONS_DOVER":
+	case "JOB_DESCRIPTIONS_DOV":
 		return Jobs_DescriptionDoverLoader(record)
 
 	case "JOB_DESCRIPTIONS_GEM":
@@ -7746,11 +7746,11 @@ func Company_Dover(records []map[string]string, tablename string) {
 			continue
 		}
 		_, err = db.Exec(`
-			INSERT INTO company_dover (slug, company_name, company_about, company_url, job_board_public_url)
+			INSERT INTO company_dov (slug, company_name, company_about, company_url, job_board_public_url)
 			VALUES ($1, $2, $3, $4, $5)
 			ON CONFLICT (slug) DO UPDATE SET
 				company_name         = EXCLUDED.company_name,
-				company_about        = COALESCE(EXCLUDED.company_about, company_dover.company_about),
+				company_about        = COALESCE(EXCLUDED.company_about, company_dov.company_about),
 				company_url          = EXCLUDED.company_url,
 				job_board_public_url = EXCLUDED.job_board_public_url,
 				last_scanned_at      = NOW()`,
@@ -7765,7 +7765,7 @@ func Company_Dover(records []map[string]string, tablename string) {
 
 func GetCompanyDoverID(db *sql.DB, slug string) (int, error) {
 	var id int
-	err := db.QueryRow(`SELECT company_id FROM company_dover WHERE slug = $1`, slug).Scan(&id)
+	err := db.QueryRow(`SELECT company_id FROM company_dov WHERE slug = $1`, slug).Scan(&id)
 	return id, err
 }
 
@@ -7808,11 +7808,11 @@ func Department_Dover(records []map[string]string) {
 			continue
 		}
 		_, err = db.Exec(`
-			INSERT INTO department_dover (company_id, slug, department_name, department_tree)
+			INSERT INTO department_dov (company_id, slug, department_name, department_tree)
 			VALUES ($1, $2, $3, $4)
 			ON CONFLICT (company_id, department_name) DO UPDATE SET
-				slug            = COALESCE(department_dover.slug, EXCLUDED.slug),
-				department_tree = COALESCE(EXCLUDED.department_tree, department_dover.department_tree)`,
+				slug            = COALESCE(department_dov.slug, EXCLUDED.slug),
+				department_tree = COALESCE(EXCLUDED.department_tree, department_dov.department_tree)`,
 			value.CompanyID, ns(value.Slug), value.DepartmentName,
 			nsJSON(value.DepartmentTree, "department_tree", value.DepartmentName))
 		if err != nil {
@@ -7867,7 +7867,7 @@ func Job_and_search_loader_dover(records []map[string]string, tablename string, 
 		Total_jobs_found: 0,
 		Net_new_found:    0,
 	}
-	if _, err = AddNewRow(SearchWorkflow, "SEARCH_WORKFLOW_DOVER"); err != nil {
+	if _, err = AddNewRow(SearchWorkflow, "SEARCH_WORKFLOW_DOV"); err != nil {
 		fmt.Println("workflow insert failed:", err)
 		return err
 	}
@@ -7899,7 +7899,7 @@ func Job_and_search_loader_dover(records []map[string]string, tablename string, 
 			continue
 		}
 
-		jobExisted, err := AddNewRow(value, "JOBS_DOVER")
+		jobExisted, err := AddNewRow(value, "JOBS_DOV")
 		if err != nil {
 			fmt.Println("job insert failed", value.JobID, ErrorHandler(err, "insert error"))
 			FailedCount++
@@ -7913,7 +7913,7 @@ func Job_and_search_loader_dover(records []map[string]string, tablename string, 
 				FirstSeenAt:      timestamp,
 				LastSeenListedAt: timestamp,
 			}
-			if _, err := AddNewRow(lifecycle, "JOB_LIFECYCLE_DOVER"); err != nil {
+			if _, err := AddNewRow(lifecycle, "JOB_LIFECYCLE_DOV"); err != nil {
 				log.Printf("lifecycle insert failed job=%s: %v", value.JobID, err)
 			}
 		} else {
@@ -7925,7 +7925,7 @@ func Job_and_search_loader_dover(records []map[string]string, tablename string, 
 			Workflow_id: workflowID,
 			Is_new_job:  jobExisted == 0,
 		}
-		if _, err = AddNewRow(JobSearchWorkflow, "JOB_SEARCH_TERM_DOVER"); err != nil {
+		if _, err = AddNewRow(JobSearchWorkflow, "JOB_SEARCH_TERM_DOV"); err != nil {
 			LinkFailedCount++
 			log.Printf("LINK INSERT FAILED workflow=%s job=%s: %v", workflowID, value.JobID, err)
 		}
@@ -7934,7 +7934,7 @@ func Job_and_search_loader_dover(records []map[string]string, tablename string, 
 	log.Printf("workflow %s: %d records, %d duplicates, %d failed, %d link inserts failed",
 		workflowID, len(records), DuplicateCount, FailedCount, LinkFailedCount)
 
-	if err := RecountSearchWorkflow(db, "search_workflow_dover", "job_search_term_dover", workflowID); err != nil {
+	if err := RecountSearchWorkflow(db, "search_workflow_dov", "job_search_term_dov", workflowID); err != nil {
 		return ErrorHandler(err, "recount failed")
 	}
 	return nil
@@ -8009,7 +8009,7 @@ func Live_Dover(records []map[string]string, filepath string) {
 			continue
 		}
 		if _, err := db.Exec(`
-			UPDATE job_lifecycle_dover
+			UPDATE job_lifecycle_dov
 			SET job_state = TRUE, last_seen_listed_at = $2, first_seen_closed_at = NULL
 			WHERE job_id = $1`, id, seenAt); err != nil {
 			fmt.Println("live update failed", id, ErrorHandler(err, "live update"))
@@ -8041,7 +8041,7 @@ func DeadLinks_Dover(records []map[string]string, filepath string) {
 			continue
 		}
 		if _, err := db.Exec(`
-			UPDATE job_lifecycle_dover
+			UPDATE job_lifecycle_dov
 			SET job_state = FALSE,
 			    first_seen_closed_at = COALESCE(first_seen_closed_at, $2)
 			WHERE job_id = $1`, id, closedAt); err != nil {
