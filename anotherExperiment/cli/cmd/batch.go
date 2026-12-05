@@ -551,27 +551,27 @@ func CsvFile(filepath string, tablename string) error {
 		return nil
 	}
 
-	if tablename == "COMPANY_DOVER" && len(records) > 0 {
+	if tablename == "COMPANY_DOV" && len(records) > 0 {
 		Company_Dover(records, tablename)
 		return nil
 	}
 
-	if tablename == "JOBS_DOVER" && len(records) > 0 {
+	if tablename == "JOBS_DOV" && len(records) > 0 {
 		Job_and_search_loader_dover(records, tablename, filepath)
 		return nil
 	}
 
-	if tablename == "JOB_LIFECYCLE_DOVER" && len(records) > 0 {
+	if tablename == "JOB_LIFECYCLE_DOV" && len(records) > 0 {
 		Jobs_LifecycleDover(records, tablename, filepath)
 		return nil
 	}
 
-	if tablename == "LIVE_DOVER" && len(records) > 0 {
+	if tablename == "LIVE_DOV" && len(records) > 0 {
 		Live_Dover(records, filepath)
 		return nil
 	}
 
-	if tablename == "DEADLINKS_DOVER" && len(records) > 0 {
+	if tablename == "DEADLINKS_DOV" && len(records) > 0 {
 		DeadLinks_Dover(records, filepath)
 		return nil
 	}
