@@ -7368,11 +7368,11 @@ func Company_Personio(records []map[string]string, tablename string) {
 			continue
 		}
 		_, err = db.Exec(`
-			INSERT INTO company_personio (slug, company_name, company_about, company_url, job_board_public_url)
+			INSERT INTO company_pers (slug, company_name, company_about, company_url, job_board_public_url)
 			VALUES ($1, $2, $3, $4, $5)
 			ON CONFLICT (slug) DO UPDATE SET
 				company_name         = EXCLUDED.company_name,
-				company_about        = COALESCE(EXCLUDED.company_about, company_personio.company_about),
+				company_about        = COALESCE(EXCLUDED.company_about, company_pers.company_about),
 				company_url          = EXCLUDED.company_url,
 				job_board_public_url = EXCLUDED.job_board_public_url,
 				last_scanned_at      = NOW()`,
@@ -7387,7 +7387,7 @@ func Company_Personio(records []map[string]string, tablename string) {
 
 func GetCompanyPersonioID(db *sql.DB, slug string) (int, error) {
 	var id int
-	err := db.QueryRow(`SELECT company_id FROM company_personio WHERE slug = $1`,
+	err := db.QueryRow(`SELECT company_id FROM company_pers WHERE slug = $1`,
 		strings.ToLower(slug)).Scan(&id)
 	return id, err
 }
@@ -7432,11 +7432,11 @@ func Department_Personio(records []map[string]string) {
 		}
 		// Personio has no department tree (always empty), so nsJSON just yields NULL here.
 		_, err = db.Exec(`
-			INSERT INTO department_personio (company_id, slug, department_name, department_tree)
+			INSERT INTO department_pers (company_id, slug, department_name, department_tree)
 			VALUES ($1, $2, $3, $4)
 			ON CONFLICT (company_id, department_name) DO UPDATE SET
-				slug            = COALESCE(department_personio.slug, EXCLUDED.slug),
-				department_tree = COALESCE(EXCLUDED.department_tree, department_personio.department_tree)`,
+				slug            = COALESCE(department_pers.slug, EXCLUDED.slug),
+				department_tree = COALESCE(EXCLUDED.department_tree, department_pers.department_tree)`,
 			value.CompanyID, ns(value.Slug), value.DepartmentName,
 			nsJSON(value.DepartmentTree, "department_tree", value.DepartmentName))
 		if err != nil {
@@ -7482,7 +7482,7 @@ func insertDepartmentPersonio(db *sql.DB, companyID int, slug, name string) (sql
 	var id int64
 	// the no-op update is there so RETURNING gives the id on conflict too
 	err := db.QueryRow(`
-		INSERT INTO department_personio (company_id, slug, department_name)
+		INSERT INTO department_pers (company_id, slug, department_name)
 		VALUES ($1, $2, $3)
 		ON CONFLICT (company_id, department_name)
 		DO UPDATE SET department_name = EXCLUDED.department_name
@@ -7517,7 +7517,7 @@ func Job_and_search_loader_personio(records []map[string]string, tablename strin
 		Total_jobs_found: 0,
 		Net_new_found:    0,
 	}
-	if _, err = AddNewRow(SearchWorkflow, "SEARCH_WORKFLOW_PERSONIO"); err != nil {
+	if _, err = AddNewRow(SearchWorkflow, "SEARCH_WORKFLOW_PERS"); err != nil {
 		fmt.Println("workflow insert failed:", err)
 		return err
 	}
@@ -7554,7 +7554,7 @@ func Job_and_search_loader_personio(records []map[string]string, tablename strin
 			continue
 		}
 
-		jobExisted, err := AddNewRow(value, "JOBS_PERSONIO")
+		jobExisted, err := AddNewRow(value, "JOBS_PERS")
 		if err != nil {
 			fmt.Println("job insert failed", value.JobID, ErrorHandler(err, "insert error"))
 			FailedCount++
@@ -7568,7 +7568,7 @@ func Job_and_search_loader_personio(records []map[string]string, tablename strin
 				FirstSeenAt:      timestamp,
 				LastSeenListedAt: timestamp,
 			}
-			if _, err := AddNewRow(lifecycle, "JOB_LIFECYCLE_PERSONIO"); err != nil {
+			if _, err := AddNewRow(lifecycle, "JOB_LIFECYCLE_PERS"); err != nil {
 				log.Printf("lifecycle insert failed job=%s: %v", value.JobID, err)
 			}
 		} else {
@@ -7580,7 +7580,7 @@ func Job_and_search_loader_personio(records []map[string]string, tablename strin
 			Workflow_id: workflowID,
 			Is_new_job:  jobExisted == 0,
 		}
-		if _, err = AddNewRow(JobSearchWorkflow, "JOB_SEARCH_TERM_PERSONIO"); err != nil {
+		if _, err = AddNewRow(JobSearchWorkflow, "JOB_SEARCH_TERM_PERS"); err != nil {
 			LinkFailedCount++
 			log.Printf("LINK INSERT FAILED workflow=%s job=%s: %v", workflowID, value.JobID, err)
 		}
@@ -7589,7 +7589,7 @@ func Job_and_search_loader_personio(records []map[string]string, tablename strin
 	log.Printf("workflow %s: %d records, %d duplicates, %d failed, %d link inserts failed",
 		workflowID, len(records), DuplicateCount, FailedCount, LinkFailedCount)
 
-	if err := RecountSearchWorkflow(db, "search_workflow_personio", "job_search_term_personio", workflowID); err != nil {
+	if err := RecountSearchWorkflow(db, "search_workflow_pers", "job_search_term_pers", workflowID); err != nil {
 		return ErrorHandler(err, "recount failed")
 	}
 	return nil
@@ -7621,13 +7621,13 @@ func Jobs_LifecyclePersonio(records []map[string]string, tablename string, filep
 		if isDead {
 			// first_seen_closed_at is set once and kept on repeat dead reports
 			res, err = db.Exec(`
-				UPDATE job_lifecycle_personio SET
+				UPDATE job_lifecycle_pers SET
 					job_state            = FALSE,
 					first_seen_closed_at = COALESCE(first_seen_closed_at, NOW())
 				WHERE job_id = $1`, id)
 		} else {
 			res, err = db.Exec(`
-				UPDATE job_lifecycle_personio SET
+				UPDATE job_lifecycle_pers SET
 					job_state            = TRUE,
 					last_seen_listed_at  = NOW(),
 					first_seen_closed_at = NULL
@@ -7669,7 +7669,7 @@ func Live_Personio(records []map[string]string, filepath string) {
 			continue
 		}
 		if _, err := db.Exec(`
-			UPDATE job_lifecycle_personio
+			UPDATE job_lifecycle_pers
 			SET job_state = TRUE, last_seen_listed_at = $2, first_seen_closed_at = NULL
 			WHERE job_id = $1`, id, seenAt); err != nil {
 			fmt.Println("live update failed", id, ErrorHandler(err, "live update"))
@@ -7700,7 +7700,7 @@ func DeadLinks_Personio(records []map[string]string, filepath string) {
 			continue
 		}
 		if _, err := db.Exec(`
-			UPDATE job_lifecycle_personio
+			UPDATE job_lifecycle_pers
 			SET job_state = FALSE,
 			    first_seen_closed_at = COALESCE(first_seen_closed_at, $2)
 			WHERE job_id = $1`, id, closedAt); err != nil {
