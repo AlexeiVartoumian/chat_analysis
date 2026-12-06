@@ -2908,6 +2908,110 @@ def create_tables(conn) -> None:
                     FOREIGN KEY (workflow_id) REFERENCES SEARCH_WORKFLOW_ZOHO (workflow_id) ON DELETE CASCADE
             );                    
         """)
+        ######################################################
+        cur.execute("""                
+                        CREATE TABLE IF NOT EXISTS DEEL_COMPANIES_ATHENA (
+                        company      text PRIMARY KEY,
+                        example_id   text,
+                        careers_url  text,
+                        api_url      text,
+                        urls         integer,
+                        first_seen   timestamp,
+                        last_seen    timestamp,
+                        visited      boolean NOT NULL DEFAULT false,
+                        mid_run      boolean NOT NULL DEFAULT false
+                        );
+                    """)
+
+        ######################################################
+        cur.execute("""                
+                        CREATE TABLE IF NOT EXISTS MANATAL_COMPANIES_ATHENA (
+                        company      text PRIMARY KEY,
+                        example_id   text,
+                        careers_url  text,
+                        api_url      text,
+                        urls         integer,
+                        first_seen   timestamp,
+                        last_seen    timestamp,
+                        visited      boolean NOT NULL DEFAULT false,
+                        mid_run      boolean NOT NULL DEFAULT false
+                        );
+                    """)
+
+        ######################################################
+        cur.execute("""                
+                    CREATE TABLE IF NOT EXISTS CLEARCOMPANY_COMPANIES_ATHENA (
+                    company      text PRIMARY KEY,
+                    example_id   text,
+                    careers_url  text,
+                    api_url      text,
+                    urls         integer,
+                    first_seen   timestamp,
+                    last_seen    timestamp,
+                    visited      boolean NOT NULL DEFAULT false,
+                    mid_run      boolean NOT NULL DEFAULT false
+                    );
+                """)
+
+        ######################################################
+        cur.execute("""                
+                    CREATE TABLE IF NOT EXISTS HRMDIRECT_COMPANIES_ATHENA (
+                    company      text PRIMARY KEY,
+                    example_id   text,
+                    careers_url  text,
+                    api_url      text,
+                    urls         integer,
+                    first_seen   timestamp,
+                    last_seen    timestamp,
+                    visited      boolean NOT NULL DEFAULT false,
+                    mid_run      boolean NOT NULL DEFAULT false
+                    );
+                """)
+
+        ######################################################
+        cur.execute("""                
+                    CREATE TABLE IF NOT EXISTS AVATURE_COMPANIES_ATHENA (
+                    company      text PRIMARY KEY,
+                    example_id   text,
+                    careers_url  text,
+                    api_url      text,
+                    urls         integer,
+                    first_seen   timestamp,
+                    last_seen    timestamp,
+                    visited      boolean NOT NULL DEFAULT false,
+                    mid_run      boolean NOT NULL DEFAULT false
+                    );
+                """)
+        ######################################################
+        cur.execute("""                
+                    CREATE TABLE IF NOT EXISTS KEKA_COMPANIES_ATHENA (
+                    company      text PRIMARY KEY,
+                    example_id   text,
+                    careers_url  text,
+                    api_url      text,
+                    urls         integer,
+                    first_seen   timestamp,
+                    last_seen    timestamp,
+                    visited      boolean NOT NULL DEFAULT false,
+                    mid_run      boolean NOT NULL DEFAULT false
+                    );
+                """)
+         ######################################################
+        cur.execute("""                
+                    CREATE TABLE IF NOT EXISTS CHARLIEHR_COMPANIES_ATHENA (
+                    company      text PRIMARY KEY,
+                    example_id   text,
+                    careers_url  text,
+                    api_url      text,
+                    urls         integer,
+                    first_seen   timestamp,
+                    last_seen    timestamp,
+                    visited      boolean NOT NULL DEFAULT false,
+                    mid_run      boolean NOT NULL DEFAULT false
+                    );
+                """)
+        
+
          ####################################################
         
         cur.execute("""                
