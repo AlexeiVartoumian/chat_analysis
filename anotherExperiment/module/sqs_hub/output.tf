@@ -338,3 +338,63 @@ output "coordinator_pers_sqs_queue_name" {
     description = "sqs_queue_name"
     value = aws_sqs_queue.sqs_hub_requests_pers.name
 }
+
+output "coordinator_kek_sqs_queue_arn" {
+    description = "sqs arn"
+    value = aws_sqs_queue.sqs_hub_requests_kek.arn   
+}
+
+output "coordinator_kek_sqs_queue_id" {
+    description = "sqs arn"
+    value = aws_sqs_queue.sqs_hub_requests_kek.id  
+}
+
+output "coordinator_kek_sqs_queue_name" {
+    description = "sqs_queue_name"
+    value = aws_sqs_queue.sqs_hub_requests_kek.name
+}
+
+output "coordinator_hrm_sqs_queue_arn" {
+    description = "sqs arn"
+    value = aws_sqs_queue.sqs_hub_requests_hrm.arn   
+}
+
+output "coordinator_hrm_sqs_queue_id" {
+    description = "sqs arn"
+    value = aws_sqs_queue.sqs_hub_requests_hrm.id  
+}
+
+output "coordinator_hrm_sqs_queue_name" {
+    description = "sqs_queue_name"
+    value = aws_sqs_queue.sqs_hub_requests_hrm.name
+}
+
+output "coordinator_sf_sqs_queue_arn" {
+    description = "sqs arn"
+    value = aws_sqs_queue.sqs_hub_requests_sf.arn   
+}
+
+output "coordinator_sf_sqs_queue_id" {
+    description = "sqs arn"
+    value = aws_sqs_queue.sqs_hub_requests_sf.id  
+}
+
+output "coordinator_sf_sqs_queue_name" {
+    description = "sqs_queue_name"
+    value = aws_sqs_queue.sqs_hub_requests_sf.name
+}
+
+output "coordinator_mana_sqs_queue_arn" {
+    description = "sqs arn"
+    value = aws_sqs_queue.sqs_hub_requests_mana.arn   
+}
+
+output "coordinator_mana_sqs_queue_id" {
+    description = "sqs arn"
+    value = aws_sqs_queue.sqs_hub_requests_mana.id  
+}
+
+output "coordinator_mana_sqs_queue_name" {
+    description = "sqs_queue_name"
+    value = aws_sqs_queue.sqs_hub_requests_mana.name
+}

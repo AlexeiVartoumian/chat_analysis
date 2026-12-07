@@ -154,6 +154,22 @@ variable sqs_coordinator_arn_pers {
     type = string
 }
 
+variable sqs_coordinator_arn_kek {
+    type = string
+}
+
+variable sqs_coordinator_arn_hrm {
+    type = string
+}
+
+variable sqs_coordinator_arn_mana {
+    type = string
+}
+
+variable sqs_coordinator_arn_sf {
+    type = string
+}
+
 variable s3_output_bucket_ash_cache_arn {
     type =string
 }
@@ -360,5 +376,52 @@ variable s3_output_bucket_pers_cache_arn {
 
  
  variable s3_output_bucket_pers_store_arn{
+    type = string
+ }
+
+
+variable s3_output_bucket_kek_cache_arn {
+    type = string
+}
+
+ 
+ variable s3_output_bucket_kek_store_arn{
+    type = string
+ }
+
+ variable s3_output_bucket_mana_cache_arn {
+    type = string
+}
+
+ 
+ variable s3_output_bucket_mana_store_arn{
+    type = string
+ }
+
+  variable s3_output_bucket_sf_cache_arn {
+    type = string
+}
+
+ 
+ variable s3_output_bucket_sf_store_arn{
+    type = string
+ }
+
+  variable s3_output_bucket_hrm_cache_arn {
+    type = string
+}
+
+ 
+ variable s3_output_bucket_hrm_store_arn{
+    type = string
+ }
+
+
+   variable s3_output_bucket_icim_cache_arn {
+    type = string
+}
+
+ 
+ variable s3_output_bucket_icim_store_arn{
     type = string
  }

@@ -280,3 +280,63 @@ variable "s3_bucket_name_output_pers_store" {
     description = "name of bucket"
     default = "output-store-pers-store"
 }
+
+variable "s3_bucket_name_output_kek_cache" {
+    type = string
+    description = "name of bucket"
+    default = "output-store-kek-cache"
+}
+
+variable "s3_bucket_name_output_kek_store" {
+    type = string
+    description = "name of bucket"
+    default = "output-store-kek-store"
+}
+
+variable "s3_bucket_name_output_mana_cache" {
+    type = string
+    description = "name of bucket"
+    default = "output-store-mana-cache"
+}
+
+variable "s3_bucket_name_output_mana_store" {
+    type = string
+    description = "name of bucket"
+    default = "output-store-mana-store"
+}
+
+variable "s3_bucket_name_output_hrm_cache" {
+    type = string
+    description = "name of bucket"
+    default = "output-store-hrm-cache"
+}
+
+variable "s3_bucket_name_output_hrm_store" {
+    type = string
+    description = "name of bucket"
+    default = "output-store-hrm-store"
+}
+
+variable "s3_bucket_name_output_sf_cache" {
+    type = string
+    description = "name of bucket"
+    default = "output-store-sf-cache"
+}
+
+variable "s3_bucket_name_output_sf_store" {
+    type = string
+    description = "name of bucket"
+    default = "output-store-sf-store"
+}
+
+variable "s3_bucket_name_output_icim_cache" {
+    type = string
+    description = "name of bucket"
+    default = "output-store-icim-cache"
+}
+
+variable "s3_bucket_name_output_icim_store" {
+    type = string
+    description = "name of bucket"
+    default = "output-store-icim-store"
+}

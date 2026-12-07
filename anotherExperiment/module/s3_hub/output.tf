@@ -678,3 +678,148 @@ output "s3_bucket_output_home_store_name" {
     description = "s3 bucket file"
     value = aws_s3_bucket.output_store_home_store.bucket
 }
+
+output "s3_bucket_output_kek_cache_arn" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_kek_cache.arn
+}
+output "s3_bucket_output_kek_cache_id" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_kek_cache.id
+}
+
+output "s3_bucket_output_kek_cache_name" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_kek_cache.bucket
+}
+
+
+output "s3_bucket_output_kek_store_arn" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_kek_store.arn
+}
+output "s3_bucket_output_kek_store_id" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_kek_store.id
+}
+
+output "s3_bucket_output_kek_store_name" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_kek_store.bucket
+}
+
+output "s3_bucket_output_mana_cache_arn" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_mana_cache.arn
+}
+output "s3_bucket_output_mana_cache_id" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_mana_cache.id
+}
+
+output "s3_bucket_output_mana_cache_name" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_mana_cache.bucket
+}
+
+
+output "s3_bucket_output_mana_store_arn" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_mana_store.arn
+}
+output "s3_bucket_output_mana_store_id" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_mana_store.id
+}
+
+output "s3_bucket_output_mana_store_name" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_mana_store.bucket
+}
+
+output "s3_bucket_output_hrm_cache_arn" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_hrm_cache.arn
+}
+output "s3_bucket_output_hrm_cache_id" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_hrm_cache.id
+}
+
+output "s3_bucket_output_hrm_cache_name" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_hrm_cache.bucket
+}
+
+
+output "s3_bucket_output_hrm_store_arn" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_hrm_store.arn
+}
+output "s3_bucket_output_hrm_store_id" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_hrm_store.id
+}
+
+output "s3_bucket_output_hrm_store_name" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_hrm_store.bucket
+}
+
+output "s3_bucket_output_sf_cache_arn" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_sf_cache.arn
+}
+output "s3_bucket_output_sf_cache_id" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_sf_cache.id
+}
+
+output "s3_bucket_output_sf_cache_name" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_sf_cache.bucket
+}
+
+
+output "s3_bucket_output_sf_store_arn" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_sf_store.arn
+}
+output "s3_bucket_output_sf_store_id" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_sf_store.id
+}
+
+output "s3_bucket_output_sf_store_name" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_sf_store.bucket
+}
+
+output "s3_bucket_output_icim_cache_arn" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_icim_cache.arn
+}
+output "s3_bucket_output_icim_cache_id" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_icim_cache.id
+}
+
+output "s3_bucket_output_icim_cache_name" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_icim_cache.bucket
+}
+
+
+output "s3_bucket_output_icim_store_arn" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_icim_store.arn
+}
+output "s3_bucket_output_icim_store_id" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_icim_store.id
+}
+
+output "s3_bucket_output_icim_store_name" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_icim_store.bucket
+}

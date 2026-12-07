@@ -215,3 +215,43 @@ resource "aws_s3_bucket" "output_store_vite_cache" {
 resource "aws_s3_bucket" "output_store_vite_store" {
     bucket = "${local.s3_bucket_name_output_vite_store }-${data.aws_caller_identity.current.account_id}"
 }
+
+resource "aws_s3_bucket" "output_store_kek_cache" {
+    bucket = "${local.s3_bucket_name_output_kek_cache}-${data.aws_caller_identity.current.account_id}"
+}
+
+resource "aws_s3_bucket" "output_store_kek_store" {
+    bucket = "${local.s3_bucket_name_output_kek_store }-${data.aws_caller_identity.current.account_id}"
+}
+
+resource "aws_s3_bucket" "output_store_hrm_cache" {
+    bucket = "${local.s3_bucket_name_output_hrm_cache}-${data.aws_caller_identity.current.account_id}"
+}
+
+resource "aws_s3_bucket" "output_store_hrm_store" {
+    bucket = "${local.s3_bucket_name_output_hrm_store }-${data.aws_caller_identity.current.account_id}"
+}
+
+resource "aws_s3_bucket" "output_store_sf_cache" {
+    bucket = "${local.s3_bucket_name_output_sf_cache}-${data.aws_caller_identity.current.account_id}"
+}
+
+resource "aws_s3_bucket" "output_store_sf_store" {
+    bucket = "${local.s3_bucket_name_output_sf_store }-${data.aws_caller_identity.current.account_id}"
+}
+
+resource "aws_s3_bucket" "output_store_mana_cache" {
+    bucket = "${local.s3_bucket_name_output_mana_cache}-${data.aws_caller_identity.current.account_id}"
+}
+
+resource "aws_s3_bucket" "output_store_mana_store" {
+    bucket = "${local.s3_bucket_name_output_mana_store }-${data.aws_caller_identity.current.account_id}"
+}
+
+resource "aws_s3_bucket" "output_store_icim_cache" {
+    bucket = "${local.s3_bucket_name_output_icim_cache}-${data.aws_caller_identity.current.account_id}"
+}
+
+resource "aws_s3_bucket" "output_store_icim_store" {
+    bucket = "${local.s3_bucket_name_output_icim_store }-${data.aws_caller_identity.current.account_id}"
+}

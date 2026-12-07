@@ -170,6 +170,30 @@ data "archive_file" "seek_pers_posts" {
     output_path = "${path.root}/module/sources/seek_pers_posts/seek_pers_posts.zip"
 }
 
+data "archive_file" "seek_kek_posts" {
+    type = "zip"
+    source_file = "${path.root}/module/sources/seek_kek_posts/seek_kek_posts.py"
+    output_path = "${path.root}/module/sources/seek_kek_posts/seek_kek_posts.zip"
+}
+
+data "archive_file" "seek_hrm_posts" {
+    type = "zip"
+    source_file = "${path.root}/module/sources/seek_hrm_posts/seek_hrm_posts.py"
+    output_path = "${path.root}/module/sources/seek_hrm_posts/seek_hrm_posts.zip"
+}
+
+data "archive_file" "seek_sf_posts" {
+    type = "zip"
+    source_file = "${path.root}/module/sources/seek_sf_posts/seek_sf_posts.py"
+    output_path = "${path.root}/module/sources/seek_sf_posts/seek_sf_posts.zip"
+}
+
+data "archive_file" "seek_mana_posts" {
+    type = "zip"
+    source_file = "${path.root}/module/sources/seek_mana_posts/seek_mana_posts.py"
+    output_path = "${path.root}/module/sources/seek_mana_posts/seek_mana_posts.zip"
+}
+
 
 
 resource "aws_lambda_layer_version" "requests_hub_layer" {
@@ -781,6 +805,90 @@ resource "aws_lambda_function" "seek_pers_posts" {
     #depends_on = [aws_cloudwatch_log_group.processor]
 }
 
+resource "aws_lambda_function" "seek_kek_posts" {
+    filename = data.archive_file.seek_kek_posts.output_path
+    source_code_hash = data.archive_file.seek_kek_posts.output_base64sha256
+    function_name = "seek_kek_posts"
+    role = var.aws_iam_role_main_arn
+    handler = "seek_kek_posts.lambda_handler"
+    runtime = "python3.13" 
+    timeout     = 900
+    layers = [aws_lambda_layer_version.requests_hub_layer.arn]
+    memory_size = 356
+    environment {
+        variables = {
+            RoleArn = var.aws_iam_role_main_arn
+            output_bucket= var.s3_output_bucket_kek_cache_name
+            sqs_queue_id = var.sqs_coordinator_kek_sqs_queue_id
+            //TODO : if sqs_deadletter_arn = var.sqs_deadletter_arn it means parsing has gone wrong
+        }
+    }
+    #depends_on = [aws_cloudwatch_log_group.processor]
+}
+
+resource "aws_lambda_function" "seek_hrm_posts" {
+    filename = data.archive_file.seek_hrm_posts.output_path
+    source_code_hash = data.archive_file.seek_hrm_posts.output_base64sha256
+    function_name = "seek_hrm_posts"
+    role = var.aws_iam_role_main_arn
+    handler = "seek_hrm_posts.lambda_handler"
+    runtime = "python3.13" 
+    timeout     = 900
+    layers = [aws_lambda_layer_version.requests_hub_layer.arn]
+    memory_size = 356
+    environment {
+        variables = {
+            RoleArn = var.aws_iam_role_main_arn
+            output_bucket= var.s3_output_bucket_hrm_cache_name
+            sqs_queue_id = var.sqs_coordinator_hrm_sqs_queue_id
+            //TODO : if sqs_deadletter_arn = var.sqs_deadletter_arn it means parsing has gone wrong
+        }
+    }
+    #depends_on = [aws_cloudwatch_log_group.processor]
+}
+
+resource "aws_lambda_function" "seek_mana_posts" {
+    filename = data.archive_file.seek_mana_posts.output_path
+    source_code_hash = data.archive_file.seek_mana_posts.output_base64sha256
+    function_name = "seek_mana_posts"
+    role = var.aws_iam_role_main_arn
+    handler = "seek_mana_posts.lambda_handler"
+    runtime = "python3.13" 
+    timeout     = 900
+    layers = [aws_lambda_layer_version.requests_hub_layer.arn]
+    memory_size = 356
+    environment {
+        variables = {
+            RoleArn = var.aws_iam_role_main_arn
+            output_bucket= var.s3_output_bucket_mana_cache_name
+            sqs_queue_id = var.sqs_coordinator_mana_sqs_queue_id
+            //TODO : if sqs_deadletter_arn = var.sqs_deadletter_arn it means parsing has gone wrong
+        }
+    }
+    #depends_on = [aws_cloudwatch_log_group.processor]
+}
+
+resource "aws_lambda_function" "seek_sf_posts" {
+    filename = data.archive_file.seek_sf_posts.output_path
+    source_code_hash = data.archive_file.seek_sf_posts.output_base64sha256
+    function_name = "seek_sf_posts"
+    role = var.aws_iam_role_main_arn
+    handler = "seek_sf_posts.lambda_handler"
+    runtime = "python3.13" 
+    timeout     = 900
+    layers = [aws_lambda_layer_version.requests_hub_layer.arn]
+    memory_size = 356
+    environment {
+        variables = {
+            RoleArn = var.aws_iam_role_main_arn
+            output_bucket= var.s3_output_bucket_sf_cache_name
+            sqs_queue_id = var.sqs_coordinator_sf_sqs_queue_id
+            //TODO : if sqs_deadletter_arn = var.sqs_deadletter_arn it means parsing has gone wrong
+        }
+    }
+    #depends_on = [aws_cloudwatch_log_group.processor]
+}
+
 
 resource "aws_lambda_permission" "allow_sqs_request_deed" {
   statement_id  = "AllowExecutionFromSqs"
@@ -1127,4 +1235,64 @@ resource "aws_lambda_permission" "allow_sqs_request_pers" {
   function_name = aws_lambda_function.seek_pers_posts.function_name
   principal     = "sqs.amazonaws.com"
   source_arn    = var.sqs_cordinator_pers_arn
+}
+
+resource "aws_lambda_event_source_mapping" "processor_trigger_kek" {
+  event_source_arn = var.sqs_cordinator_kek_arn
+  function_name    = aws_lambda_function.seek_kek_posts.arn
+  batch_size       = 10
+  enabled          = var.polling_enabled
+  depends_on = [aws_lambda_function.seek_kek_posts]
+}
+resource "aws_lambda_permission" "allow_sqs_request_kek" {
+  statement_id  = "AllowExecutionFromSqs"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.seek_kek_posts.function_name
+  principal     = "sqs.amazonaws.com"
+  source_arn    = var.sqs_cordinator_kek_arn
+}
+
+resource "aws_lambda_event_source_mapping" "processor_trigger_hrm" {
+  event_source_arn = var.sqs_cordinator_hrm_arn
+  function_name    = aws_lambda_function.seek_hrm_posts.arn
+  batch_size       = 10
+  enabled          = var.polling_enabled
+  depends_on = [aws_lambda_function.seek_hrm_posts]
+}
+resource "aws_lambda_permission" "allow_sqs_request_hrm" {
+  statement_id  = "AllowExecutionFromSqs"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.seek_hrm_posts.function_name
+  principal     = "sqs.amazonaws.com"
+  source_arn    = var.sqs_cordinator_hrm_arn
+}
+
+resource "aws_lambda_event_source_mapping" "processor_trigger_sf" {
+  event_source_arn = var.sqs_cordinator_sf_arn
+  function_name    = aws_lambda_function.seek_sf_posts.arn
+  batch_size       = 10
+  enabled          = var.polling_enabled
+  depends_on = [aws_lambda_function.seek_sf_posts]
+}
+resource "aws_lambda_permission" "allow_sqs_request_sf" {
+  statement_id  = "AllowExecutionFromSqs"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.seek_sf_posts.function_name
+  principal     = "sqs.amazonaws.com"
+  source_arn    = var.sqs_cordinator_sf_arn
+}
+
+resource "aws_lambda_event_source_mapping" "processor_trigger_mana" {
+  event_source_arn = var.sqs_cordinator_mana_arn
+  function_name    = aws_lambda_function.seek_mana_posts.arn
+  batch_size       = 10
+  enabled          = var.polling_enabled
+  depends_on = [aws_lambda_function.seek_mana_posts]
+}
+resource "aws_lambda_permission" "allow_sqs_request_mana" {
+  statement_id  = "AllowExecutionFromSqs"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.seek_mana_posts.function_name
+  principal     = "sqs.amazonaws.com"
+  source_arn    = var.sqs_cordinator_mana_arn
 }

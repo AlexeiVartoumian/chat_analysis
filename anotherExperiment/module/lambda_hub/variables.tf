@@ -137,6 +137,37 @@ variable "sqs_coordinator_pers_sqs_queue_id" {
     type = string 
 }
 
+variable "sqs_coordinator_kek_sqs_queue_id" {
+    type = string 
+}
+
+variable "sqs_cordinator_kek_arn" {
+    type = string
+}
+
+
+variable "sqs_coordinator_hrm_sqs_queue_id" {
+    type = string 
+}
+
+variable "sqs_cordinator_hrm_arn" {
+    type = string
+}
+
+variable "sqs_coordinator_sf_sqs_queue_id" {
+    type = string 
+}
+
+variable "sqs_cordinator_sf_arn" {
+    type = string
+}
+variable "sqs_coordinator_mana_sqs_queue_id" {
+    type = string 
+}
+variable "sqs_cordinator_mana_arn" {
+    type = string
+}
+
 variable "account_pool_table"{
     type = string
 }
@@ -272,6 +303,19 @@ variable "s3_output_bucket_pers_cache_name" {
     type = string
 }
 
+variable "s3_output_bucket_kek_cache_name" {
+    type = string
+}
+variable "s3_output_bucket_hrm_cache_name" {
+    type = string
+}
+variable "s3_output_bucket_sf_cache_name" {
+    type = string
+}
+variable "s3_output_bucket_mana_cache_name" {
+    type = string
+}
+
 variable "eventbridge_rule_arn"{
     type = string
 }
@@ -287,6 +331,8 @@ variable "sqs_coordinator_orac_id" {
 variable "sqs_cordinator_orac_arn" {
     type = string
 }
+
+
 
 
 variable "polling_enabled" {

@@ -168,6 +168,16 @@ resource "aws_iam_policy" "bucket_permissions" {
     s3_output_bucket_home_store_arn = var.s3_output_bucket_home_store_arn
     s3_output_bucket_pers_cache_arn = var.s3_output_bucket_pers_cache_arn
     s3_output_bucket_pers_store_arn = var.s3_output_bucket_pers_store_arn
+    s3_output_bucket_kek_cache_arn = var.s3_output_bucket_kek_cache_arn
+    s3_output_bucket_kek_store_arn = var.s3_output_bucket_kek_store_arn
+    s3_output_bucket_hrm_cache_arn = var.s3_output_bucket_hrm_cache_arn
+    s3_output_bucket_hrm_store_arn = var.s3_output_bucket_hrm_store_arn
+    s3_output_bucket_sf_cache_arn = var.s3_output_bucket_sf_cache_arn
+    s3_output_bucket_sf_store_arn = var.s3_output_bucket_sf_store_arn
+    s3_output_bucket_mana_cache_arn = var.s3_output_bucket_mana_cache_arn
+    s3_output_bucket_mana_store_arn = var.s3_output_bucket_mana_store_arn
+    s3_output_bucket_icim_cache_arn = var.s3_output_bucket_icim_cache_arn
+    s3_output_bucket_icim_store_arn = var.s3_output_bucket_icim_store_arn
   })
 }
 resource "aws_iam_role_policy_attachment" "db_permissions" {
@@ -238,7 +248,9 @@ resource "aws_iam_policy" "sqs_coordinator_permissions" {
          var.sqs_coordinator_arn_brez , var.sqs_coordinator_arn_recruit, var.sqs_coordinator_arn_tailor, var.sqs_coordinator_arn_rip , 
          var.sqs_coordinator_arn_pin , var.sqs_coordinator_arn_zoho , var.sqs_coordinator_arn_jazz, 
          var.sqs_coordinator_arn_dov , var.sqs_coordinator_arn_vite , var.sqs_coordinator_arn_gem, 
-         var.sqs_coordinator_arn_home , var.sqs_coordinator_arn_pers]  # pass the actual SQS ARN directly
+         var.sqs_coordinator_arn_home , var.sqs_coordinator_arn_pers ,
+         var.sqs_coordinator_arn_kek, var.sqs_coordinator_arn_hrm, 
+         var.sqs_coordinator_arn_mana ,var.sqs_coordinator_arn_sf]  # pass the actual SQS ARN directly
       }
     ]
   })

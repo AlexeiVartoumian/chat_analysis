@@ -69,4 +69,19 @@ locals{
 
     s3_bucket_name_output_pers_cache = var.s3_bucket_name_output_pers_cache
     s3_bucket_name_output_pers_store = var.s3_bucket_name_output_pers_store
+
+    s3_bucket_name_output_kek_cache = var.s3_bucket_name_output_kek_cache
+    s3_bucket_name_output_kek_store = var.s3_bucket_name_output_kek_store
+
+    s3_bucket_name_output_hrm_cache = var.s3_bucket_name_output_hrm_cache
+    s3_bucket_name_output_hrm_store = var.s3_bucket_name_output_hrm_store
+
+    s3_bucket_name_output_mana_cache = var.s3_bucket_name_output_mana_cache
+    s3_bucket_name_output_mana_store = var.s3_bucket_name_output_mana_store
+
+    s3_bucket_name_output_sf_cache = var.s3_bucket_name_output_sf_cache
+    s3_bucket_name_output_sf_store = var.s3_bucket_name_output_sf_store
+
+    s3_bucket_name_output_icim_cache = var.s3_bucket_name_output_icim_cache
+    s3_bucket_name_output_icim_store = var.s3_bucket_name_output_icim_store
 }
