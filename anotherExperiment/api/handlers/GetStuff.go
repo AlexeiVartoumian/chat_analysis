@@ -5395,3 +5395,844 @@ func (h *Handler) SendDovLifecycle(w http.ResponseWriter, r *http.Request) {
 
 	w.WriteHeader(http.StatusOK)
 }
+
+func (h *Handler) SendKek(w http.ResponseWriter, r *http.Request) {
+
+	if r.Method != http.MethodPost {
+		http.Error(w, r.Method, http.StatusBadRequest)
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+	}
+
+	var req BlastRequest
+
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+
+		log.Println(err)
+		http.Error(w, "INvalid req body", http.StatusBadRequest)
+	}
+	defer r.Body.Close()
+	firstRunStr := "false"
+	if req.FirstRun {
+		firstRunStr = "true"
+	}
+
+	if firstRunStr == "true" {
+		for index := range req.NumberAccounts {
+			fmt.Println(index)
+			Urls, err := h.Store.SendKekCompanyQuery(req.FirstRun, req.NumberAccounts, req.InstanceID)
+
+			if err != nil {
+				http.Error(w, "Internal server error", http.StatusInternalServerError)
+				return
+			}
+			payload, _ := json.Marshal(Urls)
+			log.Printf("err=%v len=%d isNil=%v Urls=%+v", err, len(Urls), Urls == nil, Urls)
+
+			cmd := exec.Command("python3", "/home/ubuntu/sendkek.py", "1", firstRunStr, "")
+			cmd.Stdin = bytes.NewReader(payload)
+			cmd.Stdout = os.Stdout
+			cmd.Stderr = os.Stderr
+
+			if err := cmd.Run(); err != nil {
+				log.Printf("details.py failed %v", err)
+			}
+			time.Sleep(3 * time.Second)
+			fmt.Println("blasted the spot", len(payload))
+		}
+	} else {
+		Urls, err := h.Store.SendKekCompanyQuery(req.FirstRun, req.NumberAccounts, req.InstanceID)
+
+		if err != nil {
+			http.Error(w, "Internal server error", http.StatusInternalServerError)
+			return
+		}
+		payload, _ := json.Marshal(Urls)
+
+		cmd := exec.Command("python3", "/home/ubuntu/sendkek.py", "1", firstRunStr, req.InstanceID)
+		cmd.Stdin = bytes.NewReader(payload)
+		cmd.Stdout = os.Stdout
+		cmd.Stderr = os.Stderr
+		if err := cmd.Run(); err != nil {
+			log.Printf("details.py failed %v", err)
+		}
+
+	}
+	w.Header().Set("Content-Type", "application/json")
+
+	response := struct {
+		Status     string `json:"status"`
+		StatusCode int
+	}{
+		Status:     fmt.Sprintf(" Successfully blasted jds. have a good day"),
+		StatusCode: 200,
+	}
+	json.NewEncoder(w).Encode(response)
+}
+
+func (h *Handler) SendKekLifecycle(w http.ResponseWriter, r *http.Request) {
+	// no need to check method — mux pattern "POST /seekAshLead" already enforces this
+
+	var req BlastRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		log.Println(err)
+		http.Error(w, "invalid request body", http.StatusBadRequest)
+		return
+	}
+	defer r.Body.Close()
+
+	firstRunStr := "false"
+	if req.FirstRun {
+		firstRunStr = "true"
+	} //wtf
+	if firstRunStr == "true" {
+		for index := range req.NumberAccounts {
+			fmt.Println(index)
+			var JobDovCompany []models.KekLifecycle
+			var err error
+			if index == 0 {
+				JobDovCompany, err = h.Store.SeekKekLifecycle(true)
+			} else {
+				JobDovCompany, err = h.Store.SeekKekLifecycle(false)
+			}
+
+			if err != nil {
+				log.Println(err)
+				http.Error(w, "problem reading from db, could be unexpected format", http.StatusInternalServerError)
+				return
+			}
+
+			payload, err := json.Marshal(JobDovCompany)
+			if err != nil {
+				log.Println(err)
+				http.Error(w, "failed to marshal job data", http.StatusInternalServerError)
+				return
+			}
+
+			numberof := strconv.Itoa(req.NumberAccounts)
+			cmd := exec.Command("python3", "/home/ubuntu/sendkek.py", numberof, strconv.FormatBool(req.FirstRun), req.InstanceID)
+			cmd.Stdin = bytes.NewReader(payload)
+			cmd.Stdout = os.Stdout
+			cmd.Stderr = os.Stderr
+
+			if err := cmd.Start(); err != nil {
+				log.Println(err)
+				http.Error(w, "failed to start job", http.StatusInternalServerError)
+				return
+			}
+			go func() {
+				if err := cmd.Wait(); err != nil {
+					log.Printf("sendkek.py (%s) exited with error: %v", req.InstanceID, err)
+				}
+			}()
+		}
+	} else {
+		JobDovCompany, err := h.Store.SeekKekLifecycle(false)
+		if err != nil {
+			log.Println(err)
+			http.Error(w, "problem reading from db, could be unexpected format", http.StatusInternalServerError)
+			return
+		}
+		if len(JobDovCompany) == 0 {
+			fmt.Println("Job Done either second last run or last run ")
+			return
+		}
+		payload, err := json.Marshal(JobDovCompany)
+		if err != nil {
+			log.Println(err)
+			http.Error(w, "failed to marshal job data", http.StatusInternalServerError)
+			return
+		}
+
+		numberof := strconv.Itoa(req.NumberAccounts)
+		cmd := exec.Command("python3", "/home/ubuntu/sendkek.py", numberof, strconv.FormatBool(req.FirstRun), req.InstanceID)
+		cmd.Stdin = bytes.NewReader(payload)
+		cmd.Stdout = os.Stdout
+		cmd.Stderr = os.Stderr
+
+		if err := cmd.Start(); err != nil {
+			log.Println(err)
+			http.Error(w, "failed to start job", http.StatusInternalServerError)
+			return
+		}
+		go func() {
+			if err := cmd.Wait(); err != nil {
+				log.Printf("sendkek.py (%s) exited with error: %v", req.InstanceID, err)
+			}
+		}()
+	}
+
+	w.WriteHeader(http.StatusOK)
+}
+
+func (h *Handler) SendHrm(w http.ResponseWriter, r *http.Request) {
+
+	if r.Method != http.MethodPost {
+		http.Error(w, r.Method, http.StatusBadRequest)
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+	}
+
+	var req BlastRequest
+
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+
+		log.Println(err)
+		http.Error(w, "INvalid req body", http.StatusBadRequest)
+	}
+	defer r.Body.Close()
+	firstRunStr := "false"
+	if req.FirstRun {
+		firstRunStr = "true"
+	}
+
+	if firstRunStr == "true" {
+		for index := range req.NumberAccounts {
+			fmt.Println(index)
+			Urls, err := h.Store.SendHrmCompanyQuery(req.FirstRun, req.NumberAccounts, req.InstanceID)
+
+			if err != nil {
+				http.Error(w, "Internal server error", http.StatusInternalServerError)
+				return
+			}
+			payload, _ := json.Marshal(Urls)
+			log.Printf("err=%v len=%d isNil=%v Urls=%+v", err, len(Urls), Urls == nil, Urls)
+
+			cmd := exec.Command("python3", "/home/ubuntu/sendhrm.py", "1", firstRunStr, "")
+			cmd.Stdin = bytes.NewReader(payload)
+			cmd.Stdout = os.Stdout
+			cmd.Stderr = os.Stderr
+
+			if err := cmd.Run(); err != nil {
+				log.Printf("details.py failed %v", err)
+			}
+			time.Sleep(3 * time.Second)
+			fmt.Println("blasted the spot", len(payload))
+		}
+	} else {
+		Urls, err := h.Store.SendHrmCompanyQuery(req.FirstRun, req.NumberAccounts, req.InstanceID)
+
+		if err != nil {
+			http.Error(w, "Internal server error", http.StatusInternalServerError)
+			return
+		}
+		payload, _ := json.Marshal(Urls)
+
+		cmd := exec.Command("python3", "/home/ubuntu/sendhrm.py", "1", firstRunStr, req.InstanceID)
+		cmd.Stdin = bytes.NewReader(payload)
+		cmd.Stdout = os.Stdout
+		cmd.Stderr = os.Stderr
+		if err := cmd.Run(); err != nil {
+			log.Printf("details.py failed %v", err)
+		}
+
+	}
+	w.Header().Set("Content-Type", "application/json")
+
+	response := struct {
+		Status     string `json:"status"`
+		StatusCode int
+	}{
+		Status:     fmt.Sprintf(" Successfully blasted jds. have a good day"),
+		StatusCode: 200,
+	}
+	json.NewEncoder(w).Encode(response)
+}
+
+func (h *Handler) SendHrmLifecycle(w http.ResponseWriter, r *http.Request) {
+	// no need to check method — mux pattern "POST /seekAshLead" already enforces this
+
+	var req BlastRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		log.Println(err)
+		http.Error(w, "invalid request body", http.StatusBadRequest)
+		return
+	}
+	defer r.Body.Close()
+
+	firstRunStr := "false"
+	if req.FirstRun {
+		firstRunStr = "true"
+	} //wtf
+	if firstRunStr == "true" {
+		for index := range req.NumberAccounts {
+			fmt.Println(index)
+			var JobDovCompany []models.HrmLifecycle
+			var err error
+			if index == 0 {
+				JobDovCompany, err = h.Store.SeekHrmLifecycle(true)
+			} else {
+				JobDovCompany, err = h.Store.SeekHrmLifecycle(false)
+			}
+
+			if err != nil {
+				log.Println(err)
+				http.Error(w, "problem reading from db, could be unexpected format", http.StatusInternalServerError)
+				return
+			}
+
+			payload, err := json.Marshal(JobDovCompany)
+			if err != nil {
+				log.Println(err)
+				http.Error(w, "failed to marshal job data", http.StatusInternalServerError)
+				return
+			}
+
+			numberof := strconv.Itoa(req.NumberAccounts)
+			cmd := exec.Command("python3", "/home/ubuntu/sendhrm.py", numberof, strconv.FormatBool(req.FirstRun), req.InstanceID)
+			cmd.Stdin = bytes.NewReader(payload)
+			cmd.Stdout = os.Stdout
+			cmd.Stderr = os.Stderr
+
+			if err := cmd.Start(); err != nil {
+				log.Println(err)
+				http.Error(w, "failed to start job", http.StatusInternalServerError)
+				return
+			}
+			go func() {
+				if err := cmd.Wait(); err != nil {
+					log.Printf("sendhrm.py (%s) exited with error: %v", req.InstanceID, err)
+				}
+			}()
+		}
+	} else {
+		JobDovCompany, err := h.Store.SeekHrmLifecycle(false)
+		if err != nil {
+			log.Println(err)
+			http.Error(w, "problem reading from db, could be unexpected format", http.StatusInternalServerError)
+			return
+		}
+		if len(JobDovCompany) == 0 {
+			fmt.Println("Job Done either second last run or last run ")
+			return
+		}
+		payload, err := json.Marshal(JobDovCompany)
+		if err != nil {
+			log.Println(err)
+			http.Error(w, "failed to marshal job data", http.StatusInternalServerError)
+			return
+		}
+
+		numberof := strconv.Itoa(req.NumberAccounts)
+		cmd := exec.Command("python3", "/home/ubuntu/sendhrm.py", numberof, strconv.FormatBool(req.FirstRun), req.InstanceID)
+		cmd.Stdin = bytes.NewReader(payload)
+		cmd.Stdout = os.Stdout
+		cmd.Stderr = os.Stderr
+
+		if err := cmd.Start(); err != nil {
+			log.Println(err)
+			http.Error(w, "failed to start job", http.StatusInternalServerError)
+			return
+		}
+		go func() {
+			if err := cmd.Wait(); err != nil {
+				log.Printf("sendhrm.py (%s) exited with error: %v", req.InstanceID, err)
+			}
+		}()
+	}
+
+	w.WriteHeader(http.StatusOK)
+}
+
+func (h *Handler) SendSf(w http.ResponseWriter, r *http.Request) {
+
+	if r.Method != http.MethodPost {
+		http.Error(w, r.Method, http.StatusBadRequest)
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+	}
+
+	var req BlastRequest
+
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+
+		log.Println(err)
+		http.Error(w, "INvalid req body", http.StatusBadRequest)
+	}
+	defer r.Body.Close()
+	firstRunStr := "false"
+	if req.FirstRun {
+		firstRunStr = "true"
+	}
+
+	if firstRunStr == "true" {
+		for index := range req.NumberAccounts {
+			fmt.Println(index)
+			Urls, err := h.Store.SendSfCompanyQuery(req.FirstRun, req.NumberAccounts, req.InstanceID)
+
+			if err != nil {
+				http.Error(w, "Internal server error", http.StatusInternalServerError)
+				return
+			}
+			payload, _ := json.Marshal(Urls)
+			log.Printf("err=%v len=%d isNil=%v Urls=%+v", err, len(Urls), Urls == nil, Urls)
+
+			cmd := exec.Command("python3", "/home/ubuntu/sendsf.py", "1", firstRunStr, "")
+			cmd.Stdin = bytes.NewReader(payload)
+			cmd.Stdout = os.Stdout
+			cmd.Stderr = os.Stderr
+
+			if err := cmd.Run(); err != nil {
+				log.Printf("details.py failed %v", err)
+			}
+			time.Sleep(3 * time.Second)
+			fmt.Println("blasted the spot", len(payload))
+		}
+	} else {
+		Urls, err := h.Store.SendSfCompanyQuery(req.FirstRun, req.NumberAccounts, req.InstanceID)
+
+		if err != nil {
+			http.Error(w, "Internal server error", http.StatusInternalServerError)
+			return
+		}
+		payload, _ := json.Marshal(Urls)
+
+		cmd := exec.Command("python3", "/home/ubuntu/sendsf.py", "1", firstRunStr, req.InstanceID)
+		cmd.Stdin = bytes.NewReader(payload)
+		cmd.Stdout = os.Stdout
+		cmd.Stderr = os.Stderr
+		if err := cmd.Run(); err != nil {
+			log.Printf("details.py failed %v", err)
+		}
+
+	}
+	w.Header().Set("Content-Type", "application/json")
+
+	response := struct {
+		Status     string `json:"status"`
+		StatusCode int
+	}{
+		Status:     fmt.Sprintf(" Successfully blasted jds. have a good day"),
+		StatusCode: 200,
+	}
+	json.NewEncoder(w).Encode(response)
+}
+
+func (h *Handler) SendSfLifecycle(w http.ResponseWriter, r *http.Request) {
+	// no need to check method — mux pattern "POST /seekAshLead" already enforces this
+
+	var req BlastRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		log.Println(err)
+		http.Error(w, "invalid request body", http.StatusBadRequest)
+		return
+	}
+	defer r.Body.Close()
+
+	firstRunStr := "false"
+	if req.FirstRun {
+		firstRunStr = "true"
+	} //wtf
+	if firstRunStr == "true" {
+		for index := range req.NumberAccounts {
+			fmt.Println(index)
+			var JobDovCompany []models.SfLifecycle
+			var err error
+			if index == 0 {
+				JobDovCompany, err = h.Store.SeekSfLifecycle(true)
+			} else {
+				JobDovCompany, err = h.Store.SeekSfLifecycle(false)
+			}
+
+			if err != nil {
+				log.Println(err)
+				http.Error(w, "problem reading from db, could be unexpected format", http.StatusInternalServerError)
+				return
+			}
+
+			payload, err := json.Marshal(JobDovCompany)
+			if err != nil {
+				log.Println(err)
+				http.Error(w, "failed to marshal job data", http.StatusInternalServerError)
+				return
+			}
+
+			numberof := strconv.Itoa(req.NumberAccounts)
+			cmd := exec.Command("python3", "/home/ubuntu/sendsf.py", numberof, strconv.FormatBool(req.FirstRun), req.InstanceID)
+			cmd.Stdin = bytes.NewReader(payload)
+			cmd.Stdout = os.Stdout
+			cmd.Stderr = os.Stderr
+
+			if err := cmd.Start(); err != nil {
+				log.Println(err)
+				http.Error(w, "failed to start job", http.StatusInternalServerError)
+				return
+			}
+			go func() {
+				if err := cmd.Wait(); err != nil {
+					log.Printf("sendsf.py (%s) exited with error: %v", req.InstanceID, err)
+				}
+			}()
+		}
+	} else {
+		JobSfCompany, err := h.Store.SeekSfLifecycle(false)
+		if err != nil {
+			log.Println(err)
+			http.Error(w, "problem reading from db, could be unexpected format", http.StatusInternalServerError)
+			return
+		}
+		if len(JobSfCompany) == 0 {
+			fmt.Println("Job Done either second last run or last run ")
+			return
+		}
+		payload, err := json.Marshal(JobSfCompany)
+		if err != nil {
+			log.Println(err)
+			http.Error(w, "failed to marshal job data", http.StatusInternalServerError)
+			return
+		}
+
+		numberof := strconv.Itoa(req.NumberAccounts)
+		cmd := exec.Command("python3", "/home/ubuntu/sendsf.py", numberof, strconv.FormatBool(req.FirstRun), req.InstanceID)
+		cmd.Stdin = bytes.NewReader(payload)
+		cmd.Stdout = os.Stdout
+		cmd.Stderr = os.Stderr
+
+		if err := cmd.Start(); err != nil {
+			log.Println(err)
+			http.Error(w, "failed to start job", http.StatusInternalServerError)
+			return
+		}
+		go func() {
+			if err := cmd.Wait(); err != nil {
+				log.Printf("sendsf.py (%s) exited with error: %v", req.InstanceID, err)
+			}
+		}()
+	}
+
+	w.WriteHeader(http.StatusOK)
+}
+
+func (h *Handler) SendMana(w http.ResponseWriter, r *http.Request) {
+
+	if r.Method != http.MethodPost {
+		http.Error(w, r.Method, http.StatusBadRequest)
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+	}
+
+	var req BlastRequest
+
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+
+		log.Println(err)
+		http.Error(w, "INvalid req body", http.StatusBadRequest)
+	}
+	defer r.Body.Close()
+	firstRunStr := "false"
+	if req.FirstRun {
+		firstRunStr = "true"
+	}
+
+	if firstRunStr == "true" {
+		for index := range req.NumberAccounts {
+			fmt.Println(index)
+			Urls, err := h.Store.SendManaCompanyQuery(req.FirstRun, req.NumberAccounts, req.InstanceID)
+
+			if err != nil {
+				http.Error(w, "Internal server error", http.StatusInternalServerError)
+				return
+			}
+			payload, _ := json.Marshal(Urls)
+			log.Printf("err=%v len=%d isNil=%v Urls=%+v", err, len(Urls), Urls == nil, Urls)
+
+			cmd := exec.Command("python3", "/home/ubuntu/sendmana.py", "1", firstRunStr, "")
+			cmd.Stdin = bytes.NewReader(payload)
+			cmd.Stdout = os.Stdout
+			cmd.Stderr = os.Stderr
+
+			if err := cmd.Run(); err != nil {
+				log.Printf("details.py failed %v", err)
+			}
+			time.Sleep(3 * time.Second)
+			fmt.Println("blasted the spot", len(payload))
+		}
+	} else {
+		Urls, err := h.Store.SendManaCompanyQuery(req.FirstRun, req.NumberAccounts, req.InstanceID)
+
+		if err != nil {
+			http.Error(w, "Internal server error", http.StatusInternalServerError)
+			return
+		}
+		payload, _ := json.Marshal(Urls)
+
+		cmd := exec.Command("python3", "/home/ubuntu/sendmana.py", "1", firstRunStr, req.InstanceID)
+		cmd.Stdin = bytes.NewReader(payload)
+		cmd.Stdout = os.Stdout
+		cmd.Stderr = os.Stderr
+		if err := cmd.Run(); err != nil {
+			log.Printf("details.py failed %v", err)
+		}
+
+	}
+	w.Header().Set("Content-Type", "application/json")
+
+	response := struct {
+		Status     string `json:"status"`
+		StatusCode int
+	}{
+		Status:     fmt.Sprintf(" Successfully blasted jds. have a good day"),
+		StatusCode: 200,
+	}
+	json.NewEncoder(w).Encode(response)
+}
+
+func (h *Handler) SendManaLifecycle(w http.ResponseWriter, r *http.Request) {
+	// no need to check method — mux pattern "POST /seekAshLead" already enforces this
+
+	var req BlastRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		log.Println(err)
+		http.Error(w, "invalid request body", http.StatusBadRequest)
+		return
+	}
+	defer r.Body.Close()
+
+	firstRunStr := "false"
+	if req.FirstRun {
+		firstRunStr = "true"
+	} //wtf
+	if firstRunStr == "true" {
+		for index := range req.NumberAccounts {
+			fmt.Println(index)
+			var JobDovCompany []models.ManaLifecycle
+			var err error
+			if index == 0 {
+				JobDovCompany, err = h.Store.SeekManaLifecycle(true)
+			} else {
+				JobDovCompany, err = h.Store.SeekManaLifecycle(false)
+			}
+
+			if err != nil {
+				log.Println(err)
+				http.Error(w, "problem reading from db, could be unexpected format", http.StatusInternalServerError)
+				return
+			}
+
+			payload, err := json.Marshal(JobDovCompany)
+			if err != nil {
+				log.Println(err)
+				http.Error(w, "failed to marshal job data", http.StatusInternalServerError)
+				return
+			}
+
+			numberof := strconv.Itoa(req.NumberAccounts)
+			cmd := exec.Command("python3", "/home/ubuntu/sendmana.py", numberof, strconv.FormatBool(req.FirstRun), req.InstanceID)
+			cmd.Stdin = bytes.NewReader(payload)
+			cmd.Stdout = os.Stdout
+			cmd.Stderr = os.Stderr
+
+			if err := cmd.Start(); err != nil {
+				log.Println(err)
+				http.Error(w, "failed to start job", http.StatusInternalServerError)
+				return
+			}
+			go func() {
+				if err := cmd.Wait(); err != nil {
+					log.Printf("sendmana.py (%s) exited with error: %v", req.InstanceID, err)
+				}
+			}()
+		}
+	} else {
+		JobSfCompany, err := h.Store.SeekManaLifecycle(false)
+		if err != nil {
+			log.Println(err)
+			http.Error(w, "problem reading from db, could be unexpected format", http.StatusInternalServerError)
+			return
+		}
+		if len(JobSfCompany) == 0 {
+			fmt.Println("Job Done either second last run or last run ")
+			return
+		}
+		payload, err := json.Marshal(JobSfCompany)
+		if err != nil {
+			log.Println(err)
+			http.Error(w, "failed to marshal job data", http.StatusInternalServerError)
+			return
+		}
+
+		numberof := strconv.Itoa(req.NumberAccounts)
+		cmd := exec.Command("python3", "/home/ubuntu/sendmana.py", numberof, strconv.FormatBool(req.FirstRun), req.InstanceID)
+		cmd.Stdin = bytes.NewReader(payload)
+		cmd.Stdout = os.Stdout
+		cmd.Stderr = os.Stderr
+
+		if err := cmd.Start(); err != nil {
+			log.Println(err)
+			http.Error(w, "failed to start job", http.StatusInternalServerError)
+			return
+		}
+		go func() {
+			if err := cmd.Wait(); err != nil {
+				log.Printf("sendmana.py (%s) exited with error: %v", req.InstanceID, err)
+			}
+		}()
+	}
+
+	w.WriteHeader(http.StatusOK)
+}
+
+// like deed blaster but for spot
+func (h *Handler) SendIcim(w http.ResponseWriter, r *http.Request) {
+
+	if r.Method != http.MethodPost {
+		http.Error(w, r.Method, http.StatusBadRequest)
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+	}
+
+	var req BlastRequest
+
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+
+		log.Println(err)
+		http.Error(w, "INvalid req body", http.StatusBadRequest)
+	}
+	defer r.Body.Close()
+	firstRunStr := "false"
+	if req.FirstRun {
+		firstRunStr = "true"
+	}
+
+	if firstRunStr == "true" {
+		for index := range req.NumberAccounts {
+			fmt.Println(index)
+			Urls, err := h.Store.SendManaCompanyQuery(req.FirstRun, req.NumberAccounts, req.InstanceID)
+
+			if err != nil {
+				http.Error(w, "Internal server error", http.StatusInternalServerError)
+				return
+			}
+			payload, _ := json.Marshal(Urls)
+			log.Printf("err=%v len=%d isNil=%v Urls=%+v", err, len(Urls), Urls == nil, Urls)
+
+			cmd := exec.Command("python3", "/home/ubuntu/sendmana.py", "1", firstRunStr, "")
+			cmd.Stdin = bytes.NewReader(payload)
+			cmd.Stdout = os.Stdout
+			cmd.Stderr = os.Stderr
+
+			if err := cmd.Run(); err != nil {
+				log.Printf("details.py failed %v", err)
+			}
+			time.Sleep(3 * time.Second)
+			fmt.Println("blasted the spot", len(payload))
+		}
+	} else {
+		Urls, err := h.Store.SendManaCompanyQuery(req.FirstRun, req.NumberAccounts, req.InstanceID)
+
+		if err != nil {
+			http.Error(w, "Internal server error", http.StatusInternalServerError)
+			return
+		}
+		payload, _ := json.Marshal(Urls)
+
+		cmd := exec.Command("python3", "/home/ubuntu/sendmana.py", "1", firstRunStr, req.InstanceID)
+		cmd.Stdin = bytes.NewReader(payload)
+		cmd.Stdout = os.Stdout
+		cmd.Stderr = os.Stderr
+		if err := cmd.Run(); err != nil {
+			log.Printf("details.py failed %v", err)
+		}
+
+	}
+	w.Header().Set("Content-Type", "application/json")
+
+	response := struct {
+		Status     string `json:"status"`
+		StatusCode int
+	}{
+		Status:     fmt.Sprintf(" Successfully blasted jds. have a good day"),
+		StatusCode: 200,
+	}
+	json.NewEncoder(w).Encode(response)
+}
+
+func (h *Handler) SendIcimLifecycle(w http.ResponseWriter, r *http.Request) {
+	// no need to check method — mux pattern "POST /seekAshLead" already enforces this
+
+	var req BlastRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		log.Println(err)
+		http.Error(w, "invalid request body", http.StatusBadRequest)
+		return
+	}
+	defer r.Body.Close()
+
+	firstRunStr := "false"
+	if req.FirstRun {
+		firstRunStr = "true"
+	} //wtf
+	if firstRunStr == "true" {
+		for index := range req.NumberAccounts {
+			fmt.Println(index)
+			var JobDovCompany []models.IcimLifecycle
+			var err error
+			if index == 0 {
+				JobDovCompany, err = h.Store.SeekIcimLifecycle(true)
+			} else {
+				JobDovCompany, err = h.Store.SeekIcimLifecycle(false)
+			}
+
+			if err != nil {
+				log.Println(err)
+				http.Error(w, "problem reading from db, could be unexpected format", http.StatusInternalServerError)
+				return
+			}
+
+			payload, err := json.Marshal(JobDovCompany)
+			if err != nil {
+				log.Println(err)
+				http.Error(w, "failed to marshal job data", http.StatusInternalServerError)
+				return
+			}
+
+			numberof := strconv.Itoa(req.NumberAccounts)
+			cmd := exec.Command("python3", "/home/ubuntu/sendicim.py", numberof, strconv.FormatBool(req.FirstRun), req.InstanceID)
+			cmd.Stdin = bytes.NewReader(payload)
+			cmd.Stdout = os.Stdout
+			cmd.Stderr = os.Stderr
+
+			if err := cmd.Start(); err != nil {
+				log.Println(err)
+				http.Error(w, "failed to start job", http.StatusInternalServerError)
+				return
+			}
+			go func() {
+				if err := cmd.Wait(); err != nil {
+					log.Printf("sendicim.py (%s) exited with error: %v", req.InstanceID, err)
+				}
+			}()
+		}
+	} else {
+		JobSfCompany, err := h.Store.SeekIcimLifecycle(false)
+		if err != nil {
+			log.Println(err)
+			http.Error(w, "problem reading from db, could be unexpected format", http.StatusInternalServerError)
+			return
+		}
+		if len(JobSfCompany) == 0 {
+			fmt.Println("Job Done either second last run or last run ")
+			return
+		}
+		payload, err := json.Marshal(JobSfCompany)
+		if err != nil {
+			log.Println(err)
+			http.Error(w, "failed to marshal job data", http.StatusInternalServerError)
+			return
+		}
+
+		numberof := strconv.Itoa(req.NumberAccounts)
+		cmd := exec.Command("python3", "/home/ubuntu/sendicim.py", numberof, strconv.FormatBool(req.FirstRun), req.InstanceID)
+		cmd.Stdin = bytes.NewReader(payload)
+		cmd.Stdout = os.Stdout
+		cmd.Stderr = os.Stderr
+
+		if err := cmd.Start(); err != nil {
+			log.Println(err)
+			http.Error(w, "failed to start job", http.StatusInternalServerError)
+			return
+		}
+		go func() {
+			if err := cmd.Wait(); err != nil {
+				log.Printf("sendmana.py (%s) exited with error: %v", req.InstanceID, err)
+			}
+		}()
+	}
+
+	w.WriteHeader(http.StatusOK)
+}

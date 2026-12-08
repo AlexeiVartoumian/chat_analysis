@@ -115,3 +115,33 @@ type DovLifecycle struct {
 	CompanyURL string   `json:"company_apply_url"`
 	JobIDs     []string `json:"job_ids"`
 }
+
+type KekLifecycle struct {
+	CompanyId  int      `json:"company_id,omitempty" db:"company_id"`
+	CompanyURL string   `json:"company_apply_url"`
+	JobIDs     []string `json:"job_ids"`
+}
+
+type SfLifecycle struct {
+	CompanyId  int      `json:"company_id,omitempty" db:"company_id"`
+	CompanyURL string   `json:"company_apply_url"`
+	JobIDs     []string `json:"job_ids"`
+}
+
+type ManaLifecycle struct {
+	CompanyId  int      `json:"company_id,omitempty" db:"company_id"`
+	CompanyURL string   `json:"company_apply_url"`
+	JobIDs     []string `json:"job_ids"`
+}
+
+type HrmLifecycle struct {
+	CompanyId  int      `json:"company_id,omitempty" db:"company_id"`
+	CompanyURL string   `json:"company_apply_url"`
+	JobIDs     []string `json:"job_ids"`
+}
+
+type IcimLifecycle struct {
+	CompanyId  int      `json:"company_id,omitempty" db:"company_id"`
+	CompanyURL string   `json:"company_apply_url"`
+	JobIDs     []string `json:"job_ids"`
+}

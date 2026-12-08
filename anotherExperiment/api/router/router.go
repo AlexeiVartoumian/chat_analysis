@@ -299,5 +299,41 @@ func MainRouter(authMiddleware *auth.AuthMiddleware, h *handlers.Handler) *http.
 	mux.Handle("POST /sendperslifecycle", authMiddleware.Authenticate(models.ScopeAdmin)(
 		http.HandlerFunc(h.SendPersLifecycle),
 	))
+
+	mux.Handle("POST /seekkek", authMiddleware.Authenticate(models.ScopeAdmin)(
+		http.HandlerFunc(h.SendKek),
+	))
+	mux.Handle("POST /sendkeklifecycle", authMiddleware.Authenticate(models.ScopeAdmin)(
+		http.HandlerFunc(h.SendKekLifecycle),
+	))
+
+	mux.Handle("POST /seekhrm", authMiddleware.Authenticate(models.ScopeAdmin)(
+		http.HandlerFunc(h.SendHrm),
+	))
+	mux.Handle("POST /sendhrmlifecycle", authMiddleware.Authenticate(models.ScopeAdmin)(
+		http.HandlerFunc(h.SendHrmLifecycle),
+	))
+
+	mux.Handle("POST /seeksf", authMiddleware.Authenticate(models.ScopeAdmin)(
+		http.HandlerFunc(h.SendSf),
+	))
+	mux.Handle("POST /sendsflifecycle", authMiddleware.Authenticate(models.ScopeAdmin)(
+		http.HandlerFunc(h.SendSfLifecycle),
+	))
+
+	mux.Handle("POST /seekmana", authMiddleware.Authenticate(models.ScopeAdmin)(
+		http.HandlerFunc(h.SendMana),
+	))
+	mux.Handle("POST /sendmanalifecycle", authMiddleware.Authenticate(models.ScopeAdmin)(
+		http.HandlerFunc(h.SendManaLifecycle),
+	))
+
+	mux.Handle("POST /seekicim", authMiddleware.Authenticate(models.ScopeAdmin)(
+		http.HandlerFunc(h.SendIcim),
+	))
+	mux.Handle("POST /sendicimlifecycle", authMiddleware.Authenticate(models.ScopeAdmin)(
+		http.HandlerFunc(h.SendIcimLifecycle),
+	))
+
 	return mux
 }

@@ -127,6 +127,36 @@ type JOB_SEARCH_TERM_DOV struct {
 	Workflow_id string `json:"url,omitempty" db:"job_url"`
 	CompanyName string `json:"company,omitempty" db:"company"`
 }
+
+type JOB_SEARCH_TERM_KEK struct {
+	Job_id      string `json:"job_id,omitempty" db:"job_id_link"`
+	Workflow_id string `json:"url,omitempty" db:"job_url"`
+	CompanyName string `json:"company,omitempty" db:"company"`
+}
+
+type JOB_SEARCH_TERM_HRM struct {
+	Job_id      string `json:"job_id,omitempty" db:"job_id_link"`
+	Workflow_id string `json:"url,omitempty" db:"job_url"`
+	CompanyName string `json:"company,omitempty" db:"company"`
+}
+
+type JOB_SEARCH_TERM_SF struct {
+	Job_id      string `json:"job_id,omitempty" db:"job_id_link"`
+	Workflow_id string `json:"url,omitempty" db:"job_url"`
+	CompanyName string `json:"company,omitempty" db:"company"`
+}
+
+type JOB_SEARCH_TERM_MANA struct {
+	Job_id      string `json:"job_id,omitempty" db:"job_id_link"`
+	Workflow_id string `json:"url,omitempty" db:"job_url"`
+	CompanyName string `json:"company,omitempty" db:"company"`
+}
+
+type JOB_SEARCH_TERM_ICIM struct {
+	Job_id      string `json:"job_id,omitempty" db:"job_id_link"`
+	Workflow_id string `json:"url,omitempty" db:"job_url"`
+	CompanyName string `json:"company,omitempty" db:"company"`
+}
 type JOB_SEARCH_TERM_GEM struct {
 	Job_id      string `json:"job_id,omitempty" db:"job_id_link"`
 	Workflow_id string `json:"url,omitempty" db:"job_url"`
