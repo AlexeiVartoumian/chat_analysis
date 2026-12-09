@@ -47,7 +47,10 @@
                 "arn:aws:dynamodb:eu-west-2:${hub_account}:table/${accountpool_table_bambi}/index/status-index",
 
                 "arn:aws:dynamodb:eu-west-2:${hub_account}:table/${accountpool_table_workaworka}",
-                "arn:aws:dynamodb:eu-west-2:${hub_account}:table/${accountpool_table_workaworka}/index/status-index"
+                "arn:aws:dynamodb:eu-west-2:${hub_account}:table/${accountpool_table_workaworka}/index/status-index",
+
+                "arn:aws:dynamodb:eu-west-2:${hub_account}:table/${accountpool_table_icim}",
+                "arn:aws:dynamodb:eu-west-2:${hub_account}:table/${accountpool_table_icim}/index/status-index"
 
                 
             ]

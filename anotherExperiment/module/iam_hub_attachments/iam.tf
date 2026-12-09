@@ -203,6 +203,7 @@ resource "aws_iam_policy" "dynamodb_permissions" {
     accountpool_table_smart = var.account_pool_table_smart
     accountpool_table_bambi = var.account_pool_table_bambi
     accountpool_table_workaworka = var.account_pool_table_workaworka
+    accountpool_table_icim = var.account_pool_table_icim
   })
 }
 

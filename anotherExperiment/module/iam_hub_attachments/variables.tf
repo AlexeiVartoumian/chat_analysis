@@ -62,6 +62,10 @@ variable account_pool_table_work{
     type = string 
 }
 
+variable account_pool_table_icim{
+    type = string 
+}
+
 variable sqs_coordinator_arn {
     type = string
 }

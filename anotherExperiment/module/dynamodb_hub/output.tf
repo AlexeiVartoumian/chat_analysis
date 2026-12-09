@@ -95,3 +95,12 @@ output "accountpoolworkaworka_table_name"{
 output "accountpoolworkaworka_table_arn" {
   value = aws_dynamodb_table.accountpoolworkaworka.arn
 }
+
+output "accountpoolicim_table_name"{
+  value = aws_dynamodb_table.accountpoolicim.name
+}
+
+
+output "accountpoolicim_table_arn" {
+  value = aws_dynamodb_table.accountpoolicim.arn
+}

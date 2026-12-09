@@ -209,6 +209,8 @@ module "iam_hub_attachments" {
 
     account_pool_table_workaworka = module.dynamodb_hub.accountpoolworkaworka_table_name
 
+    account_pool_table_icim = module.dynamodb_hub.accountpoolicim_table_name
+
     
     s3_output_bucket_ash_cache_arn = module.s3.s3_bucket_output_ash_cache_arn
     s3_output_bucket_ash_store_arn = module.s3.s3_bucket_output_ash_store_arn
