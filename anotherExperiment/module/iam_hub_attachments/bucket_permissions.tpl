@@ -105,14 +105,24 @@
                 "${s3_output_bucket_pers_store_arn}/*",
                 "${s3_output_bucket_kek_store_arn}",
                 "${s3_output_bucket_kek_store_arn}/*",
+                "${s3_output_bucket_kek_cache_arn}/*",
+                "${s3_output_bucket_kek_cache_arn}",
                 "${s3_output_bucket_hrm_store_arn}",
                 "${s3_output_bucket_hrm_store_arn}/*",
+                "${s3_output_bucket_hrm_cache_arn}/*",
+                "${s3_output_bucket_hrm_cache_arn}",
                 "${s3_output_bucket_sf_store_arn}",
                 "${s3_output_bucket_sf_store_arn}/*",
+                "${s3_output_bucket_sf_cache_arn}/*",
+                "${s3_output_bucket_sf_cache_arn}",
                 "${s3_output_bucket_mana_store_arn}",
                 "${s3_output_bucket_mana_store_arn}/*",
+                "${s3_output_bucket_mana_cache_arn}/*",
+                "${s3_output_bucket_mana_cache_arn}",
                 "${s3_output_bucket_icim_store_arn}",
-                "${s3_output_bucket_icim_store_arn}/*"   
+                "${s3_output_bucket_icim_store_arn}/*",
+                "${s3_output_bucket_icim_cache_arn}",
+                "${s3_output_bucket_icim_cache_arn}/*"  
             ]
         }
     ]
