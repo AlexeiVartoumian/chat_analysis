@@ -395,16 +395,14 @@ resource "aws_dynamodb_table" "accountpoolworkaworka" {
 }
 
 
-resource "aws_dynamodb_table" "accountpoolicim" {
-  name         = "accountpoolicim"
-  billing_mode = "PAY_PER_REQUEST"
-  hash_key     = "account"
 
-  # stream_enabled = true
-  # stream_view_type = "NEW_AND_OLD_IMAGES"
+resource "aws_dynamodb_table" "accountpoolicim" {
+  name         = "filepoolstore_icim"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "profile_id"
 
   attribute {
-    name = "account"
+    name = "profile_id"
     type = "S"
   }
 
@@ -417,6 +415,12 @@ resource "aws_dynamodb_table" "accountpoolicim" {
     name = "locked_at"
     type = "N"
   }
+
+  ttl {
+    attribute_name = "ttl"
+    enabled        = true
+  }
+ 
   global_secondary_index {
     name            = "status-index"
     hash_key        = "status"
@@ -425,6 +429,6 @@ resource "aws_dynamodb_table" "accountpoolicim" {
   }
 
   tags = {
-    Name = "accountpoolicim"
+    Name = "filepoolstore_icim"
   }
 }
