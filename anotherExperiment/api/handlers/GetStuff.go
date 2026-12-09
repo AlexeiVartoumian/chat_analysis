@@ -6092,7 +6092,7 @@ func (h *Handler) SendIcim(w http.ResponseWriter, r *http.Request) {
 	if firstRunStr == "true" {
 		for index := range req.NumberAccounts {
 			fmt.Println(index)
-			Urls, err := h.Store.SendManaCompanyQuery(req.FirstRun, req.NumberAccounts, req.InstanceID)
+			Urls, err := h.Store.SendIcimCompanyQuery(req.FirstRun, req.NumberAccounts, req.InstanceID)
 
 			if err != nil {
 				http.Error(w, "Internal server error", http.StatusInternalServerError)
@@ -6101,7 +6101,7 @@ func (h *Handler) SendIcim(w http.ResponseWriter, r *http.Request) {
 			payload, _ := json.Marshal(Urls)
 			log.Printf("err=%v len=%d isNil=%v Urls=%+v", err, len(Urls), Urls == nil, Urls)
 
-			cmd := exec.Command("python3", "/home/ubuntu/sendmana.py", "1", firstRunStr, "")
+			cmd := exec.Command("python3", "/home/ubuntu/sendicim.py", "1", firstRunStr, "")
 			cmd.Stdin = bytes.NewReader(payload)
 			cmd.Stdout = os.Stdout
 			cmd.Stderr = os.Stderr
@@ -6113,7 +6113,7 @@ func (h *Handler) SendIcim(w http.ResponseWriter, r *http.Request) {
 			fmt.Println("blasted the spot", len(payload))
 		}
 	} else {
-		Urls, err := h.Store.SendManaCompanyQuery(req.FirstRun, req.NumberAccounts, req.InstanceID)
+		Urls, err := h.Store.SendIcimCompanyQuery(req.FirstRun, req.NumberAccounts, req.InstanceID)
 
 		if err != nil {
 			http.Error(w, "Internal server error", http.StatusInternalServerError)
@@ -6121,7 +6121,7 @@ func (h *Handler) SendIcim(w http.ResponseWriter, r *http.Request) {
 		}
 		payload, _ := json.Marshal(Urls)
 
-		cmd := exec.Command("python3", "/home/ubuntu/sendmana.py", "1", firstRunStr, req.InstanceID)
+		cmd := exec.Command("python3", "/home/ubuntu/sendicim.py", "1", firstRunStr, req.InstanceID)
 		cmd.Stdin = bytes.NewReader(payload)
 		cmd.Stdout = os.Stdout
 		cmd.Stderr = os.Stderr
