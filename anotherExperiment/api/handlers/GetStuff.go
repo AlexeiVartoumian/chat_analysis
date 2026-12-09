@@ -6229,7 +6229,7 @@ func (h *Handler) SendIcimLifecycle(w http.ResponseWriter, r *http.Request) {
 		}
 		go func() {
 			if err := cmd.Wait(); err != nil {
-				log.Printf("sendmana.py (%s) exited with error: %v", req.InstanceID, err)
+				log.Printf("sendicim.py (%s) exited with error: %v", req.InstanceID, err)
 			}
 		}()
 	}
