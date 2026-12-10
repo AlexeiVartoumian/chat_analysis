@@ -179,6 +179,31 @@ func CsvFile(filepath string, tablename string) error {
 		return nil
 	}
 
+	if tablename == "FILE_KEYS_MANA" {
+		InsertNewKeys(filepath, tablename)
+		return nil
+	}
+
+	if tablename == "FILE_KEYS_KEK" {
+		InsertNewKeys(filepath, tablename)
+		return nil
+	}
+
+	if tablename == "FILE_KEYS_HRM" {
+		InsertNewKeys(filepath, tablename)
+		return nil
+	}
+
+	if tablename == "FILE_KEYS_ICIM" {
+		InsertNewKeys(filepath, tablename)
+		return nil
+	}
+
+	if tablename == "FILE_KEYS_SF" {
+		InsertNewKeys(filepath, tablename)
+		return nil
+	}
+
 	file, err := os.Open(filepath)
 	if err != nil {
 		//return ErrorHandler(err, ""), jobModel
@@ -696,6 +721,146 @@ func CsvFile(filepath string, tablename string) error {
 		return nil
 	}
 
+	if tablename == "COMPANY_MANA" && len(records) > 0 {
+		Company_Manatal(records, tablename)
+		return nil
+	}
+
+	if tablename == "JOBS_MANA" && len(records) > 0 {
+		Job_and_search_loader_manatal(records, tablename, filepath)
+		return nil
+	}
+
+	if tablename == "JOB_LIFECYCLE_MANA" && len(records) > 0 {
+		Jobs_LifecycleManatal(records, tablename, filepath)
+		return nil
+	}
+
+	if tablename == "LIVE_MANA" && len(records) > 0 {
+		Live_Manatal(records, filepath)
+		return nil
+	}
+
+	if tablename == "DEADLINKS_MANA" && len(records) > 0 {
+		DeadLinks_Manatal(records, filepath)
+		return nil
+	}
+
+	if tablename == "COMPANY_ICIM" && len(records) > 0 {
+		Company_Icim(records, tablename)
+		return nil
+	}
+
+	if tablename == "JOBS_ICIM" && len(records) > 0 {
+		Job_and_search_loader_icim(records, tablename, filepath)
+		return nil
+	}
+
+	if tablename == "JOB_DESCRIPTION_ICIM" && len(records) > 0 {
+		Job_Description_Icim(records)
+		return nil
+	}
+
+	if tablename == "JOB_LIFECYCLE_ICIM" && len(records) > 0 {
+		Jobs_LifecycleIcim(records, tablename, filepath)
+		return nil
+	}
+
+	if tablename == "COMPANY_KEK" && len(records) > 0 {
+		Company_Keka(records, tablename)
+		return nil
+	}
+
+	if tablename == "DEPARTMENT_KEK" && len(records) > 0 {
+		Department_Keka(records)
+		return nil
+	}
+
+	if tablename == "JOBS_KEK" && len(records) > 0 {
+		Job_and_search_loader_keka(records, tablename, filepath)
+		return nil
+	}
+
+	if tablename == "JOB_DESCRIPTION_KEK" && len(records) > 0 {
+		Jobs_Description_Keka(records, filepath)
+		return nil
+	}
+
+	if tablename == "JOB_LIFECYCLE_KEK" && len(records) > 0 {
+		Jobs_LifecycleKeka(records, tablename, filepath)
+		return nil
+	}
+
+	if tablename == "LIVE_KEK" && len(records) > 0 {
+		Live_Keka(records, filepath)
+		return nil
+	}
+
+	if tablename == "DEADLINKS_KEK" && len(records) > 0 {
+		DeadLinks_Keka(records, filepath)
+		return nil
+	}
+
+	if tablename == "COMPANY_HRM" && len(records) > 0 {
+		Company_Hrm(records, tablename)
+		return nil
+	}
+
+	if tablename == "JOBS_HRM" && len(records) > 0 {
+		Job_and_search_loader_hrm(records, tablename, filepath)
+		return nil
+	}
+
+	if tablename == "JOB_DESCRIPTION_HRM" && len(records) > 0 {
+		Job_Description_Hrm(records)
+		return nil
+	}
+
+	if tablename == "JOB_LIFECYCLE_HRM" && len(records) > 0 {
+		Jobs_LifecycleHrm(records, tablename, filepath)
+		return nil
+	}
+
+	if tablename == "LIVE_HRM" && len(records) > 0 {
+		Live_Hrm(records, filepath)
+		return nil
+	}
+
+	if tablename == "DEADLINKS_HRM" && len(records) > 0 {
+		DeadLinks_Hrm(records, filepath)
+		return nil
+	}
+
+	if tablename == "COMPANY_SF" && len(records) > 0 {
+		Company_SF(records, tablename)
+		return nil
+	}
+
+	if tablename == "JOBS_SF" && len(records) > 0 {
+		Job_and_search_loader_sf(records, tablename, filepath)
+		return nil
+	}
+
+	if tablename == "JOB_DESCRIPTION_SF" && len(records) > 0 {
+		JobDescription_SF(records, filepath)
+		return nil
+	}
+
+	if tablename == "JOB_LIFECYCLE_SF" && len(records) > 0 {
+		Jobs_LifecycleSF(records, tablename, filepath)
+		return nil
+	}
+
+	if tablename == "LIVE_SF" && len(records) > 0 {
+		Live_SF(records, filepath)
+		return nil
+	}
+
+	if tablename == "DEADLINKS_SF" && len(records) > 0 {
+		DeadLinks_SF(records, filepath)
+		return nil
+	}
+
 	for index, record := range records {
 		fmt.Println(record)
 		fmt.Println(" ")
@@ -1204,6 +1369,13 @@ func ModelLoader(tablename string, record map[string]string) (interface{}, error
 
 	case "JOB_DESCRIPTIONS_PERS":
 		return Jobs_DescriptionPersonioLoader(record)
+
+	case "JOB_DESCRIPTIONS_MANA":
+		return Jobs_DescriptionManatalLoader(record)
+
+	case "JOB_DESCRIPTIONS_ICIM":
+		return Jobs_DescriptionIcimLoader(record)
+
 	// case "JOB_DESCRIPTIONS_SMART":
 	// 	return Jobs_DescriptionSmartLoader(record)
 
@@ -8762,6 +8934,1572 @@ func DeadLinks_Jobvite(records []map[string]string, filepath string) {
 			SET job_state = FALSE,
 			    first_seen_closed_at = COALESCE(first_seen_closed_at, $2)
 			WHERE job_id = $1`, id, closedAt); err != nil {
+			fmt.Println("dead update failed", id, ErrorHandler(err, "dead update"))
+		}
+	}
+}
+
+func Company_ManatalLoader(record map[string]string) (models.COMPANY_MANATAL, error) {
+	v := models.COMPANY_MANATAL{
+		Slug:        strings.ToLower(strings.TrimSpace(record["slug"])),
+		CompanyName: strings.TrimSpace(record["company_name"]),
+		CompanyUrl:  strings.TrimSpace(record["company_url"]),
+		PublicUrl:   strings.TrimSpace(record["job_board_public_url"]),
+	}
+	if v.Slug == "" || v.CompanyName == "" {
+		return v, fmt.Errorf("company row missing slug/company_name: %v", record)
+	}
+	return v, nil
+}
+
+func Company_Manatal(records []map[string]string, tablename string) {
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	for _, record := range records {
+		value, err := Company_ManatalLoader(record)
+		if err != nil {
+			fmt.Println(ErrorHandler(err, "company loader"))
+			continue
+		}
+		_, err = db.Exec(`
+			INSERT INTO company_mana (slug, company_name, company_url, job_board_public_url)
+			VALUES ($1, $2, $3, $4)
+			ON CONFLICT (slug) DO UPDATE SET
+				company_name         = EXCLUDED.company_name,
+				company_url          = EXCLUDED.company_url,
+				job_board_public_url = EXCLUDED.job_board_public_url,
+				last_scanned_at      = NOW()`,
+			value.Slug, value.CompanyName, ns(value.CompanyUrl), ns(value.PublicUrl))
+		if err != nil {
+			fmt.Println("failed to insert company", value.Slug, ErrorHandler(err, "company insert"))
+			continue
+		}
+	}
+}
+
+func GetCompanyManatalID(db *sql.DB, slug string) (int, error) {
+	var id int
+	err := db.QueryRow(`SELECT id FROM company_mana WHERE slug = $1`, slug).Scan(&id)
+	return id, err
+}
+
+func Job_and_search_loader_manatal(records []map[string]string, tablename string, filepath string) error {
+	db, err := ConnectDb()
+	if err != nil {
+		return ErrorHandler(err, "db conn error")
+	}
+	defer db.Close()
+
+	workflowID, ts, err := parseFilename(filepath)
+	if err != nil {
+		fmt.Println("error:", err)
+		return err
+	}
+	timestamp, err := parseTimestamp(ts)
+	if err != nil {
+		fmt.Println("bad timestamp parse")
+		return err
+	}
+
+	SearchWorkflow := models.SearchWorkflowManatal{
+		Workflow_id:      workflowID,
+		Run_at:           timestamp,
+		Total_jobs_found: 0,
+		Net_new_found:    0,
+	}
+	if _, err = AddNewRow(SearchWorkflow, "SEARCH_WORKFLOW_MANA"); err != nil {
+		fmt.Println("workflow insert failed:", err)
+		return err
+	}
+
+	FailedCount := 0
+	LinkFailedCount := 0
+	DuplicateCount := 0
+	companyIDs := map[string]int{} // one board per file usually: avoid a lookup per row
+
+	for index, record := range records {
+		slug := strings.ToLower(strings.TrimSpace(record["slug"]))
+		companyID, ok := companyIDs[slug]
+		if !ok {
+			companyID, err = GetCompanyManatalID(db, slug)
+			if err != nil {
+				fmt.Println("could not find companyId at index", index, slug, err)
+				FailedCount++
+				continue
+			}
+			companyIDs[slug] = companyID
+		}
+
+		value, err := JobLoaderManatal(record, companyID)
+		if err != nil {
+			fmt.Println("record not saved at index", index, ErrorHandler(err, "loader error"))
+			FailedCount++
+			continue
+		}
+
+		jobExisted, err := AddNewRow(value, "JOBS_MANA")
+		if err != nil {
+			fmt.Println("job insert failed", value.JobID, ErrorHandler(err, "insert error"))
+			FailedCount++
+			continue
+		}
+
+		if jobExisted == 0 {
+			lifecycle := models.JobLifeCycleManatal{
+				JobId:            value.JobID,
+				Job_state:        true,
+				FirstSeenAt:      timestamp,
+				LastSeenListedAt: timestamp,
+			}
+			if _, err := AddNewRow(lifecycle, "JOB_LIFECYCLE_MANA"); err != nil {
+				log.Printf("lifecycle insert failed job=%s: %v", value.JobID, err)
+			}
+		} else {
+			DuplicateCount++
+		}
+
+		JobSearchWorkflow := models.JOB_SEARCH_TERM_MANATAL{
+			Job_id:      value.JobID,
+			Workflow_id: workflowID,
+			Is_new_job:  jobExisted == 0,
+		}
+		if _, err = AddNewRow(JobSearchWorkflow, "JOB_SEARCH_TERM_MANA"); err != nil {
+			LinkFailedCount++
+			log.Printf("LINK INSERT FAILED workflow=%s job=%s: %v", workflowID, value.JobID, err)
+		}
+	}
+
+	log.Printf("workflow %s: %d records, %d duplicates, %d failed, %d link inserts failed",
+		workflowID, len(records), DuplicateCount, FailedCount, LinkFailedCount)
+
+	if err := RecountSearchWorkflow(db, "search_workflow_mana", "job_search_term_mana", workflowID); err != nil {
+		return ErrorHandler(err, "recount failed")
+	}
+	return nil
+}
+
+func JobLoaderManatal(record map[string]string, companyID int) (models.JOBS_MANATAL, error) {
+	// Kept as-is, never lowercased: www-board ids are case-sensitive hashes (they are
+	// in the job URL); subdomain-board UUIDs already arrive lowercase from the Lambda.
+	id := strings.TrimSpace(record["job_id"])
+	v := models.JOBS_MANATAL{
+		JobID:          id,
+		Slug:           strings.ToLower(strings.TrimSpace(record["slug"])),
+		Title:          strings.TrimSpace(record["title"]),
+		CompanyID:      companyID,
+		CompanyName:    strings.TrimSpace(record["company_name"]),
+		JobUrl:         strings.TrimSpace(record["job_url"]),
+		EmploymentType: ns(record["employment_type"]),
+		Location:       nsJSON(record["location"], "location", id),
+		Salary:         nsJSON(record["salary"], "salary", id),
+		PublishedDate:  ns(record["published_date"]), // "2026-12-06" (www) or ISO timestamp (subdomain)
+		Remote:         nbTrue(record["remote"]),     // "True" or empty; never False
+	}
+	if v.JobID == "" || v.Title == "" || v.JobUrl == "" || v.CompanyName == "" {
+		return v, fmt.Errorf("job row missing job_id/title/job_url/company_name: %v", record)
+	}
+	if r := []rune(v.CompanyName); len(r) > 128 {
+		v.CompanyName = string(r[:128])
+	}
+	return v, nil
+}
+
+func Jobs_DescriptionManatalLoader(record map[string]string) (models.JobDescription_Manatal, error) {
+
+	return models.JobDescription_Manatal{
+		JobId:           strings.TrimSpace(record["job_id"]),
+		DescriptionHtml: record["description_html"],
+	}, nil
+}
+
+func Jobs_LifecycleManatal(records []map[string]string, tablename string, filepath string) error {
+	db, err := ConnectDb()
+	if err != nil {
+		return ErrorHandler(err, "db conn error")
+	}
+	defer db.Close()
+
+	_, isDead := records[0]["origin"]
+	updated, missing, failed := 0, 0, 0
+	for index, record := range records {
+		id := strings.TrimSpace(record["job_id"])
+		if id == "" || (isDead && strings.TrimSpace(record["origin"]) != "manatal") {
+			continue
+		}
+		var res sql.Result
+		if isDead {
+			// first_seen_closed_at is set once and kept on repeat dead reports
+			res, err = db.Exec(`
+				UPDATE job_lifecycle_mana SET
+					job_state            = FALSE,
+					first_seen_closed_at = COALESCE(first_seen_closed_at, NOW())
+				WHERE job_id = $1`, id)
+		} else {
+			res, err = db.Exec(`
+				UPDATE job_lifecycle_mana SET
+					job_state            = TRUE,
+					last_seen_listed_at  = NOW(),
+					first_seen_closed_at = NULL
+				WHERE job_id = $1`, id)
+		}
+		if err != nil {
+			fmt.Println("lifecycle update failed at index", index, id, ErrorHandler(err, "lifecycle update"))
+			failed++
+			continue
+		}
+		if n, _ := res.RowsAffected(); n == 0 {
+			missing++
+			continue
+		}
+		updated++
+	}
+	log.Printf("%s %s: %d updated, %d not in lifecycle table, %d failed (dead=%v)",
+		tablename, filepath, updated, missing, failed, isDead)
+	return nil
+}
+
+func Live_Manatal(records []map[string]string, filepath string) {
+	seenAt, err := fileTime(filepath)
+	if err != nil {
+		fmt.Println("bad filename timestamp", filepath, err)
+		return
+	}
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	for _, record := range records {
+		id := strings.TrimSpace(record["job_id"])
+		if id == "" {
+			continue
+		}
+		if _, err := db.Exec(`
+			UPDATE job_lifecycle_mana
+			SET job_state = TRUE, last_seen_listed_at = $2, first_seen_closed_at = NULL
+			WHERE job_id = $1`, id, seenAt); err != nil {
+			fmt.Println("live update failed", id, ErrorHandler(err, "live update"))
+		}
+	}
+}
+
+func DeadLinks_Manatal(records []map[string]string, filepath string) {
+	closedAt, err := fileTime(filepath)
+	if err != nil {
+		fmt.Println("bad filename timestamp", filepath, err)
+		return
+	}
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	for _, record := range records {
+		if strings.TrimSpace(record["origin"]) != "manatal" {
+			continue
+		}
+		id := strings.TrimSpace(record["job_id"])
+		if id == "" {
+			continue
+		}
+		if _, err := db.Exec(`
+			UPDATE job_lifecycle_mana
+			SET job_state = FALSE,
+			    first_seen_closed_at = COALESCE(first_seen_closed_at, $2)
+			WHERE job_id = $1`, id, closedAt); err != nil {
+			fmt.Println("dead update failed", id, ErrorHandler(err, "dead update"))
+		}
+	}
+}
+
+func Company_Icim(records []map[string]string, tablename string) {
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	for _, record := range records {
+		value, err := Company_IcimLoader(record)
+		if err != nil {
+			fmt.Println(ErrorHandler(err, "company loader"))
+			continue
+		}
+		_, err = db.Exec(`
+            INSERT INTO company_icim (slug, company_name, job_board_public_url, board_state, job_count)
+            VALUES ($1, $2, $3, $4, $5)
+            ON CONFLICT (slug) DO UPDATE SET
+                company_name         = EXCLUDED.company_name,
+                job_board_public_url = EXCLUDED.job_board_public_url,
+                board_state          = EXCLUDED.board_state,
+                job_count            = EXCLUDED.job_count,
+                last_scanned_at      = NOW()`,
+			value.Slug, ns(value.CompanyName), ns(value.PublicUrl),
+			ns(value.BoardState), value.JobCount)
+		if err != nil {
+			fmt.Println("failed to insert company", value.Slug, ErrorHandler(err, "company insert"))
+			continue
+		}
+	}
+}
+
+func Company_IcimLoader(record map[string]string) (models.COMPANY_ICIM, error) {
+	v := models.COMPANY_ICIM{
+		Slug:        strings.ToLower(strings.TrimSpace(record["company_slug"])),
+		CompanyName: strings.TrimSpace(record["company_name"]),
+		PublicUrl:   strings.TrimSpace(record["board_url"]),
+		BoardState:  strings.TrimSpace(record["board_state"]),
+	}
+	if v.Slug == "" {
+		return v, fmt.Errorf("company row missing company_slug: %v", record)
+	}
+	if jc := strings.TrimSpace(record["job_count"]); jc != "" {
+		n, err := strconv.Atoi(jc)
+		if err != nil {
+			return v, fmt.Errorf("bad job_count %q for %s", jc, v.Slug)
+		}
+		v.JobCount = n
+	}
+	return v, nil
+}
+
+func GetCompanyIcimID(db *sql.DB, slug string) (int, error) {
+	var id int
+	err := db.QueryRow(`SELECT id FROM company_icim WHERE slug = $1`, slug).Scan(&id)
+	return id, err
+}
+
+// ---------------------------------------------------------------- jobs
+
+func Job_and_search_loader_icim(records []map[string]string, tablename string, filepath string) error {
+	db, err := ConnectDb()
+	if err != nil {
+		return ErrorHandler(err, "db conn error")
+	}
+	defer db.Close()
+
+	workflowID, ts, err := parseFilename(filepath)
+	if err != nil {
+		fmt.Println("error:", err)
+		return err
+	}
+	timestamp, err := parseTimestamp(ts)
+	if err != nil {
+		fmt.Println("bad timestamp parse")
+		return err
+	}
+
+	SearchWorkflow := models.SearchWorkflowIcim{
+		Workflow_id:      workflowID,
+		Run_at:           timestamp,
+		Total_jobs_found: 0,
+		Net_new_found:    0,
+	}
+	if _, err = AddNewRow(SearchWorkflow, "SEARCH_WORKFLOW_ICIM"); err != nil {
+		fmt.Println("workflow insert failed:", err)
+		return err
+	}
+
+	FailedCount := 0
+	LinkFailedCount := 0
+	DuplicateCount := 0
+	companyIDs := map[string]int{} // one board per file usually: avoid a lookup per row
+
+	for index, record := range records {
+		slug := strings.ToLower(strings.TrimSpace(record["company_slug"]))
+		companyID, ok := companyIDs[slug]
+		if !ok {
+			companyID, err = GetCompanyIcimID(db, slug)
+			if err != nil {
+				fmt.Println("could not find companyId at index", index, slug, err)
+				FailedCount++
+				continue
+			}
+			companyIDs[slug] = companyID
+		}
+
+		value, err := JobLoaderIcim(record, companyID)
+		if err != nil {
+			fmt.Println("record not saved at index", index, ErrorHandler(err, "loader error"))
+			FailedCount++
+			continue
+		}
+
+		jobExisted, err := AddNewRow(value, "JOBS_ICIM")
+		if err != nil {
+			fmt.Println("job insert failed", value.Slug, value.JobID, ErrorHandler(err, "insert error"))
+			FailedCount++
+			continue
+		}
+
+		if jobExisted == 0 {
+			lifecycle := models.JobLifeCycleIcim{
+				Slug:             value.Slug,
+				JobId:            value.JobID,
+				Job_state:        true,
+				FirstSeenAt:      timestamp,
+				LastSeenListedAt: timestamp,
+			}
+			if _, err := AddNewRow(lifecycle, "JOB_LIFECYCLE_ICIM"); err != nil {
+				log.Printf("lifecycle insert failed slug=%s job=%s: %v", value.Slug, value.JobID, err)
+			}
+		} else {
+			DuplicateCount++
+		}
+
+		JobSearchWorkflow := models.JobSearchTermIcim{
+			Job_id:      value.JobID,
+			Slug:        value.Slug,
+			Workflow_id: workflowID,
+			Is_new_job:  jobExisted == 0,
+		}
+		if _, err = AddNewRow(JobSearchWorkflow, "JOB_SEARCH_TERM_ICIM"); err != nil {
+			LinkFailedCount++
+			log.Printf("LINK INSERT FAILED workflow=%s slug=%s job=%s: %v", workflowID, value.Slug, value.JobID, err)
+		}
+	}
+
+	log.Printf("workflow %s: %d records, %d duplicates, %d failed, %d link inserts failed",
+		workflowID, len(records), DuplicateCount, FailedCount, LinkFailedCount)
+
+	if err := RecountSearchWorkflow(db, "search_workflow_icim", "job_search_term_icim", workflowID); err != nil {
+		return ErrorHandler(err, "recount failed")
+	}
+	return nil
+}
+
+func JobLoaderIcim(record map[string]string, companyID int) (models.JOBS_ICIM, error) {
+	id := strings.TrimSpace(record["job_id"]) // iCIMS job id, unique per board only
+	v := models.JOBS_ICIM{
+		JobID:          id,
+		Slug:           strings.ToLower(strings.TrimSpace(record["company_slug"])),
+		Title:          strings.TrimSpace(record["title"]),
+		CompanyID:      companyID,
+		Department:     ns(record["department"]),
+		CompanyName:    strings.TrimSpace(record["company_name"]),
+		JobUrl:         strings.TrimSpace(record["url"]),
+		EmploymentType: ns(record["employment_type"]),
+		Location:       nsJSON(record["location"], "location", id),
+		Salary:         nsJSON(record["salary"], "salary", id),
+		PublishedDate:  ns(record["published_date"]),
+		Industry:       ns(record["industry"]),
+		Remote:         nbTrue(record["remote"]),
+	}
+	if v.JobID == "" || v.Slug == "" || v.Title == "" || v.JobUrl == "" || v.CompanyName == "" {
+		return v, fmt.Errorf("job row missing job_id/company_slug/title/url/company_name: %v", record)
+	}
+	if r := []rune(v.CompanyName); len(r) > 128 {
+		v.CompanyName = string(r[:128])
+	}
+	return v, nil
+}
+
+// ---------------------------------------------------------------- descriptions
+
+func Job_Description_Icim(records []map[string]string) {
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	for _, record := range records {
+		value, err := Jobs_DescriptionIcimLoader(record)
+		if err != nil {
+			fmt.Println(ErrorHandler(err, "description loader"))
+			continue
+		}
+		_, err = db.Exec(`
+            INSERT INTO job_description_icim (slug, job_id, description_html)
+            VALUES ($1, $2, $3)
+            ON CONFLICT (slug, job_id) DO UPDATE SET
+                description_html = EXCLUDED.description_html`,
+			value.Slug, value.JobId, value.DescriptionHtml)
+		if err != nil {
+			fmt.Println("failed to insert description", value.Slug, value.JobId, ErrorHandler(err, "description insert"))
+			continue
+		}
+	}
+}
+
+func Jobs_DescriptionIcimLoader(record map[string]string) (models.JobDescription_Icim, error) {
+	v := models.JobDescription_Icim{
+		JobId:           strings.TrimSpace(record["job_id"]),
+		Slug:            strings.ToLower(strings.TrimSpace(record["company_slug"])),
+		DescriptionHtml: record["description_html"],
+	}
+	if v.JobId == "" || v.Slug == "" {
+		return v, fmt.Errorf("description row missing job_id/company_slug")
+	}
+	return v, nil
+}
+
+func Jobs_LifecycleIcim(records []map[string]string, tablename string, filepath string) error {
+	seenAt, err := fileTime(filepath)
+	if err != nil {
+		fmt.Println("bad filename timestamp", filepath, err)
+		return err
+	}
+	db, err := ConnectDb()
+	if err != nil {
+		return ErrorHandler(err, "db conn error")
+	}
+	defer db.Close()
+
+	updated, missing, failed := 0, 0, 0
+	for index, record := range records {
+		id := strings.TrimSpace(record["job_id"])
+		slug := strings.ToLower(strings.TrimSpace(record["company_slug"]))
+		if id == "" || slug == "" {
+			continue
+		}
+		res, err := db.Exec(`
+            UPDATE job_lifecycle_icim SET
+                job_state            = TRUE,
+                last_seen_listed_at  = $3,
+                first_seen_closed_at = NULL
+            WHERE slug = $1 AND job_id = $2`, slug, id, seenAt)
+		if err != nil {
+			fmt.Println("lifecycle update failed at index", index, slug, id, ErrorHandler(err, "lifecycle update"))
+			failed++
+			continue
+		}
+		if n, _ := res.RowsAffected(); n == 0 {
+			missing++
+			continue
+		}
+		updated++
+	}
+	log.Printf("%s %s: %d updated, %d not in lifecycle table, %d failed",
+		tablename, filepath, updated, missing, failed)
+	return nil
+}
+
+func Company_Keka(records []map[string]string, tablename string) {
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	for _, record := range records {
+		value, err := Company_KekaLoader(record)
+		if err != nil {
+			fmt.Println(ErrorHandler(err, "company loader"))
+			continue
+		}
+		_, err = db.Exec(`
+            INSERT INTO company_kek (slug, company_name, company_url, job_board_public_url)
+            VALUES ($1, $2, $3, $4)
+            ON CONFLICT (slug) DO UPDATE SET
+                company_name         = EXCLUDED.company_name,
+                company_url          = EXCLUDED.company_url,
+                job_board_public_url = EXCLUDED.job_board_public_url,
+                last_scanned_at      = NOW()`,
+			value.Slug, value.CompanyName, ns(value.CompanyUrl), ns(value.PublicUrl))
+		if err != nil {
+			fmt.Println("failed to insert company", value.Slug, ErrorHandler(err, "company insert"))
+			continue
+		}
+	}
+}
+
+func Company_KekaLoader(record map[string]string) (models.COMPANY_KEKA, error) {
+	v := models.COMPANY_KEKA{
+		Slug:        strings.ToLower(strings.TrimSpace(record["slug"])),
+		CompanyName: strings.TrimSpace(record["company_name"]),
+		CompanyUrl:  strings.TrimSpace(record["company_url"]),
+		PublicUrl:   strings.TrimSpace(record["job_board_public_url"]),
+	}
+	if v.Slug == "" || v.CompanyName == "" {
+		return v, fmt.Errorf("company row missing slug/company_name: %v", record)
+	}
+	return v, nil
+}
+
+func GetCompanyKekaID(db *sql.DB, slug string) (int, error) {
+	var id int
+	err := db.QueryRow(`SELECT company_id FROM company_kek WHERE slug = $1`, slug).Scan(&id)
+	return id, err
+}
+
+func Department_Keka(records []map[string]string) {
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	companyIDs := map[string]int{}
+	for index, record := range records {
+		slug := strings.ToLower(strings.TrimSpace(record["slug"]))
+		companyID, ok := companyIDs[slug]
+		if !ok {
+			companyID, err = GetCompanyKekaID(db, slug)
+			if err != nil {
+				fmt.Println("could not find company for department at index", index, slug, err)
+				continue
+			}
+			companyIDs[slug] = companyID
+		}
+		value, err := Department_KekaLoader(record, companyID)
+		if err != nil {
+			fmt.Println(ErrorHandler(err, "department loader"))
+			continue
+		}
+		// Keka has no department tree (always empty), so nsJSON just yields NULL here.
+		_, err = db.Exec(`
+			INSERT INTO department_kek (company_id, slug, department_name, department_tree)
+			VALUES ($1, $2, $3, $4)
+			ON CONFLICT (company_id, department_name) DO UPDATE SET
+				slug            = COALESCE(department_kek.slug, EXCLUDED.slug),
+				department_tree = COALESCE(EXCLUDED.department_tree, department_kek.department_tree)`,
+			value.CompanyID, ns(value.Slug), value.DepartmentName,
+			nsJSON(value.DepartmentTree, "department_tree", value.DepartmentName))
+		if err != nil {
+			fmt.Println("failed to insert department", value.DepartmentName, ErrorHandler(err, "department insert"))
+		}
+	}
+}
+
+func Department_KekaLoader(record map[string]string, companyID int) (models.DEPARTMENT_KEKA, error) {
+	v := models.DEPARTMENT_KEKA{
+		Slug:           strings.ToLower(strings.TrimSpace(record["slug"])),
+		CompanyID:      companyID,
+		DepartmentName: strings.TrimSpace(record["department_name"]),
+		DepartmentTree: record["department_tree"],
+	}
+	if v.DepartmentName == "" {
+		return v, fmt.Errorf("department row missing department_name: %v", record)
+	}
+	return v, nil
+}
+
+func insertDepartmentKeka(db *sql.DB, companyID int, slug string, name string) (sql.NullInt64, error) {
+	name = strings.TrimSpace(name)
+	if name == "" {
+		return sql.NullInt64{}, nil
+	}
+	var id int64
+	err := db.QueryRow(`
+		INSERT INTO department_kek (company_id, slug, department_name)
+		VALUES ($1, $2, $3)
+		ON CONFLICT (company_id, department_name) DO UPDATE SET
+			slug = COALESCE(department_kek.slug, EXCLUDED.slug)
+		RETURNING department_id`, companyID, ns(slug), name).Scan(&id)
+	if err != nil {
+		return sql.NullInt64{}, err
+	}
+	return sql.NullInt64{Int64: id, Valid: true}, nil
+}
+
+func Job_and_search_loader_keka(records []map[string]string, tablename string, filepath string) error {
+	db, err := ConnectDb()
+	if err != nil {
+		return ErrorHandler(err, "db conn error")
+	}
+	defer db.Close()
+
+	workflowID, ts, err := parseFilename(filepath)
+	if err != nil {
+		fmt.Println("error:", err)
+		return err
+	}
+	timestamp, err := parseTimestamp(ts)
+	if err != nil {
+		fmt.Println("bad timestamp parse")
+		return err
+	}
+
+	SearchWorkflow := models.SearchWorkflowKeka{
+		Workflow_id:      workflowID,
+		Run_at:           timestamp,
+		Total_jobs_found: 0,
+		Net_new_found:    0,
+	}
+	if _, err = AddNewRow(SearchWorkflow, "SEARCH_WORKFLOW_KEK"); err != nil {
+		fmt.Println("workflow insert failed:", err)
+		return err
+	}
+
+	FailedCount := 0
+	LinkFailedCount := 0
+	DuplicateCount := 0
+	companyIDs := map[string]int{} // one board per file usually: avoid a lookup per row
+
+	for index, record := range records {
+		slug := strings.ToLower(strings.TrimSpace(record["slug"]))
+		companyID, ok := companyIDs[slug]
+		if !ok {
+			companyID, err = GetCompanyKekaID(db, slug)
+			if err != nil {
+				fmt.Println("could not find companyId at index", index, slug, err)
+				FailedCount++
+				continue
+			}
+			companyIDs[slug] = companyID
+		}
+
+		deptID, err := insertDepartmentKeka(db, companyID, slug, record["department"])
+		if err != nil {
+			fmt.Println("failed to insert department at index", index, err)
+			FailedCount++
+			continue
+		}
+
+		value, err := JobLoaderKeka(record, companyID, deptID)
+		if err != nil {
+			fmt.Println("record not saved at index", index, ErrorHandler(err, "loader error"))
+			FailedCount++
+			continue
+		}
+
+		jobExisted, err := AddNewRow(value, "JOBS_KEK")
+		if err != nil {
+			fmt.Println("job insert failed", value.JobID, ErrorHandler(err, "insert error"))
+			FailedCount++
+			continue
+		}
+
+		if jobExisted == 0 {
+			lifecycle := models.JobLifeCycleKeka{
+				JobId:            value.JobID,
+				Job_state:        true,
+				FirstSeenAt:      timestamp,
+				LastSeenListedAt: timestamp,
+			}
+			if _, err := AddNewRow(lifecycle, "JOB_LIFECYCLE_KEK"); err != nil {
+				log.Printf("lifecycle insert failed job=%s: %v", value.JobID, err)
+			}
+		} else {
+			DuplicateCount++
+		}
+
+		JobSearchWorkflow := models.JOB_SEARCH_TERM_KEKA{
+			Job_id:      value.JobID,
+			Workflow_id: workflowID,
+			Is_new_job:  jobExisted == 0,
+		}
+		if _, err = AddNewRow(JobSearchWorkflow, "JOB_SEARCH_TERM_KEK"); err != nil {
+			LinkFailedCount++
+			log.Printf("LINK INSERT FAILED workflow=%s job=%s: %v", workflowID, value.JobID, err)
+		}
+	}
+
+	log.Printf("workflow %s: %d records, %d duplicates, %d failed, %d link inserts failed",
+		workflowID, len(records), DuplicateCount, FailedCount, LinkFailedCount)
+
+	if err := RecountSearchWorkflow(db, "search_workflow_kek", "job_search_term_kek", workflowID); err != nil {
+		return ErrorHandler(err, "recount failed")
+	}
+	return nil
+}
+
+func JobLoaderKeka(record map[string]string, companyID int, deptID sql.NullInt64) (models.JOBS_KEKA, error) {
+	id := strings.TrimSpace(record["job_id"]) // Keka's numeric job id, used as-is
+	v := models.JOBS_KEKA{
+		JobID:          id,
+		Slug:           strings.ToLower(strings.TrimSpace(record["slug"])),
+		Title:          strings.TrimSpace(record["title"]),
+		CompanyID:      companyID,
+		DepartmentID:   deptID,
+		Department:     ns(record["department"]),
+		CompanyName:    strings.TrimSpace(record["company_name"]),
+		JobUrl:         strings.TrimSpace(record["job_url"]),
+		EmploymentType: ns(record["employment_type"]),
+		Experience:     ns(record["experience"]),
+		Location:       nsJSON(record["location"], "location", id),
+		Salary:         nsJSON(record["salary"], "salary", id),
+		PublishedDate:  ns(record["published_date"]),
+		JobNumber:      ns(record["job_number"]),
+	}
+	if v.JobID == "" || v.Title == "" || v.JobUrl == "" || v.CompanyName == "" {
+		return v, fmt.Errorf("job row missing job_id/title/job_url/company_name: %v", record)
+	}
+	if r := []rune(v.CompanyName); len(r) > 128 {
+		v.CompanyName = string(r[:128])
+	}
+	return v, nil
+}
+
+func Jobs_Description_Keka(records []map[string]string, filepath string) {
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	failed := 0
+	for index, record := range records {
+		value, err := Jobs_DescriptionKekaLoader(record)
+		if err != nil {
+			fmt.Println("description not saved at index", index, ErrorHandler(err, "description loader"))
+			failed++
+			continue
+		}
+		if _, err := db.Exec(`
+            INSERT INTO job_description_kek (job_id, description_html)
+            VALUES ($1, $2)
+            ON CONFLICT (job_id) DO UPDATE SET description_html = EXCLUDED.description_html`,
+			value.JobId, value.DescriptionHtml); err != nil {
+			fmt.Println("description insert failed", value.JobId, ErrorHandler(err, "description insert"))
+			failed++
+		}
+	}
+	log.Printf("%s: %d descriptions, %d failed", filepath, len(records), failed)
+}
+
+func Jobs_DescriptionKekaLoader(record map[string]string) (models.JobDescription_Keka, error) {
+	v := models.JobDescription_Keka{
+		JobId:           strings.TrimSpace(record["job_id"]),
+		DescriptionHtml: record["description_html"],
+	}
+	if v.JobId == "" || strings.TrimSpace(v.DescriptionHtml) == "" {
+		return v, fmt.Errorf("description row missing job_id/description_html")
+	}
+	return v, nil
+}
+
+func Jobs_LifecycleKeka(records []map[string]string, tablename string, filepath string) error {
+	db, err := ConnectDb()
+	if err != nil {
+		return ErrorHandler(err, "db conn error")
+	}
+	defer db.Close()
+
+	_, isDead := records[0]["origin"]
+	updated, missing, failed := 0, 0, 0
+	for index, record := range records {
+		id := strings.TrimSpace(record["job_id"])
+		if id == "" {
+			continue
+		}
+		var res sql.Result
+		if isDead {
+			// first_seen_closed_at is set once and kept on repeat dead reports
+			res, err = db.Exec(`
+                UPDATE job_lifecycle_kek SET
+                    job_state            = FALSE,
+                    first_seen_closed_at = COALESCE(first_seen_closed_at, NOW())
+                WHERE job_id = $1`, id)
+		} else {
+			res, err = db.Exec(`
+                UPDATE job_lifecycle_kek SET
+                    job_state            = TRUE,
+                    last_seen_listed_at  = NOW(),
+                    first_seen_closed_at = NULL
+                WHERE job_id = $1`, id)
+		}
+		if err != nil {
+			fmt.Println("lifecycle update failed at index", index, id, ErrorHandler(err, "lifecycle update"))
+			failed++
+			continue
+		}
+		if n, _ := res.RowsAffected(); n == 0 {
+			missing++
+			continue
+		}
+		updated++
+	}
+	log.Printf("%s %s: %d updated, %d not in lifecycle table, %d failed (dead=%v)",
+		tablename, filepath, updated, missing, failed, isDead)
+	return nil
+}
+
+func Live_Keka(records []map[string]string, filepath string) {
+	seenAt, err := fileTime(filepath)
+	if err != nil {
+		fmt.Println("bad filename timestamp", filepath, err)
+		return
+	}
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	for _, record := range records {
+		id := strings.TrimSpace(record["job_id"])
+		if id == "" {
+			continue
+		}
+		if _, err := db.Exec(`
+            UPDATE job_lifecycle_kek
+            SET job_state = TRUE, last_seen_listed_at = $2, first_seen_closed_at = NULL
+            WHERE job_id = $1`, id, seenAt); err != nil {
+			fmt.Println("live update failed", id, ErrorHandler(err, "live update"))
+		}
+	}
+}
+
+// deadlinks-<workflow_id>_<ts>.csv (shared across ATSs): only acts on origin=keka rows.
+func DeadLinks_Keka(records []map[string]string, filepath string) {
+	closedAt, err := fileTime(filepath)
+	if err != nil {
+		fmt.Println("bad filename timestamp", filepath, err)
+		return
+	}
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	for _, record := range records {
+
+		id := strings.TrimSpace(record["job_id"])
+		if id == "" {
+			continue
+		}
+		if _, err := db.Exec(`
+            UPDATE job_lifecycle_kek
+            SET job_state = FALSE,
+                first_seen_closed_at = COALESCE(first_seen_closed_at, $2)
+            WHERE job_id = $1`, id, closedAt); err != nil {
+			fmt.Println("dead update failed", id, ErrorHandler(err, "dead update"))
+		}
+	}
+}
+
+func Company_HrmLoader(record map[string]string) (models.COMPANY_HRM, error) {
+	v := models.COMPANY_HRM{
+		Slug:        strings.ToLower(strings.TrimSpace(record["slug"])),
+		CompanyName: strings.TrimSpace(record["company_name"]),
+		CompanyUrl:  strings.TrimSpace(record["company_url"]),
+		PublicUrl:   strings.TrimSpace(record["job_board_public_url"]),
+	}
+	if v.Slug == "" || v.CompanyName == "" {
+		return v, fmt.Errorf("company row missing slug/company_name: %v", record)
+	}
+	if r := []rune(v.CompanyName); len(r) > 128 {
+		v.CompanyName = string(r[:128])
+	}
+	return v, nil
+}
+
+func Company_Hrm(records []map[string]string, tablename string) {
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	for _, record := range records {
+		value, err := Company_HrmLoader(record)
+		if err != nil {
+			fmt.Println(ErrorHandler(err, "company loader"))
+			continue
+		}
+		_, err = db.Exec(`
+			INSERT INTO company_hrm (slug, company_name, company_url, job_board_public_url)
+			VALUES ($1, $2, $3, $4)
+			ON CONFLICT (slug) DO UPDATE SET
+				company_name         = EXCLUDED.company_name,
+				company_url          = EXCLUDED.company_url,
+				job_board_public_url = EXCLUDED.job_board_public_url,
+				last_scanned_at      = NOW()`,
+			value.Slug, value.CompanyName, ns(value.CompanyUrl), ns(value.PublicUrl))
+		if err != nil {
+			fmt.Println("failed to insert company", value.Slug, ErrorHandler(err, "company insert"))
+			continue
+		}
+	}
+}
+
+func GetCompanyHrmID(db *sql.DB, slug string) (int, error) {
+	var id int
+	err := db.QueryRow(`SELECT company_id FROM company_hrm WHERE slug = $1`,
+		strings.ToLower(strings.TrimSpace(slug))).Scan(&id)
+	return id, err
+}
+
+func JobLoaderHrm(record map[string]string, companyID int) (models.JOBS_HRM, error) {
+	id := strings.ToLower(strings.TrimSpace(record["job_id"])) // ClearCompany GUID
+	v := models.JOBS_HRM{
+		JobID:         id,
+		Slug:          strings.ToLower(strings.TrimSpace(record["slug"])),
+		CompanyID:     companyID,
+		Title:         strings.TrimSpace(record["title"]),
+		CompanyName:   strings.TrimSpace(record["company_name"]),
+		Department:    ns(record["department"]),
+		JobUrl:        strings.TrimSpace(record["job_url"]),
+		Location:      nsJSON(record["location"], "location", id),
+		PublishedDate: ns(record["published_date"]),
+	}
+	if v.JobID == "" || v.Title == "" || v.JobUrl == "" || v.CompanyName == "" {
+		return v, fmt.Errorf("job row missing job_id/title/job_url/company_name: %v", record)
+	}
+	if r := []rune(v.CompanyName); len(r) > 128 {
+		v.CompanyName = string(r[:128])
+	}
+	return v, nil
+}
+
+func Job_and_search_loader_hrm(records []map[string]string, tablename string, filepath string) error {
+	db, err := ConnectDb()
+	if err != nil {
+		return ErrorHandler(err, "db conn error")
+	}
+	defer db.Close()
+
+	workflowID, ts, err := parseFilename(filepath)
+	if err != nil {
+		fmt.Println("error:", err)
+		return err
+	}
+	timestamp, err := parseTimestamp(ts)
+	if err != nil {
+		fmt.Println("bad timestamp parse")
+		return err
+	}
+
+	SearchWorkflow := models.SearchWorkflowHrm{
+		Workflow_id:      workflowID,
+		Run_at:           timestamp,
+		Total_jobs_found: 0,
+		Net_new_found:    0,
+	}
+	if _, err = AddNewRow(SearchWorkflow, "SEARCH_WORKFLOW_HRM"); err != nil {
+		fmt.Println("workflow insert failed:", err)
+		return err
+	}
+
+	FailedCount := 0
+	LinkFailedCount := 0
+	DuplicateCount := 0
+	companyIDs := map[string]int{} // one board per file usually: avoid a lookup per row
+
+	for index, record := range records {
+		slug := strings.ToLower(strings.TrimSpace(record["slug"]))
+		companyID, ok := companyIDs[slug]
+		if !ok {
+			companyID, err = GetCompanyHrmID(db, slug)
+			if err != nil {
+				fmt.Println("could not find companyId at index", index, slug, err)
+				FailedCount++
+				continue
+			}
+			companyIDs[slug] = companyID
+		}
+
+		value, err := JobLoaderHrm(record, companyID)
+		if err != nil {
+			fmt.Println("record not saved at index", index, ErrorHandler(err, "loader error"))
+			FailedCount++
+			continue
+		}
+
+		jobExisted, err := AddNewRow(value, "JOBS_HRM")
+		if err != nil {
+			fmt.Println("job insert failed", value.JobID, ErrorHandler(err, "insert error"))
+			FailedCount++
+			continue
+		}
+
+		if jobExisted == 0 {
+			lifecycle := models.JobLifeCycleHrm{
+				JobId:            value.JobID,
+				Job_state:        true,
+				FirstSeenAt:      timestamp,
+				LastSeenListedAt: timestamp,
+			}
+			if _, err := AddNewRow(lifecycle, "JOB_LIFECYCLE_HRM"); err != nil {
+				log.Printf("lifecycle insert failed job=%s: %v", value.JobID, err)
+			}
+		} else {
+			DuplicateCount++
+		}
+
+		JobSearchWorkflow := models.JOB_SEARCH_TERM_HRM{
+			Job_id:      value.JobID,
+			Workflow_id: workflowID,
+			Is_new_job:  jobExisted == 0,
+		}
+		if _, err = AddNewRow(JobSearchWorkflow, "JOB_SEARCH_TERM_HRM"); err != nil {
+			LinkFailedCount++
+			log.Printf("LINK INSERT FAILED workflow=%s job=%s: %v", workflowID, value.JobID, err)
+		}
+	}
+
+	log.Printf("workflow %s: %d records, %d duplicates, %d failed, %d link inserts failed",
+		workflowID, len(records), DuplicateCount, FailedCount, LinkFailedCount)
+
+	if err := RecountSearchWorkflow(db, "search_workflow_hrm", "job_search_term_hrm", workflowID); err != nil {
+		return ErrorHandler(err, "recount failed")
+	}
+	return nil
+}
+
+func Jobs_DescriptionHrmLoader(record map[string]string) (models.JobDescription_Hrm, error) {
+	return models.JobDescription_Hrm{
+		JobId:           strings.ToLower(strings.TrimSpace(record["job_id"])),
+		DescriptionHtml: record["description_html"],
+	}, nil
+}
+
+func Job_Description_Hrm(records []map[string]string) {
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	for _, record := range records {
+		value, err := Jobs_DescriptionHrmLoader(record)
+		if err != nil || value.JobId == "" {
+			continue
+		}
+		if _, err := db.Exec(`
+			INSERT INTO job_description_hrm (job_id, description_html)
+			VALUES ($1, $2)
+			ON CONFLICT (job_id) DO UPDATE SET description_html = EXCLUDED.description_html`,
+			value.JobId, ns(value.DescriptionHtml)); err != nil {
+			fmt.Println("description insert failed", value.JobId, ErrorHandler(err, "description insert"))
+		}
+	}
+}
+
+func Jobs_LifecycleHrm(records []map[string]string, tablename string, filepath string) error {
+	db, err := ConnectDb()
+	if err != nil {
+		return ErrorHandler(err, "db conn error")
+	}
+	defer db.Close()
+
+	_, isDead := records[0]["origin"]
+	updated, missing, failed := 0, 0, 0
+	for index, record := range records {
+		id := strings.ToLower(strings.TrimSpace(record["job_id"]))
+		if id == "" {
+			continue
+		}
+		var res sql.Result
+		if isDead {
+			// first_seen_closed_at is set once and kept on repeat dead reports
+			res, err = db.Exec(`
+				UPDATE job_lifecycle_hrm SET
+					job_state            = FALSE,
+					first_seen_closed_at = COALESCE(first_seen_closed_at, NOW())
+				WHERE job_id = $1`, id)
+		} else {
+			res, err = db.Exec(`
+				UPDATE job_lifecycle_hrm SET
+					job_state            = TRUE,
+					last_seen_listed_at  = NOW(),
+					first_seen_closed_at = NULL
+				WHERE job_id = $1`, id)
+		}
+		if err != nil {
+			fmt.Println("lifecycle update failed at index", index, id, ErrorHandler(err, "lifecycle update"))
+			failed++
+			continue
+		}
+		if n, _ := res.RowsAffected(); n == 0 {
+			missing++
+			continue
+		}
+		updated++
+	}
+	log.Printf("%s %s: %d updated, %d not in lifecycle table, %d failed (dead=%v)",
+		tablename, filepath, updated, missing, failed, isDead)
+	return nil
+}
+
+// liveHrm-<workflow_id>_<ts>.csv (lifecycle): job_id
+func Live_Hrm(records []map[string]string, filepath string) {
+	seenAt, err := fileTime(filepath)
+	if err != nil {
+		fmt.Println("bad filename timestamp", filepath, err)
+		return
+	}
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	for _, record := range records {
+		id := strings.ToLower(strings.TrimSpace(record["job_id"]))
+		if id == "" {
+			continue
+		}
+		if _, err := db.Exec(`
+			UPDATE job_lifecycle_hrm
+			SET job_state = TRUE, last_seen_listed_at = $2, first_seen_closed_at = NULL
+			WHERE job_id = $1`, id, seenAt); err != nil {
+			fmt.Println("live update failed", id, ErrorHandler(err, "live update"))
+		}
+	}
+}
+
+// deadlinks-<workflow_id>_<ts>.csv (shared across ATSs): only acts on origin=hrmdirect rows.
+func DeadLinks_Hrm(records []map[string]string, filepath string) {
+	closedAt, err := fileTime(filepath)
+	if err != nil {
+		fmt.Println("bad filename timestamp", filepath, err)
+		return
+	}
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	for _, record := range records {
+
+		id := strings.ToLower(strings.TrimSpace(record["job_id"]))
+		if id == "" {
+			continue
+		}
+		if _, err := db.Exec(`
+			UPDATE job_lifecycle_hrm
+			SET job_state = FALSE,
+			    first_seen_closed_at = COALESCE(first_seen_closed_at, $2)
+			WHERE job_id = $1`, id, closedAt); err != nil {
+			fmt.Println("dead update failed", id, ErrorHandler(err, "dead update"))
+		}
+	}
+}
+
+func Company_SF(records []map[string]string, tablename string) {
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	for _, record := range records {
+		value, err := Company_SFLoader(record)
+		if err != nil {
+			fmt.Println(ErrorHandler(err, "company loader"))
+			continue
+		}
+		_, err = db.Exec(`
+            INSERT INTO company_sf (slug, company_name, company_url, job_board_public_url)
+            VALUES ($1, $2, $3, $4)
+            ON CONFLICT (slug) DO UPDATE SET
+                company_name         = EXCLUDED.company_name,
+                company_url          = EXCLUDED.company_url,
+                job_board_public_url = EXCLUDED.job_board_public_url,
+                last_scanned_at      = NOW()`,
+			value.Slug, value.CompanyName, ns(value.CompanyUrl), ns(value.PublicUrl))
+		if err != nil {
+			fmt.Println("failed to insert company", value.Slug, ErrorHandler(err, "company insert"))
+			continue
+		}
+	}
+}
+
+func Company_SFLoader(record map[string]string) (models.COMPANY_SF, error) {
+	v := models.COMPANY_SF{
+		Slug:        strings.ToLower(strings.TrimSpace(record["slug"])),
+		CompanyName: strings.TrimSpace(record["company_name"]),
+		CompanyUrl:  strings.TrimSpace(record["company_url"]),
+		PublicUrl:   strings.TrimSpace(record["job_board_public_url"]),
+	}
+	if v.Slug == "" {
+		return v, fmt.Errorf("company row missing slug: %v", record)
+	}
+	if v.CompanyName == "" {
+		v.CompanyName = v.Slug // the Lambda falls back to the host too
+	}
+	if r := []rune(v.CompanyName); len(r) > 128 {
+		v.CompanyName = string(r[:128])
+	}
+	return v, nil
+}
+
+func GetCompanySFID(db *sql.DB, slug string) (int, error) {
+	var id int
+	err := db.QueryRow(`SELECT id FROM company_sf WHERE slug = $1`, slug).Scan(&id)
+	return id, err
+}
+
+// processedJobsSF-<workflow_id>.csv:
+// job_id, slug, title, company_name, department, job_url, employment_type,
+// experience (unused), location, salary, published_date
+func Job_and_search_loader_sf(records []map[string]string, tablename string, filepath string) error {
+	db, err := ConnectDb()
+	if err != nil {
+		return ErrorHandler(err, "db conn error")
+	}
+	defer db.Close()
+
+	workflowID, ts, err := parseFilename(filepath)
+	if err != nil {
+		fmt.Println("error:", err)
+		return err
+	}
+	timestamp, err := parseTimestamp(ts)
+	if err != nil {
+		fmt.Println("bad timestamp parse")
+		return err
+	}
+
+	SearchWorkflow := models.SearchWorkflowSF{
+		Workflow_id:      workflowID,
+		Run_at:           timestamp,
+		Total_jobs_found: 0,
+		Net_new_found:    0,
+	}
+	if _, err = AddNewRow(SearchWorkflow, "SEARCH_WORKFLOW_SF"); err != nil {
+		fmt.Println("workflow insert failed:", err)
+		return err
+	}
+
+	FailedCount := 0
+	LinkFailedCount := 0
+	DuplicateCount := 0
+	companyIDs := map[string]int{} // one board per file usually: avoid a lookup per row
+
+	for index, record := range records {
+		slug := strings.ToLower(strings.TrimSpace(record["slug"]))
+		companyID, ok := companyIDs[slug]
+		if !ok {
+			companyID, err = GetCompanySFID(db, slug)
+			if err != nil {
+				fmt.Println("could not find companyId at index", index, slug, err)
+				FailedCount++
+				continue
+			}
+			companyIDs[slug] = companyID
+		}
+
+		value, err := JobLoaderSF(record, companyID)
+		if err != nil {
+			fmt.Println("record not saved at index", index, ErrorHandler(err, "loader error"))
+			FailedCount++
+			continue
+		}
+
+		jobExisted, err := AddNewRow(value, "JOBS_SF")
+		if err != nil {
+			fmt.Println("job insert failed", value.JobID, ErrorHandler(err, "insert error"))
+			FailedCount++
+			continue
+		}
+
+		if jobExisted == 0 {
+			lifecycle := models.JobLifeCycleSF{
+				JobId:            value.JobID,
+				Job_state:        true,
+				FirstSeenAt:      timestamp,
+				LastSeenListedAt: timestamp,
+			}
+			if _, err := AddNewRow(lifecycle, "JOB_LIFECYCLE_SF"); err != nil {
+				log.Printf("lifecycle insert failed job=%s: %v", value.JobID, err)
+			}
+		} else {
+			DuplicateCount++
+		}
+
+		JobSearchWorkflow := models.JOB_SEARCH_TERM_SF{
+			Job_id:      value.JobID,
+			Workflow_id: workflowID,
+			Is_new_job:  jobExisted == 0,
+		}
+		if _, err = AddNewRow(JobSearchWorkflow, "JOB_SEARCH_TERM_SF"); err != nil {
+			LinkFailedCount++
+			log.Printf("LINK INSERT FAILED workflow=%s job=%s: %v", workflowID, value.JobID, err)
+		}
+	}
+
+	log.Printf("workflow %s: %d records, %d duplicates, %d failed, %d link inserts failed",
+		workflowID, len(records), DuplicateCount, FailedCount, LinkFailedCount)
+
+	if err := RecountSearchWorkflow(db, "search_workflow_sf", "job_search_term_sf", workflowID); err != nil {
+		return ErrorHandler(err, "recount failed")
+	}
+	return nil
+}
+
+func JobLoaderSF(record map[string]string, companyID int) (models.JOBS_SF, error) {
+	id := strings.TrimSpace(record["job_id"]) // CSB numeric job id from the job URL, used as-is
+	v := models.JOBS_SF{
+		JobID:          id,
+		Slug:           strings.ToLower(strings.TrimSpace(record["slug"])),
+		CompanyID:      companyID,
+		Title:          strings.TrimSpace(record["title"]),
+		CompanyName:    strings.TrimSpace(record["company_name"]),
+		Department:     ns(record["department"]),
+		JobUrl:         strings.TrimSpace(record["job_url"]),
+		EmploymentType: ns(record["employment_type"]),
+		Location:       nsJSON(record["location"], "location", id),
+		Salary:         nsJSON(record["salary"], "salary", id),
+		PublishedDate:  ns(record["published_date"]),
+	}
+	if v.JobID == "" || v.Title == "" || v.JobUrl == "" || v.CompanyName == "" {
+		return v, fmt.Errorf("job row missing job_id/title/job_url/company_name: %v", record)
+	}
+	if r := []rune(v.CompanyName); len(r) > 128 {
+		v.CompanyName = string(r[:128])
+	}
+	return v, nil
+}
+
+// jobDescriptionSF-<workflow_id>.csv: job_id, description_html
+func JobDescription_SF(records []map[string]string, filepath string) {
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	saved, failed := 0, 0
+	for index, record := range records {
+		value, err := Jobs_DescriptionSFLoader(record)
+		if err != nil {
+			fmt.Println("description not saved at index", index, ErrorHandler(err, "description loader"))
+			failed++
+			continue
+		}
+		if _, err := db.Exec(`
+            INSERT INTO job_description_sf (job_id, description_html)
+            VALUES ($1, $2)
+            ON CONFLICT (job_id) DO UPDATE SET
+                description_html = EXCLUDED.description_html`,
+			value.JobId, value.DescriptionHtml); err != nil {
+			fmt.Println("description insert failed", value.JobId, ErrorHandler(err, "description insert"))
+			failed++
+			continue
+		}
+		saved++
+	}
+	log.Printf("%s: %d descriptions saved, %d failed", filepath, saved, failed)
+}
+
+func Jobs_DescriptionSFLoader(record map[string]string) (models.JobDescription_SF, error) {
+	v := models.JobDescription_SF{
+		JobId:           strings.TrimSpace(record["job_id"]),
+		DescriptionHtml: record["description_html"],
+	}
+	if v.JobId == "" || strings.TrimSpace(v.DescriptionHtml) == "" {
+		return v, fmt.Errorf("description row missing job_id/description_html")
+	}
+	return v, nil
+}
+
+func Jobs_LifecycleSF(records []map[string]string, tablename string, filepath string) error {
+	db, err := ConnectDb()
+	if err != nil {
+		return ErrorHandler(err, "db conn error")
+	}
+	defer db.Close()
+
+	_, isDead := records[0]["origin"]
+	updated, missing, failed := 0, 0, 0
+	for index, record := range records {
+		id := strings.TrimSpace(record["job_id"])
+		if id == "" {
+			continue
+		}
+		var res sql.Result
+		if isDead {
+			// first_seen_closed_at is set once and kept on repeat dead reports
+			res, err = db.Exec(`
+                UPDATE job_lifecycle_sf SET
+                    job_state            = FALSE,
+                    first_seen_closed_at = COALESCE(first_seen_closed_at, NOW())
+                WHERE job_id = $1`, id)
+		} else {
+			res, err = db.Exec(`
+                UPDATE job_lifecycle_sf SET
+                    job_state            = TRUE,
+                    last_seen_listed_at  = NOW(),
+                    first_seen_closed_at = NULL
+                WHERE job_id = $1`, id)
+		}
+		if err != nil {
+			fmt.Println("lifecycle update failed at index", index, id, ErrorHandler(err, "lifecycle update"))
+			failed++
+			continue
+		}
+		if n, _ := res.RowsAffected(); n == 0 {
+			missing++
+			continue
+		}
+		updated++
+	}
+	log.Printf("%s %s: %d updated, %d not in lifecycle table, %d failed (dead=%v)",
+		tablename, filepath, updated, missing, failed, isDead)
+	return nil
+}
+
+// liveSF-<workflow_id>_<ts>.csv (lifecycle): job_id
+func Live_SF(records []map[string]string, filepath string) {
+	seenAt, err := fileTime(filepath)
+	if err != nil {
+		fmt.Println("bad filename timestamp", filepath, err)
+		return
+	}
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	for _, record := range records {
+		id := strings.TrimSpace(record["job_id"])
+		if id == "" {
+			continue
+		}
+		if _, err := db.Exec(`
+            UPDATE job_lifecycle_sf
+            SET job_state = TRUE, last_seen_listed_at = $2, first_seen_closed_at = NULL
+            WHERE job_id = $1`, id, seenAt); err != nil {
+			fmt.Println("live update failed", id, ErrorHandler(err, "live update"))
+		}
+	}
+}
+
+// deadlinks-<workflow_id>_<ts>.csv (shared across ATSs): only acts on origin=successfactors rows.
+func DeadLinks_SF(records []map[string]string, filepath string) {
+	closedAt, err := fileTime(filepath)
+	if err != nil {
+		fmt.Println("bad filename timestamp", filepath, err)
+		return
+	}
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	for _, record := range records {
+
+		id := strings.TrimSpace(record["job_id"])
+		if id == "" {
+			continue
+		}
+		if _, err := db.Exec(`
+            UPDATE job_lifecycle_sf
+            SET job_state = FALSE,
+                first_seen_closed_at = COALESCE(first_seen_closed_at, $2)
+            WHERE job_id = $1`, id, closedAt); err != nil {
 			fmt.Println("dead update failed", id, ErrorHandler(err, "dead update"))
 		}
 	}

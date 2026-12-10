@@ -269,3 +269,46 @@ type DEPARTMENT_JOBVITE struct {
 	DepartmentName string `json:"department_name" db:"department_name"`
 	DepartmentTree string `json:"department_tree" db:"department_tree"`
 }
+
+type COMPANY_MANATAL struct {
+	Slug        string `json:"slug" db:"slug"`
+	CompanyName string `json:"company_name" db:"company_name"`
+	CompanyUrl  string `json:"company_url" db:"company_url"`
+	PublicUrl   string `json:"job_board_public_url" db:"job_board_public_url"`
+}
+
+type COMPANY_ICIM struct {
+	Slug        string `json:"company_slug" db:"slug"`
+	CompanyName string `json:"company_name" db:"company_name"`
+	PublicUrl   string `json:"board_url" db:"job_board_public_url"`
+	BoardState  string `json:"board_state" db:"board_state"`
+	JobCount    int    `json:"job_count" db:"job_count"`
+}
+
+type COMPANY_KEKA struct {
+	Slug        string `json:"slug" db:"slug"`
+	CompanyName string `json:"company_name" db:"company_name"`
+	CompanyUrl  string `json:"company_url" db:"company_url"`
+	PublicUrl   string `json:"job_board_public_url" db:"job_board_public_url"`
+}
+
+type DEPARTMENT_KEKA struct {
+	Slug           string `json:"slug" db:"slug"`
+	CompanyID      int    `db:"company_id"`
+	DepartmentName string `json:"department_name" db:"department_name"`
+	DepartmentTree string `json:"department_tree" db:"department_tree"`
+}
+
+type COMPANY_HRM struct {
+	Slug        string `json:"slug" db:"slug"`
+	CompanyName string `json:"company_name" db:"company_name"`
+	CompanyUrl  string `json:"company_url" db:"company_url"`
+	PublicUrl   string `json:"job_board_public_url" db:"job_board_public_url"`
+}
+
+type COMPANY_SF struct {
+	Slug        string `json:"slug" db:"slug"`
+	CompanyName string `json:"company_name" db:"company_name"`
+	CompanyUrl  string `json:"company_url" db:"company_url"`
+	PublicUrl   string `json:"job_board_public_url" db:"job_board_public_url"`
+}

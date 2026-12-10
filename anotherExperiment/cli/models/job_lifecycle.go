@@ -177,6 +177,14 @@ type JobLifeCyclePersonio struct {
 	NextScanAt        *time.Time `json:"next_scan_at,omitempty" db:"next_scan_at"`
 }
 
+type JobLifeCycleManatal struct {
+	JobId             string     `json:"job_id,omitempty" db:"job_id"`
+	Job_state         bool       `json:"isListed,omitempty" db:"job_state"`
+	FirstSeenAt       time.Time  `json:"first_seen_at,omitempty" db:"first_seen_at"`
+	LastSeenListedAt  time.Time  `json:"last_seen_listed_at,omitempty" db:"last_seen_listed_at"`
+	FirstSeenClosedAt *time.Time `json:"first_seen_closed_at,omitempty" db:"first_seen_closed_at"`
+	NextScanAt        *time.Time `json:"next_scan_at,omitempty" db:"next_scan_at"`
+}
 type JobLifeCycleDover struct {
 	JobId             string     `json:"job_id,omitempty" db:"job_id"`
 	Job_state         bool       `json:"isListed,omitempty" db:"job_state"`
@@ -187,6 +195,43 @@ type JobLifeCycleDover struct {
 }
 
 type JobLifeCycleJobvite struct {
+	JobId             string     `json:"job_id,omitempty" db:"job_id"`
+	Job_state         bool       `json:"isListed,omitempty" db:"job_state"`
+	FirstSeenAt       time.Time  `json:"first_seen_at,omitempty" db:"first_seen_at"`
+	LastSeenListedAt  time.Time  `json:"last_seen_listed_at,omitempty" db:"last_seen_listed_at"`
+	FirstSeenClosedAt *time.Time `json:"first_seen_closed_at,omitempty" db:"first_seen_closed_at"`
+	NextScanAt        *time.Time `json:"next_scan_at,omitempty" db:"next_scan_at"`
+}
+
+type JobLifeCycleIcim struct {
+	Slug              string     `json:"company_slug,omitempty" db:"slug"`
+	JobId             string     `json:"job_id,omitempty" db:"job_id"`
+	Job_state         bool       `json:"isListed,omitempty" db:"job_state"`
+	FirstSeenAt       time.Time  `json:"first_seen_at,omitempty" db:"first_seen_at"`
+	LastSeenListedAt  time.Time  `json:"last_seen_listed_at,omitempty" db:"last_seen_listed_at"`
+	FirstSeenClosedAt *time.Time `json:"first_seen_closed_at,omitempty" db:"first_seen_closed_at"`
+	NextScanAt        *time.Time `json:"next_scan_at,omitempty" db:"next_scan_at"`
+}
+
+type JobLifeCycleKeka struct {
+	JobId             string     `json:"job_id,omitempty" db:"job_id"`
+	Job_state         bool       `json:"isListed,omitempty" db:"job_state"`
+	FirstSeenAt       time.Time  `json:"first_seen_at,omitempty" db:"first_seen_at"`
+	LastSeenListedAt  time.Time  `json:"last_seen_listed_at,omitempty" db:"last_seen_listed_at"`
+	FirstSeenClosedAt *time.Time `json:"first_seen_closed_at,omitempty" db:"first_seen_closed_at"`
+	NextScanAt        *time.Time `json:"next_scan_at,omitempty" db:"next_scan_at"`
+}
+
+type JobLifeCycleHrm struct {
+	JobId             string     `json:"job_id,omitempty" db:"job_id"`
+	Job_state         bool       `json:"isListed,omitempty" db:"job_state"`
+	FirstSeenAt       time.Time  `json:"first_seen_at,omitempty" db:"first_seen_at"`
+	LastSeenListedAt  time.Time  `json:"last_seen_listed_at,omitempty" db:"last_seen_listed_at"`
+	FirstSeenClosedAt *time.Time `json:"first_seen_closed_at,omitempty" db:"first_seen_closed_at"`
+	NextScanAt        *time.Time `json:"next_scan_at,omitempty" db:"next_scan_at"`
+}
+
+type JobLifeCycleSF struct {
 	JobId             string     `json:"job_id,omitempty" db:"job_id"`
 	Job_state         bool       `json:"isListed,omitempty" db:"job_state"`
 	FirstSeenAt       time.Time  `json:"first_seen_at,omitempty" db:"first_seen_at"`

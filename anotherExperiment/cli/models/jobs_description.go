@@ -118,12 +118,38 @@ type JobDescription_Personio struct {
 	DescriptionHtml string `json:"description_html" db:"description_html"`
 }
 
+type JobDescription_Manatal struct {
+	JobId           string `json:"job_id" db:"job_id"`
+	DescriptionHtml string `json:"description_html" db:"description_html"`
+}
+
 type JobDescription_Dover struct {
 	JobId           string `json:"job_id" db:"job_id"`
 	DescriptionHtml string `json:"description_html" db:"description_html"`
 }
 
 type JobDescription_Jobvite struct {
+	JobId           string `json:"job_id" db:"job_id"`
+	DescriptionHtml string `json:"description_html" db:"description_html"`
+}
+
+type JobDescription_Icim struct {
+	JobId           string `json:"job_id" db:"job_id"`
+	Slug            string `json:"company_slug" db:"slug"`
+	DescriptionHtml string `json:"description_html" db:"description_html"`
+}
+
+type JobDescription_Keka struct {
+	JobId           string `json:"job_id" db:"job_id"`
+	DescriptionHtml string `json:"description_html" db:"description_html"`
+}
+
+type JobDescription_Hrm struct {
+	JobId           string `json:"job_id" db:"job_id"`
+	DescriptionHtml string `json:"description_html" db:"description_html"`
+}
+
+type JobDescription_SF struct {
 	JobId           string `json:"job_id" db:"job_id"`
 	DescriptionHtml string `json:"description_html" db:"description_html"`
 }

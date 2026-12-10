@@ -374,6 +374,77 @@ type JOBS_JOBVITE struct {
 	Remote         sql.NullBool   `json:"remote" db:"remote"` // TRUE or NULL, never FALSE
 }
 
+type JOBS_MANATAL struct {
+	JobID          string         `json:"job_id" db:"job_id"`
+	Slug           string         `json:"slug" db:"slug"`
+	Title          string         `json:"title" db:"title"`
+	CompanyID      int            `json:"company_id" db:"company_id"`
+	CompanyName    string         `json:"company_name" db:"company_name"`
+	JobUrl         string         `json:"job_url" db:"job_url"`
+	EmploymentType sql.NullString `json:"employment_type" db:"employment_type"`
+	Location       sql.NullString `json:"location" db:"location"`
+	Salary         sql.NullString `json:"salary" db:"salary"`
+	PublishedDate  sql.NullString `json:"published_date" db:"published_date"`
+	Remote         sql.NullBool   `json:"remote" db:"remote"`
+}
+type JOBS_ICIM struct {
+	JobID          string         `db:"job_id"`
+	Slug           string         `db:"slug"`
+	Title          string         `db:"title"`
+	CompanyID      int            `db:"company_id"`
+	Department     sql.NullString `db:"department"`
+	CompanyName    string         `db:"company_name"`
+	JobUrl         string         `db:"job_url"`
+	EmploymentType sql.NullString `db:"employment_type"`
+	Location       sql.NullString `db:"location"`
+	Salary         sql.NullString `db:"salary"`
+	PublishedDate  sql.NullString `db:"published_date"`
+	Industry       sql.NullString `db:"industry"`
+	Remote         sql.NullBool   `db:"remote"`
+}
+
+type JOBS_KEKA struct {
+	JobID          string         `json:"job_id" db:"job_id"`
+	Slug           string         `json:"slug" db:"slug"`
+	Title          string         `json:"title" db:"title"`
+	CompanyID      int            `db:"company_id"`
+	DepartmentID   sql.NullInt64  `db:"department_id"`
+	Department     sql.NullString `json:"department" db:"department"`
+	CompanyName    string         `json:"company_name" db:"company_name"`
+	JobUrl         string         `json:"job_url" db:"job_url"`
+	EmploymentType sql.NullString `json:"employment_type" db:"employment_type"`
+	Experience     sql.NullString `json:"experience" db:"experience"`
+	Location       sql.NullString `json:"location" db:"location"`
+	Salary         sql.NullString `json:"salary" db:"salary"`
+	PublishedDate  sql.NullString `json:"published_date" db:"published_date"`
+	JobNumber      sql.NullString `json:"job_number" db:"job_number"`
+}
+
+type JOBS_HRM struct {
+	JobID         string         `json:"job_id" db:"job_id"`
+	Slug          string         `json:"slug" db:"slug"`
+	CompanyID     int            `json:"company_id" db:"company_id"`
+	Title         string         `json:"title" db:"title"`
+	CompanyName   string         `json:"company_name" db:"company_name"`
+	Department    sql.NullString `json:"department" db:"department"`
+	JobUrl        string         `json:"job_url" db:"job_url"`
+	Location      sql.NullString `json:"location" db:"location"`
+	PublishedDate sql.NullString `json:"published_date" db:"published_date"`
+}
+
+type JOBS_SF struct {
+	JobID          string         `json:"job_id" db:"job_id"`
+	Slug           string         `json:"slug" db:"slug"`
+	CompanyID      int            `json:"company_id" db:"company_id"`
+	Title          string         `json:"title" db:"title"`
+	CompanyName    string         `json:"company_name" db:"company_name"`
+	Department     sql.NullString `json:"department" db:"department"`
+	JobUrl         string         `json:"job_url" db:"job_url"`
+	EmploymentType sql.NullString `json:"employment_type" db:"employment_type"`
+	Location       sql.NullString `json:"location" db:"location"`
+	Salary         sql.NullString `json:"salary" db:"salary"`
+	PublishedDate  sql.NullString `json:"published_date" db:"published_date"`
+}
 type Everything struct {
 	JOBS
 	Jobs_metadata
