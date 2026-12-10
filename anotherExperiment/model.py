@@ -3027,6 +3027,68 @@ def create_tables(conn) -> None:
                 mid_run      boolean NOT NULL DEFAULT false
                 );
             """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS company_sf (
+                    id                   SERIAL PRIMARY KEY,
+                    slug                 TEXT         NOT NULL UNIQUE,
+                    company_name         VARCHAR(128) NOT NULL,
+                    company_url          TEXT,
+                    job_board_public_url TEXT,
+                    first_seen_at        TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+                    last_scanned_at      TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+                );
+        
+        """)
+        cur.execute("""
+                    CREATE TABLE IF NOT EXISTS jobs_sf (
+                        job_id          TEXT PRIMARY KEY,
+                        slug            TEXT         NOT NULL,
+                        company_id      INTEGER      NOT NULL REFERENCES company_sf (id),
+                        title           TEXT         NOT NULL,
+                        company_name    VARCHAR(128) NOT NULL,
+                        department      TEXT,                     -- search-page column or feed g:job_function
+                        job_url         TEXT         NOT NULL,
+                        employment_type TEXT,                     -- not mapped yet, always NULL for now
+                        location        JSONB,                    -- {"city","state","country","postal_code"} or {"raw",...}
+                        salary          JSONB,                    -- not mapped yet, always NULL for now
+                        published_date  TIMESTAMPTZ,              -- '2026-11-15T02:00:00Z' or '2026-11-15'
+                        created_at      TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+                    );
+                
+                """)
+        cur.execute("""
+                    CREATE TABLE IF NOT EXISTS job_description_sf (
+                        job_id           TEXT PRIMARY KEY,
+                        description_html TEXT NOT NULL
+                    );
+                """)
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS job_lifecycle_sf (
+                job_id               TEXT PRIMARY KEY REFERENCES jobs_sf (job_id) ON DELETE CASCADE,
+                job_state            BOOLEAN     NOT NULL DEFAULT TRUE,
+                first_seen_at        TIMESTAMPTZ NOT NULL,
+                last_seen_listed_at  TIMESTAMPTZ NOT NULL,
+                first_seen_closed_at TIMESTAMPTZ,
+                next_scan_at         TIMESTAMPTZ
+            );        
+                """)
+        cur.execute("""
+                CREATE TABLE IF NOT EXISTS search_workflow_sf (
+                    workflow_id      TEXT PRIMARY KEY,
+                    run_at           TIMESTAMPTZ NOT NULL,
+                    total_jobs_found INTEGER     NOT NULL DEFAULT 0,
+                    net_new_jobs     INTEGER     NOT NULL DEFAULT 0
+                );
+                """)
+        cur.execute("""
+                        CREATE TABLE IF NOT EXISTS job_search_term_sf (
+                job_id      TEXT    NOT NULL REFERENCES jobs_sf (job_id) ON DELETE CASCADE,
+                workflow_id TEXT    NOT NULL REFERENCES search_workflow_sf (workflow_id) ON DELETE CASCADE,
+                is_new_job  BOOLEAN NOT NULL DEFAULT FALSE,
+                PRIMARY KEY (job_id, workflow_id)
+            );
+            """)
                 
         
         
