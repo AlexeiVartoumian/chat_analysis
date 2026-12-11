@@ -751,6 +751,11 @@ func CsvFile(filepath string, tablename string) error {
 		return nil
 	}
 
+	if tablename == "DEPARTMENT_ICIM" && len(records) > 0 {
+		Department_Icim(records)
+		return nil
+	}
+
 	if tablename == "JOBS_ICIM" && len(records) > 0 {
 		Job_and_search_loader_icim(records, tablename, filepath)
 		return nil
@@ -9253,6 +9258,65 @@ func Company_Icim(records []map[string]string, tablename string) {
 	}
 }
 
+func GetCompanyIcimID(db *sql.DB, slug string) (int, error) {
+	var id int
+	err := db.QueryRow(`SELECT company_id FROM company_ICIM WHERE slug = $1`, slug).Scan(&id)
+	return id, err
+}
+
+func Department_IcimLoader(record map[string]string, companyID int) (models.DEPARTMENT_ICIM, error) {
+	v := models.DEPARTMENT_ICIM{
+		Slug:           strings.ToLower(strings.TrimSpace(record["slug"])),
+		CompanyID:      companyID,
+		DepartmentName: strings.TrimSpace(record["department_name"]),
+		DepartmentTree: record["department_tree"],
+	}
+	if v.DepartmentName == "" {
+		return v, fmt.Errorf("department row missing department_name: %v", record)
+	}
+	return v, nil
+}
+
+func Department_Icim(records []map[string]string) {
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	companyIDs := map[string]int{}
+	for index, record := range records {
+		slug := strings.ToLower(strings.TrimSpace(record["slug"]))
+		companyID, ok := companyIDs[slug]
+		if !ok {
+			companyID, err = GetCompanyIcimID(db, slug)
+			if err != nil {
+				fmt.Println("could not find company for department at index", index, slug, err)
+				continue
+			}
+			companyIDs[slug] = companyID
+		}
+		value, err := Department_IcimLoader(record, companyID)
+		if err != nil {
+			fmt.Println(ErrorHandler(err, "department loader"))
+			continue
+		}
+		// Keka has no department tree (always empty), so nsJSON just yields NULL here.
+		_, err = db.Exec(`
+			INSERT INTO department_icim (company_id, slug, department_name, department_tree)
+			VALUES ($1, $2, $3, $4)
+			ON CONFLICT (company_id, department_name) DO UPDATE SET
+				slug            = COALESCE(department_icim.slug, EXCLUDED.slug),
+				department_tree = COALESCE(EXCLUDED.department_tree, department_icim.department_tree)`,
+			value.CompanyID, ns(value.Slug), value.DepartmentName,
+			nsJSON(value.DepartmentTree, "department_tree", value.DepartmentName))
+		if err != nil {
+			fmt.Println("failed to insert department", value.DepartmentName, ErrorHandler(err, "department insert"))
+		}
+	}
+}
+
 func Company_IcimLoader(record map[string]string) (models.COMPANY_ICIM, error) {
 	v := models.COMPANY_ICIM{
 		Slug:        strings.ToLower(strings.TrimSpace(record["company_slug"])),
@@ -9271,12 +9335,6 @@ func Company_IcimLoader(record map[string]string) (models.COMPANY_ICIM, error) {
 		v.JobCount = n
 	}
 	return v, nil
-}
-
-func GetCompanyIcimID(db *sql.DB, slug string) (int, error) {
-	var id int
-	err := db.QueryRow(`SELECT id FROM company_icim WHERE slug = $1`, slug).Scan(&id)
-	return id, err
 }
 
 // ---------------------------------------------------------------- jobs

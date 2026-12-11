@@ -299,6 +299,13 @@ type DEPARTMENT_KEKA struct {
 	DepartmentTree string `json:"department_tree" db:"department_tree"`
 }
 
+type DEPARTMENT_ICIM struct {
+	Slug           string `json:"company_slug" db:"slug"`
+	CompanyID      int    `db:"company_id"`
+	DepartmentName string `json:"department_name" db:"department_name"`
+	DepartmentTree string `json:"department_tree" db:"department_tree"`
+}
+
 type COMPANY_HRM struct {
 	Slug        string `json:"slug" db:"slug"`
 	CompanyName string `json:"company_name" db:"company_name"`
