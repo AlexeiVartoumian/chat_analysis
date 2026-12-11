@@ -7,11 +7,11 @@ while IFS= read -r file; do
     if [ "$type" = "COMPANY" ]; then
         ./start insert $file COMPANY_ICIM
 
-    elif [ "$type" = "PROCESSEDJOBS" ]; then
-        ./start insert $file JOBS_ICIM
-    
     elif [ "$type" = "DEPARTMENT" ]; then
         ./start insert $file DEPARTMENT_ICIM
+    
+    elif [ "$type" = "PROCESSEDJOBS" ]; then
+        ./start insert $file JOBS_ICIM
         
     elif [ "$type" = "JOBDESCRIPTION" ]; then
         ./start insert $file JOB_DESCRIPTION_ICIM
