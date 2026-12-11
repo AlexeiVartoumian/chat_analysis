@@ -2227,6 +2227,17 @@ def create_tables(conn) -> None:
                 );
         """)
 
+        cur.execute("""
+                    CREATE TABLE IF NOT EXISTS DEPARTMENT_ICIM (
+                        department_id    SERIAL  PRIMARY KEY,
+                        company_id       INT     NOT NULL REFERENCES COMPANY_ICIM (id) ON DELETE CASCADE,
+                        slug             TEXT,
+                        department_name  TEXT    NOT NULL,
+                        department_tree  TEXT,
+                        UNIQUE (company_id, department_name)
+                    );
+                """)
+
         #####################################################
 
         cur.execute("""
