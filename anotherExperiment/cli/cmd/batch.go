@@ -9287,7 +9287,7 @@ func Department_Icim(records []map[string]string) {
 
 	companyIDs := map[string]int{}
 	for index, record := range records {
-		slug := strings.ToLower(strings.TrimSpace(record["slug"]))
+		slug := strings.ToLower(strings.TrimSpace(record["company_slug"]))
 		companyID, ok := companyIDs[slug]
 		if !ok {
 			companyID, err = GetCompanyIcimID(db, slug)
