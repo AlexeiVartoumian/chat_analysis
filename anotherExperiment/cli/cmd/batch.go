@@ -8989,7 +8989,7 @@ func Company_Manatal(records []map[string]string, tablename string) {
 
 func GetCompanyManatalID(db *sql.DB, slug string) (int, error) {
 	var id int
-	err := db.QueryRow(`SELECT id FROM company_mana WHERE slug = $1`, slug).Scan(&id)
+	err := db.QueryRow(`SELECT company_id FROM company_mana WHERE slug = $1`, slug).Scan(&id)
 	return id, err
 }
 
@@ -10290,7 +10290,7 @@ func Company_SFLoader(record map[string]string) (models.COMPANY_SF, error) {
 
 func GetCompanySFID(db *sql.DB, slug string) (int, error) {
 	var id int
-	err := db.QueryRow(`SELECT id FROM company_sf WHERE slug = $1`, slug).Scan(&id)
+	err := db.QueryRow(`SELECT company_id FROM company_sf WHERE slug = $1`, slug).Scan(&id)
 	return id, err
 }
 
