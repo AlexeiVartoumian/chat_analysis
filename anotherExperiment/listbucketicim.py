@@ -84,7 +84,7 @@ with open("newkeys_icim.txt" , "w" , encoding="utf-8") as f :
 def forgive(key , mydict ):
 
     if key not in mydict:
-        mydict[key] =  [0] *4   
+        mydict[key] =  [0] *5   
     return mydict
 
 def dblforgive(key , mydict ):
@@ -140,15 +140,19 @@ with open("keys_icim.json" , "w" , encoding="utf-8" ) as f:
         if document.startswith("department"):
             forgive(unique ,output[timeline_key][0])
             output[timeline_key][0][unique][1] = document
+
+        if document.startswith("processed"):
+            forgive(unique ,output[timeline_key][0])
+            output[timeline_key][0][unique][2] = document    
         
 
         if document.startswith("jobDescription"):
             forgive(unique ,output[timeline_key][0])
-            output[timeline_key][0][unique][2] = document
-
-        if document.startswith("lifecucle"):
-            forgive(unique ,output[timeline_key][0])
             output[timeline_key][0][unique][3] = document
+
+        if document.startswith("lifecycle"):
+            forgive(unique ,output[timeline_key][0])
+            output[timeline_key][0][unique][4] = document
 
         # if document.startswith("deadlinks"):
         #     forgive(unique ,output[timeline_key][0])
