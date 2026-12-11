@@ -9266,7 +9266,7 @@ func GetCompanyIcimID(db *sql.DB, slug string) (int, error) {
 
 func Department_IcimLoader(record map[string]string, companyID int) (models.DEPARTMENT_ICIM, error) {
 	v := models.DEPARTMENT_ICIM{
-		Slug:           strings.ToLower(strings.TrimSpace(record["company_slug"])),
+		Slug:           record["company_slug"],
 		CompanyID:      companyID,
 		DepartmentName: strings.TrimSpace(record["department"]),
 		DepartmentTree: record["department_tree"],
