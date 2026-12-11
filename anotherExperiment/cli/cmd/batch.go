@@ -3971,6 +3971,8 @@ func Company_Lev(records []map[string]string) {
 
 var uuidRegex = regexp.MustCompile(`[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}`)
 
+var icimUidPrefix = regexp.MustCompile(`^[0-9a-fA-F]{12}_`)
+
 func parseFilename(filepath string) (uuid, timestamp string, err error) {
 	loc := uuidRegex.FindStringIndex(filepath)
 	if loc == nil {
@@ -3985,6 +3987,16 @@ func parseFilename(filepath string) (uuid, timestamp string, err error) {
 	rest = strings.TrimSuffix(rest, ".csv")
 	timestamp = rest
 
+	return uuid, timestamp, nil
+}
+func parseFilenameIcim(filepath string) (uuid, timestamp string, err error) {
+	uuid, timestamp, err = parseFilename(filepath)
+	if err != nil {
+		return "", "", err
+	}
+	if m := icimUidPrefix.FindStringIndex(timestamp); m != nil {
+		timestamp = timestamp[m[1]:]
+	}
 	return uuid, timestamp, nil
 }
 func GetCompanyWorkID(db *sql.DB, slug, wdInstance string) (int, error) {
@@ -5379,6 +5391,13 @@ func Job_and_search_loader_rip(records []map[string]string, tablename string, fi
 
 func fileTime(filepath string) (time.Time, error) {
 	_, ts, err := parseFilename(filepath)
+	if err != nil {
+		return time.Time{}, err
+	}
+	return parseTimestamp(ts)
+}
+func fileTimeIcim(filepath string) (time.Time, error) {
+	_, ts, err := parseFilenameIcim(filepath)
 	if err != nil {
 		return time.Time{}, err
 	}
@@ -9346,7 +9365,7 @@ func Job_and_search_loader_icim(records []map[string]string, tablename string, f
 	}
 	defer db.Close()
 
-	workflowID, ts, err := parseFilename(filepath)
+	workflowID, ts, err := parseFilenameIcim(filepath)
 	if err != nil {
 		fmt.Println("error:", err)
 		return err
@@ -9504,11 +9523,12 @@ func Jobs_DescriptionIcimLoader(record map[string]string) (models.JobDescription
 }
 
 func Jobs_LifecycleIcim(records []map[string]string, tablename string, filepath string) error {
-	seenAt, err := fileTime(filepath)
+	seenAt, err := fileTimeIcim(filepath)
 	if err != nil {
 		fmt.Println("bad filename timestamp", filepath, err)
 		return err
 	}
+
 	db, err := ConnectDb()
 	if err != nil {
 		return ErrorHandler(err, "db conn error")
