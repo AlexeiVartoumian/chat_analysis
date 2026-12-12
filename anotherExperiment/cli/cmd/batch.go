@@ -811,6 +811,11 @@ func CsvFile(filepath string, tablename string) error {
 		return nil
 	}
 
+	if tablename == "DEPARTMENT_HRM" && len(records) > 0 {
+		Department_HRM(records)
+		return nil
+	}
+
 	if tablename == "JOBS_HRM" && len(records) > 0 {
 		Job_and_search_loader_hrm(records, tablename, filepath)
 		return nil
@@ -838,6 +843,11 @@ func CsvFile(filepath string, tablename string) error {
 
 	if tablename == "COMPANY_SF" && len(records) > 0 {
 		Company_SF(records, tablename)
+		return nil
+	}
+
+	if tablename == "DEPARTMENT_SF" && len(records) > 0 {
+		Department_SF(records)
 		return nil
 	}
 
@@ -10008,6 +10018,59 @@ func GetCompanyHrmID(db *sql.DB, slug string) (int, error) {
 	return id, err
 }
 
+func Department_HRMLoader(record map[string]string, companyID int) (models.DEPARTMENT_HRM, error) {
+	v := models.DEPARTMENT_HRM{
+		Slug:           record["slug"],
+		CompanyID:      companyID,
+		DepartmentName: strings.TrimSpace(record["department"]),
+		DepartmentTree: record["department_tree"],
+	}
+	if v.DepartmentName == "" {
+		return v, fmt.Errorf("department row missing department_name: %v", record)
+	}
+	return v, nil
+}
+
+func Department_HRM(records []map[string]string) {
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	companyIDs := map[string]int{}
+	for index, record := range records {
+		slug := strings.ToLower(strings.TrimSpace(record["slug"]))
+		companyID, ok := companyIDs[slug]
+		if !ok {
+			companyID, err = GetCompanyHrmID(db, slug)
+			if err != nil {
+				fmt.Println("could not find company for department at index", index, slug, err)
+				continue
+			}
+			companyIDs[slug] = companyID
+		}
+		value, err := Department_HRMLoader(record, companyID)
+		if err != nil {
+			fmt.Println(ErrorHandler(err, "department loader"))
+			continue
+		}
+		// Keka has no department tree (always empty), so nsJSON just yields NULL here.
+		_, err = db.Exec(`
+			INSERT INTO department_hrm (company_id, slug, department_name, department_tree)
+			VALUES ($1, $2, $3, $4)
+			ON CONFLICT (company_id, department_name) DO UPDATE SET
+				slug            = COALESCE(department_hrm.slug, EXCLUDED.slug),
+				department_tree = COALESCE(EXCLUDED.department_tree, department_hrm.department_tree)`,
+			value.CompanyID, ns(value.Slug), value.DepartmentName,
+			nsJSON(value.DepartmentTree, "department_tree", value.DepartmentName))
+		if err != nil {
+			fmt.Println("failed to insert department", value.DepartmentName, ErrorHandler(err, "department insert"))
+		}
+	}
+}
+
 func JobLoaderHrm(record map[string]string, companyID int) (models.JOBS_HRM, error) {
 	id := strings.ToLower(strings.TrimSpace(record["job_id"])) // ClearCompany GUID
 	v := models.JOBS_HRM{
@@ -10312,6 +10375,59 @@ func GetCompanySFID(db *sql.DB, slug string) (int, error) {
 	var id int
 	err := db.QueryRow(`SELECT company_id FROM company_sf WHERE slug = $1`, slug).Scan(&id)
 	return id, err
+}
+
+func Department_SfLoader(record map[string]string, companyID int) (models.DEPARTMENT_SF, error) {
+	v := models.DEPARTMENT_SF{
+		Slug:           record["slug"],
+		CompanyID:      companyID,
+		DepartmentName: strings.TrimSpace(record["department"]),
+		DepartmentTree: record["department_tree"],
+	}
+	if v.DepartmentName == "" {
+		return v, fmt.Errorf("department row missing department_name: %v", record)
+	}
+	return v, nil
+}
+
+func Department_SF(records []map[string]string) {
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	companyIDs := map[string]int{}
+	for index, record := range records {
+		slug := strings.ToLower(strings.TrimSpace(record["slug"]))
+		companyID, ok := companyIDs[slug]
+		if !ok {
+			companyID, err = GetCompanySFID(db, slug)
+			if err != nil {
+				fmt.Println("could not find company for department at index", index, slug, err)
+				continue
+			}
+			companyIDs[slug] = companyID
+		}
+		value, err := Department_SfLoader(record, companyID)
+		if err != nil {
+			fmt.Println(ErrorHandler(err, "department loader"))
+			continue
+		}
+		// Keka has no department tree (always empty), so nsJSON just yields NULL here.
+		_, err = db.Exec(`
+			INSERT INTO department_sf (company_id, slug, department_name, department_tree)
+			VALUES ($1, $2, $3, $4)
+			ON CONFLICT (company_id, department_name) DO UPDATE SET
+				slug            = COALESCE(department_sf.slug, EXCLUDED.slug),
+				department_tree = COALESCE(EXCLUDED.department_tree, department_sf.department_tree)`,
+			value.CompanyID, ns(value.Slug), value.DepartmentName,
+			nsJSON(value.DepartmentTree, "department_tree", value.DepartmentName))
+		if err != nil {
+			fmt.Println("failed to insert department", value.DepartmentName, ErrorHandler(err, "department insert"))
+		}
+	}
 }
 
 // processedJobsSF-<workflow_id>.csv:
