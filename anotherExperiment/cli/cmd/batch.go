@@ -10022,7 +10022,7 @@ func Department_HRMLoader(record map[string]string, companyID int) (models.DEPAR
 	v := models.DEPARTMENT_HRM{
 		Slug:           record["slug"],
 		CompanyID:      companyID,
-		DepartmentName: strings.TrimSpace(record["department"]),
+		DepartmentName: strings.TrimSpace(record["department_name"]),
 		DepartmentTree: record["department_tree"],
 	}
 	if v.DepartmentName == "" {
@@ -10381,7 +10381,7 @@ func Department_SfLoader(record map[string]string, companyID int) (models.DEPART
 	v := models.DEPARTMENT_SF{
 		Slug:           record["slug"],
 		CompanyID:      companyID,
-		DepartmentName: strings.TrimSpace(record["department"]),
+		DepartmentName: strings.TrimSpace(record["department_name"]),
 		DepartmentTree: record["department_tree"],
 	}
 	if v.DepartmentName == "" {
