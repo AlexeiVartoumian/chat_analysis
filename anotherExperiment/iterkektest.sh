@@ -15,7 +15,7 @@ while IFS= read -r file; do
         ./start insert "$file" JOB_LIFECYCLE_KEK
 
     elif [ "$type" = "JOBDESCRIPTIONKEKA" ]; then
-        ./start insert "$file" JOB_DESCRIPTIONS_KEK
+        ./start insert "$file" JOB_DESCRIPTION_KEK
 
     elif [ "$type" = "LIVEKEKA" ]; then
         ./start insert "$file" LIVE_KEK

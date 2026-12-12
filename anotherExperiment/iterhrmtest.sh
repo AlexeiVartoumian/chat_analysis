@@ -17,7 +17,7 @@ while IFS= read -r file; do
         ./start insert "$file" JOB_LIFECYCLE_HRM
 
     elif [ "$type" = "JOBDESCRIPTIONHRM" ]; then
-        ./start insert "$file" JOB_DESCRIPTIONS_HRM
+        ./start insert "$file" JOB_DESCRIPTION_HRM
 
     elif [ "$type" = "LIVEHRM" ]; then
         ./start insert "$file" LIVE_HRM
