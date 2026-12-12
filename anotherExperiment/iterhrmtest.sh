@@ -8,6 +8,9 @@ while IFS= read -r file; do
     #echo $type
     if [ "$type" = "COMPANYHRM" ]; then
         ./start insert "$file" COMPANY_HRM
+    
+    elif [ "$type" = "DEPARTMENTHRM" ]; then
+        ./start insert "$file" DEPARTMENT_HRM
 
     elif [ "$type" = "PROCESSEDJOBSHRM" ]; then
         ./start insert "$file" JOBS_HRM

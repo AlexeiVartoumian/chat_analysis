@@ -7,6 +7,9 @@ while IFS= read -r file; do
     if [ "$type" = "COMPANYSF" ]; then
         ./start insert "$file" COMPANY_SF
 
+    elif [ "$type" = "COMPANYSF" ]; then
+        ./start insert "$file" DEPARTMENT_SF
+
     elif [ "$type" = "PROCESSEDJOBSSF" ]; then
         ./start insert "$file" JOBS_SF
         ./start insert "$file" JOB_LIFECYCLE_SF
