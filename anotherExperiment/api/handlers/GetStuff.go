@@ -2834,7 +2834,7 @@ func (h *Handler) SendSmartLifecycle(w http.ResponseWriter, r *http.Request) {
 			}
 
 			numberof := strconv.Itoa(req.NumberAccounts)
-			cmd := exec.Command("python3", "/home/ubuntu/sendorac.py", numberof, strconv.FormatBool(req.FirstRun), req.InstanceID)
+			cmd := exec.Command("python3", "/home/ubuntu/sendsmart.py", numberof, strconv.FormatBool(req.FirstRun), req.InstanceID)
 			cmd.Stdin = bytes.NewReader(payload)
 			cmd.Stdout = os.Stdout
 			cmd.Stderr = os.Stderr
@@ -2846,7 +2846,7 @@ func (h *Handler) SendSmartLifecycle(w http.ResponseWriter, r *http.Request) {
 			}
 			go func() {
 				if err := cmd.Wait(); err != nil {
-					log.Printf("sendorac.py (%s) exited with error: %v", req.InstanceID, err)
+					log.Printf("sendsmart.py (%s) exited with error: %v", req.InstanceID, err)
 				}
 			}()
 		}

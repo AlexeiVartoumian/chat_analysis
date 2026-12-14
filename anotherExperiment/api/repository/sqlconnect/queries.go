@@ -3322,14 +3322,14 @@ func (s *PostgresStore) SeekRipLifecycle(firstrun bool) ([]models.RipLifecycle, 
 	}
 	rows, err := s.db.Query(`
 		SELECT c.company_id,
-		       c.company_apply_url,
+		       c.job_board_public_url,
 		       array_agg(j.job_id::text) AS job_ids
 		FROM company_rip c
 		JOIN jobs_rip j ON j.company_id = c.company_id
 		JOIN job_lifecycle_rip l ON l.job_id = j.job_id
 		WHERE l.job_state = TRUE
 		  AND c.visited = FALSE
-		GROUP BY c.company_id, c.company_apply_url, c.last_scanned_at
+		GROUP BY c.company_id, c.job_board_public_url, c.last_scanned_at
 		ORDER BY c.last_scanned_at ASC NULLS FIRST
 		LIMIT 1;
 	`)
@@ -3375,14 +3375,14 @@ func (s *PostgresStore) SeekRecruitLifecycle(firstrun bool) ([]models.RecruitLif
 	}
 	rows, err := s.db.Query(`
 		SELECT c.company_id,
-		       c.company_apply_url,
+		       c.job_board_public_url,
 		       array_agg(j.job_id::text) AS job_ids
 		FROM company_recruit c
 		JOIN jobs_recruit j ON j.company_id = c.company_id
 		JOIN job_lifecycle_recruit l ON l.job_id = j.job_id
 		WHERE l.job_state = TRUE
 		  AND c.visited = FALSE
-		GROUP BY c.company_id, c.company_apply_url, c.last_scanned_at
+		GROUP BY c.company_id, c.job_board_public_url, c.last_scanned_at
 		ORDER BY c.last_scanned_at ASC NULLS FIRST
 		LIMIT 1;
 	`)
@@ -3428,14 +3428,14 @@ func (s *PostgresStore) SeekBrezLifecycle(firstrun bool) ([]models.BrezLifecycle
 	}
 	rows, err := s.db.Query(`
 		SELECT c.company_id,
-		       c.company_apply_url,
+		       c.job_board_public_url,
 		       array_agg(j.job_id::text) AS job_ids
 		FROM company_brez c
 		JOIN jobs_brez j ON j.company_id = c.company_id
 		JOIN job_lifecycle_brez l ON l.job_id = j.job_id
 		WHERE l.job_state = TRUE
 		  AND c.visited = FALSE
-		GROUP BY c.company_id, c.company_apply_url, c.last_scanned_at
+		GROUP BY c.company_id, c.job_board_public_url, c.last_scanned_at
 		ORDER BY c.last_scanned_at ASC NULLS FIRST
 		LIMIT 1;
 	`)
@@ -3481,14 +3481,14 @@ func (s *PostgresStore) SeekTailorLifecycle(firstrun bool) ([]models.TailorLifec
 	}
 	rows, err := s.db.Query(`
 		SELECT c.company_id,
-		       c.company_apply_url,
+		       c.job_board_public_url,
 		       array_agg(j.job_id::text) AS job_ids
 		FROM company_tailor c
 		JOIN jobs_tailor j ON j.company_id = c.company_id
 		JOIN job_lifecycle_tailor l ON l.job_id = j.job_id
 		WHERE l.job_state = TRUE
 		  AND c.visited = FALSE
-		GROUP BY c.company_id, c.company_apply_url, c.last_scanned_at
+		GROUP BY c.company_id, c.job_board_public_url, c.last_scanned_at
 		ORDER BY c.last_scanned_at ASC NULLS FIRST
 		LIMIT 1;
 	`)
@@ -3599,14 +3599,14 @@ func (s *PostgresStore) SeekZohoLifecycle(firstrun bool) ([]models.ZohoLifecycle
 	}
 	rows, err := s.db.Query(`
 		SELECT c.company_id,
-		       c.company_apply_url,
+		       c.job_board_public_url,
 		       array_agg(j.job_id::text) AS job_ids
 		FROM company_zoho c
 		JOIN jobs_zoho j ON j.company_id = c.company_id
 		JOIN job_lifecycle_zoho l ON l.job_id = j.job_id
 		WHERE l.job_state = TRUE
 		  AND c.visited = FALSE
-		GROUP BY c.company_id, c.company_apply_url, c.last_scanned_at
+		GROUP BY c.company_id, c.job_board_public_url, c.last_scanned_at
 		ORDER BY c.last_scanned_at ASC NULLS FIRST
 		LIMIT 1;
 	`)
@@ -3717,14 +3717,14 @@ func (s *PostgresStore) SeekJazzLifecycle(firstrun bool) ([]models.JazzLifecycle
 	}
 	rows, err := s.db.Query(`
 		SELECT c.company_id,
-		       c.company_apply_url,
+		       c.job_board_public_url,
 		       array_agg(j.job_id::text) AS job_ids
 		FROM company_jazz c
 		JOIN jobs_jazz j ON j.company_id = c.company_id
 		JOIN job_lifecycle_jazz l ON l.job_id = j.job_id
 		WHERE l.job_state = TRUE
 		  AND c.visited = FALSE
-		GROUP BY c.company_id, c.company_apply_url, c.last_scanned_at
+		GROUP BY c.company_id, c.job_board_public_url, c.last_scanned_at
 		ORDER BY c.last_scanned_at ASC NULLS FIRST
 		LIMIT 1;
 	`)
@@ -3835,14 +3835,14 @@ func (s *PostgresStore) SeekPinLifecycle(firstrun bool) ([]models.PinLifecycle, 
 	}
 	rows, err := s.db.Query(`
 		SELECT c.company_id,
-		       c.company_apply_url,
+		       c.job_board_public_url,
 		       array_agg(j.job_id::text) AS job_ids
 		FROM company_pin c
 		JOIN jobs_pin j ON j.company_id = c.company_id
 		JOIN job_lifecycle_pin l ON l.job_id = j.job_id
 		WHERE l.job_state = TRUE
 		  AND c.visited = FALSE
-		GROUP BY c.company_id, c.company_apply_url, c.last_scanned_at
+		GROUP BY c.company_id, c.job_board_public_url, c.last_scanned_at
 		ORDER BY c.last_scanned_at ASC NULLS FIRST
 		LIMIT 1;
 	`)
@@ -3953,14 +3953,14 @@ func (s *PostgresStore) SeekViteLifecycle(firstrun bool) ([]models.ViteLifecycle
 	}
 	rows, err := s.db.Query(`
 		SELECT c.company_id,
-		       c.company_apply_url,
+		       c.job_board_public_url ,
 		       array_agg(j.job_id::text) AS job_ids
-		FROM company_vite c
-		JOIN jobs_vite j ON j.company_id = c.company_id
-		JOIN job_lifecycle_vite l ON l.job_id = j.job_id
+		FROM company_jobvite c
+		JOIN jobs_jobvite j ON j.company_id = c.company_id
+		JOIN job_lifecycle_jobvite l ON l.job_id = j.job_id
 		WHERE l.job_state = TRUE
 		  AND c.visited = FALSE
-		GROUP BY c.company_id, c.company_apply_url, c.last_scanned_at
+		GROUP BY c.company_id, c.job_board_public_url , c.last_scanned_at
 		ORDER BY c.last_scanned_at ASC NULLS FIRST
 		LIMIT 1;
 	`)
@@ -4071,14 +4071,14 @@ func (s *PostgresStore) SeekGemLifecycle(firstrun bool) ([]models.GemLifecycle, 
 	}
 	rows, err := s.db.Query(`
 		SELECT c.company_id,
-		       c.company_apply_url,
+		       c.job_board_public_url,
 		       array_agg(j.job_id::text) AS job_ids
 		FROM company_gem c
 		JOIN jobs_gem j ON j.company_id = c.company_id
 		JOIN job_lifecycle_gem l ON l.job_id = j.job_id
 		WHERE l.job_state = TRUE
 		  AND c.visited = FALSE
-		GROUP BY c.company_id, c.company_apply_url, c.last_scanned_at
+		GROUP BY c.company_id, c.job_board_public_url, c.last_scanned_at
 		ORDER BY c.last_scanned_at ASC NULLS FIRST
 		LIMIT 1;
 	`)
@@ -4189,14 +4189,14 @@ func (s *PostgresStore) SeekHomeLifecycle(firstrun bool) ([]models.HomeLifecycle
 	}
 	rows, err := s.db.Query(`
 		SELECT c.company_id,
-		       c.company_apply_url,
+		       c.job_board_public_url,
 		       array_agg(j.job_id::text) AS job_ids
 		FROM company_home c
 		JOIN jobs_home j ON j.company_id = c.company_id
 		JOIN job_lifecycle_home l ON l.job_id = j.job_id
 		WHERE l.job_state = TRUE
 		  AND c.visited = FALSE
-		GROUP BY c.company_id, c.company_apply_url, c.last_scanned_at
+		GROUP BY c.company_id, c.job_board_public_url, c.last_scanned_at
 		ORDER BY c.last_scanned_at ASC NULLS FIRST
 		LIMIT 1;
 	`)
@@ -4307,14 +4307,14 @@ func (s *PostgresStore) SeekPersLifecycle(firstrun bool) ([]models.PersLifecycle
 	}
 	rows, err := s.db.Query(`
 		SELECT c.company_id,
-		       c.company_apply_url,
+		       c.job_board_public_url,
 		       array_agg(j.job_id::text) AS job_ids
 		FROM company_pers c
 		JOIN jobs_pers j ON j.company_id = c.company_id
 		JOIN job_lifecycle_pers l ON l.job_id = j.job_id
 		WHERE l.job_state = TRUE
 		  AND c.visited = FALSE
-		GROUP BY c.company_id, c.company_apply_url, c.last_scanned_at
+		GROUP BY c.company_id, c.job_board_public_url, c.last_scanned_at
 		ORDER BY c.last_scanned_at ASC NULLS FIRST
 		LIMIT 1;
 	`)
@@ -4543,14 +4543,14 @@ func (s *PostgresStore) SeekKekLifecycle(firstrun bool) ([]models.KekLifecycle, 
 	}
 	rows, err := s.db.Query(`
 		SELECT c.company_id,
-		       c.company_apply_url,
+		       c.job_board_public_url,
 		       array_agg(j.job_id::text) AS job_ids
 		FROM company_kek c
 		JOIN jobs_kek j ON j.company_id = c.company_id
 		JOIN job_lifecycle_kek l ON l.job_id = j.job_id
 		WHERE l.job_state = TRUE
 		  AND c.visited = FALSE
-		GROUP BY c.company_id, c.company_apply_url, c.last_scanned_at
+		GROUP BY c.company_id, c.job_board_public_url, c.last_scanned_at
 		ORDER BY c.last_scanned_at ASC NULLS FIRST
 		LIMIT 1;
 	`)
@@ -4661,14 +4661,14 @@ func (s *PostgresStore) SeekHrmLifecycle(firstrun bool) ([]models.HrmLifecycle, 
 	}
 	rows, err := s.db.Query(`
 		SELECT c.company_id,
-		       c.company_apply_url,
+		       c.job_board_public_url,
 		       array_agg(j.job_id::text) AS job_ids
 		FROM company_hrm c
 		JOIN jobs_hrm j ON j.company_id = c.company_id
 		JOIN job_lifecycle_hrm l ON l.job_id = j.job_id
 		WHERE l.job_state = TRUE
 		  AND c.visited = FALSE
-		GROUP BY c.company_id, c.company_apply_url, c.last_scanned_at
+		GROUP BY c.company_id, c.job_board_public_url, c.last_scanned_at
 		ORDER BY c.last_scanned_at ASC NULLS FIRST
 		LIMIT 1;
 	`)
@@ -4779,14 +4779,14 @@ func (s *PostgresStore) SeekSfLifecycle(firstrun bool) ([]models.SfLifecycle, er
 	}
 	rows, err := s.db.Query(`
 		SELECT c.company_id,
-		       c.company_apply_url,
+		       c.job_board_public_url,
 		       array_agg(j.job_id::text) AS job_ids
 		FROM company_sf c
 		JOIN jobs_sf j ON j.company_id = c.company_id
 		JOIN job_lifecycle_sf l ON l.job_id = j.job_id
 		WHERE l.job_state = TRUE
 		  AND c.visited = FALSE
-		GROUP BY c.company_id, c.company_apply_url, c.last_scanned_at
+		GROUP BY c.company_id, c.job_board_public_url, c.last_scanned_at
 		ORDER BY c.last_scanned_at ASC NULLS FIRST
 		LIMIT 1;
 	`)
@@ -4897,14 +4897,14 @@ func (s *PostgresStore) SeekManaLifecycle(firstrun bool) ([]models.ManaLifecycle
 	}
 	rows, err := s.db.Query(`
 		SELECT c.company_id,
-		       c.company_apply_url,
+		       c.job_board_public_url  ,
 		       array_agg(j.job_id::text) AS job_ids
 		FROM company_mana c
 		JOIN jobs_mana j ON j.company_id = c.company_id
 		JOIN job_lifecycle_mana l ON l.job_id = j.job_id
 		WHERE l.job_state = TRUE
 		  AND c.visited = FALSE
-		GROUP BY c.company_id, c.company_apply_url, c.last_scanned_at
+		GROUP BY c.company_id, c.job_board_public_url  , c.last_scanned_at
 		ORDER BY c.last_scanned_at ASC NULLS FIRST
 		LIMIT 1;
 	`)
@@ -5015,14 +5015,14 @@ func (s *PostgresStore) SeekIcimLifecycle(firstrun bool) ([]models.IcimLifecycle
 	}
 	rows, err := s.db.Query(`
 		SELECT c.company_id,
-		       c.company_apply_url,
+		       c.job_board_public_url,
 		       array_agg(j.job_id::text) AS job_ids
 		FROM company_icim c
 		JOIN jobs_icim j ON j.company_id = c.company_id
 		JOIN job_lifecycle_icim l ON l.job_id = j.job_id
 		WHERE l.job_state = TRUE
 		  AND c.visited = FALSE
-		GROUP BY c.company_id, c.company_apply_url, c.last_scanned_at
+		GROUP BY c.company_id, c.job_board_public_url, c.last_scanned_at
 		ORDER BY c.last_scanned_at ASC NULLS FIRST
 		LIMIT 1;
 	`)
