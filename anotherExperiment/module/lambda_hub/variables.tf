@@ -260,26 +260,49 @@ variable "s3_output_bucket_brez_cache_name" {
     type = string
 }
 
+variable "s3_output_bucket_brez_store_name" {
+    type = string
+}
+
 variable "s3_output_bucket_recruit_cache_name" {
+    type = string
+}
+
+variable "s3_output_bucket_recruit_store_name" {
     type = string
 }
 
 variable "s3_output_bucket_tailor_cache_name" {
     type = string
 }
+variable "s3_output_bucket_tailor_store_name" {
+    type = string
+}
 variable "s3_output_bucket_rip_cache_name" {
+    type = string
+}
+variable "s3_output_bucket_rip_store_name" {
     type = string
 }
 
 variable "s3_output_bucket_pin_cache_name" {
     type = string
 }
+variable "s3_output_bucket_pin_store_name" {
+    type = string
+}
 
 variable "s3_output_bucket_zoho_cache_name" {
     type = string
 }
+variable "s3_output_bucket_zoho_store_name" {
+    type = string
+}
 
 variable "s3_output_bucket_jazz_cache_name" {
+    type = string
+}
+variable "s3_output_bucket_jazz_store_name" {
     type = string
 }
 
@@ -287,32 +310,63 @@ variable "s3_output_bucket_dov_cache_name" {
     type = string
 }
 
+variable "s3_output_bucket_dov_store_name" {
+    type = string
+}
+
 variable "s3_output_bucket_home_cache_name" {
+    type = string
+}
+
+variable "s3_output_bucket_home_store_name" {
     type = string
 }
 
 variable "s3_output_bucket_gem_cache_name" {
     type = string
 }
+variable "s3_output_bucket_gem_store_name" {
+    type = string
+}
 
 variable "s3_output_bucket_vite_cache_name" {
+    type = string
+}
+variable "s3_output_bucket_vite_store_name" {
     type = string
 }
 
 variable "s3_output_bucket_pers_cache_name" {
     type = string
 }
+variable "s3_output_bucket_pers_store_name" {
+    type = string
+}
 
 variable "s3_output_bucket_kek_cache_name" {
+    type = string
+}
+
+variable "s3_output_bucket_kek_store_name" {
     type = string
 }
 variable "s3_output_bucket_hrm_cache_name" {
     type = string
 }
+variable "s3_output_bucket_hrm_store_name" {
+    type = string
+}
 variable "s3_output_bucket_sf_cache_name" {
     type = string
 }
+
+variable "s3_output_bucket_sf_store_name" {
+    type = string
+}
 variable "s3_output_bucket_mana_cache_name" {
+    type = string
+}
+variable "s3_output_bucket_mana_store_name" {
     type = string
 }
 

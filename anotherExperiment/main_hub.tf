@@ -71,6 +71,7 @@ module "lambda_hub"{
     sqs_cordinator_home_arn = module.sqs_hub.coordinator_home_sqs_queue_arn
     sqs_coordinator_home_sqs_queue_id = module.sqs_hub.coordinator_home_sqs_queue_id
     sqs_cordinator_pers_arn = module.sqs_hub.coordinator_pers_sqs_queue_arn
+
     sqs_cordinator_kek_arn = module.sqs_hub.coordinator_kek_sqs_queue_arn
     sqs_coordinator_pers_sqs_queue_id = module.sqs_hub.coordinator_pers_sqs_queue_id
     sqs_coordinator_kek_sqs_queue_id = module.sqs_hub.coordinator_kek_sqs_queue_id
@@ -94,21 +95,51 @@ module "lambda_hub"{
     s3_output_bucket_green_cache_name = module.s3.s3_bucket_output_green_cache_name
     s3_output_bucket_ash_cache_name = module.s3.s3_bucket_output_ash_cache_name
     s3_output_bucket_brez_cache_name = module.s3.s3_bucket_output_brez_cache_name
+    s3_output_bucket_brez_store_name = module.s3.s3_bucket_output_brez_store_name
     s3_output_bucket_recruit_cache_name = module.s3.s3_bucket_output_recruit_cache_name
+    s3_output_bucket_recruit_store_name = module.s3.s3_bucket_output_recruit_store_name
+
     s3_output_bucket_tailor_cache_name = module.s3.s3_bucket_output_tailor_cache_name
+    s3_output_bucket_tailor_store_name = module.s3.s3_bucket_output_tailor_store_name
+
     s3_output_bucket_rip_cache_name = module.s3.s3_bucket_output_rip_cache_name
+    s3_output_bucket_rip_store_name = module.s3.s3_bucket_output_rip_store_name
+
     s3_output_bucket_pin_cache_name = module.s3.s3_bucket_output_pin_cache_name
+    s3_output_bucket_pin_store_name = module.s3.s3_bucket_output_pin_store_name
+
     s3_output_bucket_zoho_cache_name = module.s3.s3_bucket_output_zoho_cache_name
+    s3_output_bucket_zoho_store_name = module.s3.s3_bucket_output_zoho_store_name
+
     s3_output_bucket_jazz_cache_name = module.s3.s3_bucket_output_jazz_cache_name
+    s3_output_bucket_jazz_store_name = module.s3.s3_bucket_output_jazz_store_name
+
     s3_output_bucket_dov_cache_name = module.s3.s3_bucket_output_dov_cache_name
+    s3_output_bucket_dov_store_name = module.s3.s3_bucket_output_dov_store_name
+    s3_output_bucket_gem_store_name = module.s3.s3_bucket_output_gem_store_name
+
     s3_output_bucket_gem_cache_name = module.s3.s3_bucket_output_gem_cache_name
     s3_output_bucket_vite_cache_name = module.s3.s3_bucket_output_vite_cache_name
+    s3_output_bucket_vite_store_name = module.s3.s3_bucket_output_vite_store_name
+
     s3_output_bucket_home_cache_name = module.s3.s3_bucket_output_home_cache_name
+    s3_output_bucket_home_store_name = module.s3.s3_bucket_output_home_store_name
+
     s3_output_bucket_pers_cache_name = module.s3.s3_bucket_output_pers_cache_name
+    s3_output_bucket_pers_store_name = module.s3.s3_bucket_output_pers_store_name
+
     s3_output_bucket_kek_cache_name = module.s3.s3_bucket_output_kek_cache_name
+    s3_output_bucket_kek_store_name = module.s3.s3_bucket_output_kek_store_name
+
     s3_output_bucket_hrm_cache_name = module.s3.s3_bucket_output_hrm_cache_name
+    s3_output_bucket_hrm_store_name = module.s3.s3_bucket_output_hrm_store_name
+
     s3_output_bucket_sf_cache_name = module.s3.s3_bucket_output_sf_cache_name
+    s3_output_bucket_sf_store_name = module.s3.s3_bucket_output_sf_store_name
+
     s3_output_bucket_mana_cache_name = module.s3.s3_bucket_output_mana_cache_name
+    s3_output_bucket_mana_store_name = module.s3.s3_bucket_output_mana_store_name
+
     account_pool_table_work = module.dynamodb_hub.accountpoolwork_table_name
     account_pool_table_work_arn = module.dynamodb_hub.accountpoolwork_table_arn
     account_pool_table_orac_arn = module.dynamodb_hub.accountpoolorac_table_arn

@@ -396,6 +396,7 @@ resource "aws_lambda_function" "orchestrator_smart" {
             sqs_queue_id = var.sqs_coordinator_smart_sqs_queue_id
             //TODO : if sqs_deadletter_arn = var.sqs_deadletter_arn it means parsing has gone wrong
             account_pool_table_smart= var.account_pool_table_smart_arn
+            s3_source_bucket = var.s3_output_bucket_smart_store_name
         }
     }
     #depends_on = [aws_cloudwatch_log_group.processor]
@@ -566,6 +567,7 @@ resource "aws_lambda_function" "seek_brez_posts" {
         variables = {
             RoleArn = var.aws_iam_role_main_arn
             output_bucket= var.s3_output_bucket_brez_cache_name
+            s3_source_bucket= var.s3_output_bucket_brez_store_name
             sqs_queue_id = var.sqs_coordinator_brez_sqs_queue_id
             //TODO : if sqs_deadletter_arn = var.sqs_deadletter_arn it means parsing has gone wrong
         }
@@ -587,6 +589,7 @@ resource "aws_lambda_function" "seek_recruit_posts" {
             RoleArn = var.aws_iam_role_main_arn
             output_bucket= var.s3_output_bucket_recruit_cache_name
             sqs_queue_id = var.sqs_coordinator_recruit_sqs_queue_id
+            s3_source_bucket = var.s3_output_bucket_recruit_store_name
             //TODO : if sqs_deadletter_arn = var.sqs_deadletter_arn it means parsing has gone wrong
         }
     }
@@ -608,6 +611,7 @@ resource "aws_lambda_function" "seek_tailor_posts" {
             RoleArn = var.aws_iam_role_main_arn
             output_bucket= var.s3_output_bucket_tailor_cache_name
             sqs_queue_id = var.sqs_coordinator_tailor_sqs_queue_id
+            s3_source_bucket = var.s3_output_bucket_tailor_store_name
             //TODO : if sqs_deadletter_arn = var.sqs_deadletter_arn it means parsing has gone wrong
         }
     }
@@ -630,6 +634,7 @@ resource "aws_lambda_function" "seek_rip_posts" {
             RoleArn = var.aws_iam_role_main_arn
             output_bucket= var.s3_output_bucket_rip_cache_name
             sqs_queue_id = var.sqs_coordinator_rip_sqs_queue_id
+            s3_source_bucket = var.s3_output_bucket_rip_store_name
             //TODO : if sqs_deadletter_arn = var.sqs_deadletter_arn it means parsing has gone wrong
         }
     }
@@ -652,6 +657,7 @@ resource "aws_lambda_function" "seek_pin_posts" {
             RoleArn = var.aws_iam_role_main_arn
             output_bucket= var.s3_output_bucket_pin_cache_name
             sqs_queue_id = var.sqs_coordinator_pin_sqs_queue_id
+            s3_source_bucket = var.s3_output_bucket_pin_store_name
             //TODO : if sqs_deadletter_arn = var.sqs_deadletter_arn it means parsing has gone wrong
         }
     }
@@ -673,6 +679,7 @@ resource "aws_lambda_function" "seek_zoho_posts" {
             RoleArn = var.aws_iam_role_main_arn
             output_bucket= var.s3_output_bucket_zoho_cache_name
             sqs_queue_id = var.sqs_coordinator_zoho_sqs_queue_id
+            s3_source_bucket = var.s3_output_bucket_zoho_store_name
             //TODO : if sqs_deadletter_arn = var.sqs_deadletter_arn it means parsing has gone wrong
         }
     }
@@ -694,6 +701,7 @@ resource "aws_lambda_function" "seek_jazz_posts" {
             RoleArn = var.aws_iam_role_main_arn
             output_bucket= var.s3_output_bucket_jazz_cache_name
             sqs_queue_id = var.sqs_coordinator_jazz_sqs_queue_id
+            s3_source_bucket = var.s3_output_bucket_jazz_store_name
             //TODO : if sqs_deadletter_arn = var.sqs_deadletter_arn it means parsing has gone wrong
         }
     }
@@ -715,6 +723,7 @@ resource "aws_lambda_function" "seek_dov_posts" {
             RoleArn = var.aws_iam_role_main_arn
             output_bucket= var.s3_output_bucket_dov_cache_name
             sqs_queue_id = var.sqs_coordinator_dov_sqs_queue_id
+            s3_source_bucket = var.s3_output_bucket_dov_store_name
             //TODO : if sqs_deadletter_arn = var.sqs_deadletter_arn it means parsing has gone wrong
         }
     }
@@ -736,6 +745,8 @@ resource "aws_lambda_function" "seek_gem_posts" {
             RoleArn = var.aws_iam_role_main_arn
             output_bucket= var.s3_output_bucket_gem_cache_name
             sqs_queue_id = var.sqs_coordinator_gem_sqs_queue_id
+            s3_source_bucket = var.s3_output_bucket_gem_store_name
+            
             //TODO : if sqs_deadletter_arn = var.sqs_deadletter_arn it means parsing has gone wrong
         }
     }
@@ -757,6 +768,7 @@ resource "aws_lambda_function" "seek_vite_posts" {
             RoleArn = var.aws_iam_role_main_arn
             output_bucket= var.s3_output_bucket_vite_cache_name
             sqs_queue_id = var.sqs_coordinator_vite_sqs_queue_id
+            s3_source_bucket = var.s3_output_bucket_vite_store_name
             //TODO : if sqs_deadletter_arn = var.sqs_deadletter_arn it means parsing has gone wrong
         }
     }
@@ -778,6 +790,7 @@ resource "aws_lambda_function" "seek_home_posts" {
             RoleArn = var.aws_iam_role_main_arn
             output_bucket= var.s3_output_bucket_home_cache_name
             sqs_queue_id = var.sqs_coordinator_home_sqs_queue_id
+            s3_source_bucket = var.s3_output_bucket_home_store_name
             //TODO : if sqs_deadletter_arn = var.sqs_deadletter_arn it means parsing has gone wrong
         }
     }
@@ -799,6 +812,7 @@ resource "aws_lambda_function" "seek_pers_posts" {
             RoleArn = var.aws_iam_role_main_arn
             output_bucket= var.s3_output_bucket_pers_cache_name
             sqs_queue_id = var.sqs_coordinator_pers_sqs_queue_id
+            s3_source_bucket = var.s3_output_bucket_pers_store_name
             //TODO : if sqs_deadletter_arn = var.sqs_deadletter_arn it means parsing has gone wrong
         }
     }
@@ -820,6 +834,7 @@ resource "aws_lambda_function" "seek_kek_posts" {
             RoleArn = var.aws_iam_role_main_arn
             output_bucket= var.s3_output_bucket_kek_cache_name
             sqs_queue_id = var.sqs_coordinator_kek_sqs_queue_id
+            s3_source_bucket = var.s3_output_bucket_kek_store_name
             //TODO : if sqs_deadletter_arn = var.sqs_deadletter_arn it means parsing has gone wrong
         }
     }
@@ -841,6 +856,7 @@ resource "aws_lambda_function" "seek_hrm_posts" {
             RoleArn = var.aws_iam_role_main_arn
             output_bucket= var.s3_output_bucket_hrm_cache_name
             sqs_queue_id = var.sqs_coordinator_hrm_sqs_queue_id
+            s3_source_bucket = var.s3_output_bucket_hrm_store_name
             //TODO : if sqs_deadletter_arn = var.sqs_deadletter_arn it means parsing has gone wrong
         }
     }
@@ -862,6 +878,7 @@ resource "aws_lambda_function" "seek_mana_posts" {
             RoleArn = var.aws_iam_role_main_arn
             output_bucket= var.s3_output_bucket_mana_cache_name
             sqs_queue_id = var.sqs_coordinator_mana_sqs_queue_id
+            s3_source_bucket = var.s3_output_bucket_mana_store_name
             //TODO : if sqs_deadletter_arn = var.sqs_deadletter_arn it means parsing has gone wrong
         }
     }
@@ -883,6 +900,7 @@ resource "aws_lambda_function" "seek_sf_posts" {
             RoleArn = var.aws_iam_role_main_arn
             output_bucket= var.s3_output_bucket_sf_cache_name
             sqs_queue_id = var.sqs_coordinator_sf_sqs_queue_id
+            s3_source_bucket = var.s3_output_bucket_sf_store_name
             //TODO : if sqs_deadletter_arn = var.sqs_deadletter_arn it means parsing has gone wrong
         }
     }
