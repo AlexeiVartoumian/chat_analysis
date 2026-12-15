@@ -4425,14 +4425,14 @@ func (s *PostgresStore) SeekDovLifecycle(firstrun bool) ([]models.DovLifecycle, 
 	}
 	rows, err := s.db.Query(`
 		SELECT c.company_id,
-		       c.company_apply_url,
+		       c.job_board_public_url,
 		       array_agg(j.job_id::text) AS job_ids
 		FROM company_dov c
 		JOIN jobs_dov j ON j.company_id = c.company_id
 		JOIN job_lifecycle_dov l ON l.job_id = j.job_id
 		WHERE l.job_state = TRUE
 		  AND c.visited = FALSE
-		GROUP BY c.company_id, c.company_apply_url, c.last_scanned_at
+		GROUP BY c.company_id, c.job_board_public_url, c.last_scanned_at
 		ORDER BY c.last_scanned_at ASC NULLS FIRST
 		LIMIT 1;
 	`)
