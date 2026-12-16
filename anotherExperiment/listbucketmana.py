@@ -151,9 +151,9 @@ with open("keys_mana.json" , "w" , encoding="utf-8" ) as f:
             forgive(unique ,output[timeline_key][0])
             output[timeline_key][0][unique][3] = document
 
-        # if document.startswith("deadlinks"):
-        #     forgive(unique ,output[timeline_key][0])
-        #     output[timeline_key][0][unique][2] = document
+        if document.startswith("deadlinks"):
+            forgive(unique ,output[timeline_key][0])
+            output[timeline_key][0][unique][4] = document
         
      
        
