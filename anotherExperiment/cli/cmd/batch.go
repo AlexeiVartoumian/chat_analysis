@@ -385,6 +385,11 @@ func CsvFile(filepath string, tablename string) error {
 		return nil
 	}
 
+	if tablename == "DEADLINKS_PIN" && len(records) > 0 {
+		DeadLinks_Pin(records, filepath)
+		return nil
+	}
+
 	if tablename == "COMPANY_ZOHO" && len(records) > 0 {
 		Company_Zoho(records, tablename)
 		return nil
@@ -5866,6 +5871,36 @@ func Jobs_DescriptionPinLoader(record map[string]string) (models.JobDescription_
 	}, nil
 }
 
+func DeadLinks_Pin(records []map[string]string, filepath string) {
+	closedAt, err := fileTime(filepath)
+	if err != nil {
+		fmt.Println("bad filename timestamp", filepath, err)
+		return
+	}
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	for _, record := range records {
+		if strings.TrimSpace(record["origin"]) != "pin" {
+			continue
+		}
+		id := strings.TrimSpace(record["job_id"])
+		if id == "" {
+			continue
+		}
+		if _, err := db.Exec(`
+			UPDATE job_lifecycle_pin
+			SET job_state = FALSE,
+			    first_seen_closed_at = COALESCE(first_seen_closed_at, $2)
+			WHERE job_id = $1`, id, closedAt); err != nil {
+			fmt.Println("dead update failed", id, ErrorHandler(err, "dead update"))
+		}
+	}
+}
 func Company_JazzLoader(record map[string]string) (models.COMPANY_JAZZ, error) {
 	v := models.COMPANY_JAZZ{
 		Slug:        strings.ToLower(strings.TrimSpace(record["slug"])), // subdomain: DNS, case-insensitive
