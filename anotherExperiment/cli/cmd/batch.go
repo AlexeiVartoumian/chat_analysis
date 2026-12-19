@@ -404,6 +404,16 @@ func CsvFile(filepath string, tablename string) error {
 		return nil
 	}
 
+	if tablename == "LIVE_ZOHO" && len(records) > 0 {
+		Live_Zoho(records, filepath)
+		return nil
+	}
+
+	if tablename == "DEADLINKS_ZOHO" && len(records) > 0 {
+		DeadLinks_Zoho(records, filepath)
+		return nil
+	}
+
 	if tablename == "COMPANY_JAZZ" && len(records) > 0 {
 		Company_Jazz(records, tablename)
 		return nil
@@ -5544,6 +5554,7 @@ func Jobs_LifecycleZoho(records []map[string]string, tablename string, filepath 
 	}
 	log.Printf("%s: %d created, %d already tracked, %d failed", tablename, created, existed, failed)
 }
+
 func Jobs_LifecycleJazz(records []map[string]string, tablename string, filepath string) {
 	seenAt, err := fileTime(filepath)
 	if err != nil {
@@ -6150,6 +6161,63 @@ func Jobs_DescriptionZohoLoader(record map[string]string) (models.JobDescription
 		return v, fmt.Errorf("description row missing job_id")
 	}
 	return v, nil
+}
+func Live_Zoho(records []map[string]string, filepath string) {
+	seenAt, err := fileTime(filepath)
+	if err != nil {
+		fmt.Println("bad filename timestamp", filepath, err)
+		return
+	}
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	for _, record := range records {
+		id := strings.TrimSpace(record["job_id"])
+		if id == "" {
+			continue
+		}
+		if _, err := db.Exec(`
+			UPDATE job_lifecycle_zoho
+			SET job_state = TRUE, last_seen_listed_at = $2, first_seen_closed_at = NULL
+			WHERE job_id = $1`, id, seenAt); err != nil {
+			fmt.Println("live update failed", id, ErrorHandler(err, "live update"))
+		}
+	}
+}
+
+func DeadLinks_Zoho(records []map[string]string, filepath string) {
+	closedAt, err := fileTime(filepath)
+	if err != nil {
+		fmt.Println("bad filename timestamp", filepath, err)
+		return
+	}
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	for _, record := range records {
+		if strings.TrimSpace(record["origin"]) != "rip" {
+			continue
+		}
+		id := strings.TrimSpace(record["job_id"])
+		if id == "" {
+			continue
+		}
+		if _, err := db.Exec(`
+			UPDATE job_lifecycle_zoho
+			SET job_state = FALSE,
+			    first_seen_closed_at = COALESCE(first_seen_closed_at, $2)
+			WHERE job_id = $1`, id, closedAt); err != nil {
+			fmt.Println("dead update failed", id, ErrorHandler(err, "dead update"))
+		}
+	}
 }
 
 func Company_TailorLoader(record map[string]string) (models.COMPANY_TAILOR, error) {
