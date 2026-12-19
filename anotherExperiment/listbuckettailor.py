@@ -147,7 +147,7 @@ with open("keys_tailor.json" , "w" , encoding="utf-8" ) as f:
 
         if document.startswith("deadlinks"):
             forgive(unique ,output[timeline_key][0])
-            output[timeline_key][0][unique][4] = document
+            output[timeline_key][0][unique][3] = document
 
 
         
