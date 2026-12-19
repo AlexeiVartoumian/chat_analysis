@@ -84,7 +84,7 @@ with open("newkeys_zoho.txt" , "w" , encoding="utf-8") as f :
 def forgive(key , mydict ):
 
     if key not in mydict:
-        mydict[key] =  [0] *5   
+        mydict[key] =  [0] *6   
     return mydict
 
 def dblforgive(key , mydict ):
@@ -149,9 +149,13 @@ with open("keys_zoho.json" , "w" , encoding="utf-8" ) as f:
             forgive(unique ,output[timeline_key][0])
             output[timeline_key][0][unique][3] = document
 
-        if document.startswith("deadlinks"):
+        if document.startswith("live"):
             forgive(unique ,output[timeline_key][0])
             output[timeline_key][0][unique][4] = document
+
+        if document.startswith("deadlinks"):
+            forgive(unique ,output[timeline_key][0])
+            output[timeline_key][0][unique][5] = document
 
         # if document.startswith("deadlinks"):
         #     forgive(unique ,output[timeline_key][0])
