@@ -3946,7 +3946,7 @@ func (s *PostgresStore) SeekViteLifecycle(firstrun bool) ([]models.ViteLifecycle
 
 	if firstrun == true {
 		_, err := s.db.Exec(`
-		UPDATE COMPANY_VITE SET visited = FALSE`)
+		UPDATE COMPANY_JOBVITE SET visited = FALSE`)
 		if err != nil {
 			return nil, utils.ErrorHandler(err, " first run errored on db output")
 		}
@@ -3985,7 +3985,7 @@ func (s *PostgresStore) SeekViteLifecycle(firstrun bool) ([]models.ViteLifecycle
 	}
 	for _, greenLifecycle := range output {
 		if _, err := s.db.Exec(
-			`UPDATE company_vite SET visited = TRUE, last_scanned_at = now() WHERE company_id = $1`,
+			`UPDATE company_jobvite SET visited = TRUE, last_scanned_at = now() WHERE company_id = $1`,
 			greenLifecycle.CompanyId,
 		); err != nil {
 			return nil, utils.ErrorHandler(err, "update error on company_vite visited")
