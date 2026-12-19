@@ -6203,7 +6203,7 @@ func DeadLinks_Zoho(records []map[string]string, filepath string) {
 	defer db.Close()
 
 	for _, record := range records {
-		if strings.TrimSpace(record["origin"]) != "rip" {
+		if strings.TrimSpace(record["origin"]) != "zoho" {
 			continue
 		}
 		id := strings.TrimSpace(record["job_id"])
