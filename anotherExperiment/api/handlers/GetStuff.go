@@ -694,7 +694,7 @@ func SummonSpotv2(SearchTerms []sqlconnect.SearchTerm, instance_id string, first
 
 		return payload, nil
 	}
-	cmd := exec.Command("python3", "/home/ubuntu/sendssm2.py", "no", instance_id)
+	cmd := exec.Command("python3", filepath, "no", instance_id)
 	cmd.Stdin = bytes.NewReader(payload)
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
