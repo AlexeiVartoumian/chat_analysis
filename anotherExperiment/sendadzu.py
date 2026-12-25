@@ -22,15 +22,20 @@ import base64
 
 
 
+# if len(sys.argv) > 1:
+#     first_run = sys.argv[1]
+#     #first_run = sys.argv[2]
+#     #instance_id = sys.argv[3] or None
+
 if len(sys.argv) > 1:
-    numberof = sys.argv[1]
-    first_run = sys.argv[2]
-    instance_id = sys.argv[3] or None
+    first_run = sys.argv[1] == "yes"
+else:
+    sys.exit("missing first_run")
 
 search_terms = json.loads(sys.stdin.read())
 encoded = base64.b64encode(json.dumps(search_terms).encode()).decode()
 
-search_terms = json.loads(sys.stdin.read())
+
 numberof= 1
 dynamodb = boto3.resource('dynamodb' , region_name='eu-west-2')
 
