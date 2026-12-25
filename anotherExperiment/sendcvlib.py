@@ -23,16 +23,17 @@ import base64
 search_term = "cloud engineer"
 search_term_id = -1
 
-if len(sys.argv) > 1:
-#     numberof = sys.argv[1]
-#     first_run = sys.argv[2]
-#     instance_id = sys.argv[3]
-    search_term = sys.argv[1]
-    search_term_id = sys.argv[2]
+# if len(sys.argv) > 1:
+# #     numberof = sys.argv[1]
+# #     first_run = sys.argv[2]
+# #     instance_id = sys.argv[3]
+#     search_term = sys.argv[1]
+#     search_term_id = sys.argv[2]
 
+search_terms = json.loads(sys.stdin.read())
 # leads = json.loads(sys.stdin.read())
 # encoded = base64.b64encode(json.dumps(leads).encode()).decode()
-numberof= 1
+
 dynamodb = boto3.resource('dynamodb' , region_name='eu-west-2')
 
 #filepool_table_name = "filepoolstore_cvlib"
@@ -111,9 +112,12 @@ def acquire_lock(workflow_id):
         raise
 
 scroller_count = 1
-numberof = int(numberof)
 first_run = "true"
-for count in range(numberof):
+for term in search_terms:
+    search_term_id = term["id"]
+    search_term = term["search_term"]
+    workflow_id = str(uuid.uuid4())
+    # rest of the loop unchanged
     workflow_id = str(uuid.uuid4())
     message = json.dumps({
         "workflow_type": "search_term",
