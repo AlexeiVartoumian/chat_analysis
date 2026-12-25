@@ -154,6 +154,17 @@ for term in search_terms:
                 ]
             }
         )
+        result = wait_for_command(
+            ssm_client,
+            ssm_response['Command']['CommandId'],
+            instance_id,
+            timeout=600,
+        )
+        print("extractprofile:", result['Status'])
+        print(result['StandardOutputContent'])
+        if result['Status'] != 'Success':
+            print(result['StandardErrorContent'])
+            raise RuntimeError("extractprofile.py failed")
 
     ssm_client = boto3.client('ssm', region_name="eu-west-2")
 
