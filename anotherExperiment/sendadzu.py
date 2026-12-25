@@ -25,7 +25,7 @@ import base64
 if len(sys.argv) > 1:
     numberof = sys.argv[1]
     first_run = sys.argv[2]
-    instance_id = sys.argv[3]
+    instance_id = sys.argv[3] or None
 
 search_terms = json.loads(sys.stdin.read())
 encoded = base64.b64encode(json.dumps(search_terms).encode()).decode()
