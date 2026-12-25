@@ -114,7 +114,7 @@ def acquire_lock(workflow_id):
 scroller_count = 1
 first_run = "true"
 for term in search_terms:
-    search_term_id = term["id"]
+    search_term_id = term["search_term_id"]
     search_term = term["search_term"]
     workflow_id = str(uuid.uuid4())
     # rest of the loop unchanged
