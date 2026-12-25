@@ -84,4 +84,10 @@ locals{
 
     s3_bucket_name_output_icim_cache = var.s3_bucket_name_output_icim_cache
     s3_bucket_name_output_icim_store = var.s3_bucket_name_output_icim_store
+
+    s3_bucket_name_output_adzu_cache = var.s3_bucket_name_output_adzu_cache
+    s3_bucket_name_output_adzu_store = var.s3_bucket_name_output_adzu_store
+
+    s3_bucket_name_output_cvlib_cache = var.s3_bucket_name_output_cvlib_cache
+    s3_bucket_name_output_cvlib_store = var.s3_bucket_name_output_cvlib_store
 }

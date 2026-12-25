@@ -81,6 +81,8 @@ module "lambda_hub"{
     sqs_coordinator_sf_sqs_queue_id = module.sqs_hub.coordinator_sf_sqs_queue_id
     sqs_cordinator_mana_arn = module.sqs_hub.coordinator_mana_sqs_queue_arn
     sqs_coordinator_mana_sqs_queue_id = module.sqs_hub.coordinator_mana_sqs_queue_id
+    sqs_cordinator_cvlib_arn = module.sqs_hub.coordinator_cvlib_sqs_queue_arn
+    sqs_coordinator_cvlib_sqs_queue_id = module.sqs_hub.coordinator_cvlib_sqs_queue_id
     aws_iam_role_main_arn = module.iam_hub.aws_iam_role_main_arn
     account_pool_table =  module.dynamodb_hub.accountpool_table_name
     file_pool_table =  module.dynamodb_hub.filepool_table_name
@@ -139,6 +141,9 @@ module "lambda_hub"{
 
     s3_output_bucket_mana_cache_name = module.s3.s3_bucket_output_mana_cache_name
     s3_output_bucket_mana_store_name = module.s3.s3_bucket_output_mana_store_name
+
+    s3_output_bucket_cvlib_cache_name = module.s3.s3_bucket_output_cvlib_cache_name
+    s3_output_bucket_cvlib_store_name = module.s3.s3_bucket_output_cvlib_store_name
 
     account_pool_table_work = module.dynamodb_hub.accountpoolwork_table_name
     account_pool_table_work_arn = module.dynamodb_hub.accountpoolwork_table_arn
@@ -224,6 +229,8 @@ module "iam_hub_attachments" {
 
     sqs_coordinator_arn_sf = module.sqs_hub.coordinator_sf_sqs_queue_arn
 
+    sqs_coordinator_arn_cvlib = module.sqs_hub.coordinator_cvlib_sqs_queue_arn
+    
     account_pool_table_deed = module.dynamodb_hub.accountpooldeed_table_name
     account_pool_table_work = module.dynamodb_hub.accountpoolwork_table_name
     #account_pool_table_stream_arn = module.dynamodb_hub.accountpoolwork_stream_arn
@@ -241,6 +248,8 @@ module "iam_hub_attachments" {
     account_pool_table_workaworka = module.dynamodb_hub.accountpoolworkaworka_table_name
 
     account_pool_table_icim = module.dynamodb_hub.accountpoolicim_table_name
+
+    account_pool_table_adzu = module.dynamodb_hub.accountpooladzu_table_name
 
     
     s3_output_bucket_ash_cache_arn = module.s3.s3_bucket_output_ash_cache_arn
@@ -320,6 +329,12 @@ module "iam_hub_attachments" {
 
     s3_output_bucket_icim_cache_arn = module.s3.s3_bucket_output_icim_cache_arn
     s3_output_bucket_icim_store_arn = module.s3.s3_bucket_output_icim_store_arn
+
+    s3_output_bucket_cvlib_cache_arn = module.s3.s3_bucket_output_cvlib_cache_arn
+    s3_output_bucket_cvlib_store_arn = module.s3.s3_bucket_output_cvlib_store_arn
+
+    s3_output_bucket_adzu_cache_arn = module.s3.s3_bucket_output_adzu_cache_arn
+    s3_output_bucket_adzu_store_arn = module.s3.s3_bucket_output_adzu_store_arn
 
     providers = {
         aws = aws.hub

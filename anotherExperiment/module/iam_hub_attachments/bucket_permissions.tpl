@@ -122,7 +122,7 @@
                 "${s3_output_bucket_icim_store_arn}",
                 "${s3_output_bucket_icim_store_arn}/*",
                 "${s3_output_bucket_icim_cache_arn}",
-                "${s3_output_bucket_icim_cache_arn}/*"  
+                "${s3_output_bucket_icim_cache_arn}/*"   
             ]
         }
     ]

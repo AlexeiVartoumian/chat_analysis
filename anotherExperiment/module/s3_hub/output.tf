@@ -823,3 +823,63 @@ output "s3_bucket_output_icim_store_name" {
     description = "s3 bucket file"
     value = aws_s3_bucket.output_store_icim_store.bucket
 }
+
+
+output "s3_bucket_output_cvlib_cache_arn" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_cvlib_cache.arn
+}
+output "s3_bucket_output_cvlib_cache_id" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_cvlib_cache.id
+}
+
+output "s3_bucket_output_cvlib_cache_name" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_cvlib_cache.bucket
+}
+
+
+output "s3_bucket_output_cvlib_store_arn" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_cvlib_store.arn
+}
+output "s3_bucket_output_cvlib_store_id" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_cvlib_store.id
+}
+
+output "s3_bucket_output_cvlib_store_name" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_cvlib_store.bucket
+}
+
+
+output "s3_bucket_output_adzu_cache_arn" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_adzu_cache.arn
+}
+output "s3_bucket_output_adzu_cache_id" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_adzu_cache.id
+}
+
+output "s3_bucket_output_adzu_cache_name" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_adzu_cache.bucket
+}
+
+
+output "s3_bucket_output_adzu_store_arn" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_adzu_store.arn
+}
+output "s3_bucket_output_adzu_store_id" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_adzu_store.id
+}
+
+output "s3_bucket_output_adzu_store_name" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_adzu_store.bucket
+}

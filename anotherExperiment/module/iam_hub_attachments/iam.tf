@@ -178,8 +178,24 @@ resource "aws_iam_policy" "bucket_permissions" {
     s3_output_bucket_mana_store_arn = var.s3_output_bucket_mana_store_arn
     s3_output_bucket_icim_cache_arn = var.s3_output_bucket_icim_cache_arn
     s3_output_bucket_icim_store_arn = var.s3_output_bucket_icim_store_arn
+    
   })
 }
+
+resource "aws_iam_role_policy_attachment" "bucket_permissions2" {
+  role       = var.bucket_reader_role_name
+  policy_arn = aws_iam_policy.bucket_permissions2.arn
+}
+resource "aws_iam_policy" "bucket_permissions2" { 
+   name = "so_many_buckets_so_little_time"
+   policy = templatefile("${path.module}/bucket_permissions2.tpl" , { 
+    s3_output_bucket_cvlib_cache_arn = var.s3_output_bucket_cvlib_cache_arn
+    s3_output_bucket_cvlib_store_arn = var.s3_output_bucket_cvlib_store_arn
+    s3_output_bucket_adzu_cache_arn = var.s3_output_bucket_adzu_cache_arn
+    s3_output_bucket_adzu_store_arn = var.s3_output_bucket_adzu_store_arn
+   })
+}
+
 resource "aws_iam_role_policy_attachment" "db_permissions" {
   role       = var.bucket_reader_role_name
   policy_arn = aws_iam_policy.dynamodb_permissions.arn
@@ -204,6 +220,7 @@ resource "aws_iam_policy" "dynamodb_permissions" {
     accountpool_table_bambi = var.account_pool_table_bambi
     accountpool_table_workaworka = var.account_pool_table_workaworka
     accountpool_table_icim = var.account_pool_table_icim
+    accountpool_table_adzu = var.account_pool_table_adzu
   })
 }
 
@@ -251,7 +268,7 @@ resource "aws_iam_policy" "sqs_coordinator_permissions" {
          var.sqs_coordinator_arn_dov , var.sqs_coordinator_arn_vite , var.sqs_coordinator_arn_gem, 
          var.sqs_coordinator_arn_home , var.sqs_coordinator_arn_pers ,
          var.sqs_coordinator_arn_kek, var.sqs_coordinator_arn_hrm, 
-         var.sqs_coordinator_arn_mana ,var.sqs_coordinator_arn_sf]  # pass the actual SQS ARN directly
+         var.sqs_coordinator_arn_mana ,var.sqs_coordinator_arn_sf ,var.sqs_coordinator_arn_cvlib]  # pass the actual SQS ARN directly
       }
     ]
   })

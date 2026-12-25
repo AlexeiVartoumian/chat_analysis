@@ -66,6 +66,10 @@ variable account_pool_table_icim{
     type = string 
 }
 
+variable account_pool_table_adzu{
+    type = string 
+}
+
 variable sqs_coordinator_arn {
     type = string
 }
@@ -171,6 +175,10 @@ variable sqs_coordinator_arn_mana {
 }
 
 variable sqs_coordinator_arn_sf {
+    type = string
+}
+
+variable sqs_coordinator_arn_cvlib {
     type = string
 }
 
@@ -421,11 +429,29 @@ variable s3_output_bucket_kek_cache_arn {
  }
 
 
-   variable s3_output_bucket_icim_cache_arn {
+variable s3_output_bucket_icim_cache_arn {
     type = string
 }
 
  
  variable s3_output_bucket_icim_store_arn{
+    type = string
+ }
+
+ variable s3_output_bucket_cvlib_cache_arn {
+    type = string
+}
+
+ 
+ variable s3_output_bucket_cvlib_store_arn{
+    type = string
+ }
+
+variable s3_output_bucket_adzu_cache_arn {
+    type = string
+}
+
+ 
+ variable s3_output_bucket_adzu_store_arn{
     type = string
  }

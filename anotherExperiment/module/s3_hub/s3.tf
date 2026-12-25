@@ -255,3 +255,19 @@ resource "aws_s3_bucket" "output_store_icim_cache" {
 resource "aws_s3_bucket" "output_store_icim_store" {
     bucket = "${local.s3_bucket_name_output_icim_store }-${data.aws_caller_identity.current.account_id}"
 }
+
+resource "aws_s3_bucket" "output_store_cvlib_cache" {
+    bucket = "${local.s3_bucket_name_output_cvlib_cache}-${data.aws_caller_identity.current.account_id}"
+}
+
+resource "aws_s3_bucket" "output_store_cvlib_store" {
+    bucket = "${local.s3_bucket_name_output_cvlib_store }-${data.aws_caller_identity.current.account_id}"
+}
+
+resource "aws_s3_bucket" "output_store_adzu_cache" {
+    bucket = "${local.s3_bucket_name_output_adzu_cache}-${data.aws_caller_identity.current.account_id}"
+}
+
+resource "aws_s3_bucket" "output_store_adzu_store" {
+    bucket = "${local.s3_bucket_name_output_adzu_store }-${data.aws_caller_identity.current.account_id}"
+}

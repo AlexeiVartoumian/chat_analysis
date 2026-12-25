@@ -340,3 +340,27 @@ variable "s3_bucket_name_output_icim_store" {
     description = "name of bucket"
     default = "output-store-icim-store"
 }
+
+variable "s3_bucket_name_output_adzu_cache" {
+    type = string
+    description = "name of bucket"
+    default = "output-store-adzu-cache"
+}
+
+variable "s3_bucket_name_output_adzu_store" {
+    type = string
+    description = "name of bucket"
+    default = "output-store-adzu-store"
+}
+
+variable "s3_bucket_name_output_cvlib_cache" {
+    type = string
+    description = "name of bucket"
+    default = "output-store-cvlib-cache"
+}
+
+variable "s3_bucket_name_output_cvlib_store" {
+    type = string
+    description = "name of bucket"
+    default = "output-store-cvlib-store"
+}

@@ -398,3 +398,18 @@ output "coordinator_mana_sqs_queue_name" {
     description = "sqs_queue_name"
     value = aws_sqs_queue.sqs_hub_requests_mana.name
 }
+
+output "coordinator_cvlib_sqs_queue_arn" {
+    description = "sqs arn"
+    value = aws_sqs_queue.sqs_hub_requests_cvlib.arn   
+}
+
+output "coordinator_cvlib_sqs_queue_id" {
+    description = "sqs arn"
+    value = aws_sqs_queue.sqs_hub_requests_cvlib.id  
+}
+
+output "coordinator_cvlib_sqs_queue_name" {
+    description = "sqs_queue_name"
+    value = aws_sqs_queue.sqs_hub_requests_cvlib.name
+}

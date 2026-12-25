@@ -432,3 +432,41 @@ resource "aws_dynamodb_table" "accountpoolicim" {
     Name = "filepoolstore_icim"
   }
 }
+
+
+resource "aws_dynamodb_table" "accountpooladzu" {
+  name         = "filepoolstore_adzu"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "profile_id"
+
+  attribute {
+    name = "profile_id"
+    type = "S"
+  }
+
+  attribute {
+    name = "status"
+    type = "S"
+  }
+
+  attribute {
+    name = "locked_at"
+    type = "N"
+  }
+
+  ttl {
+    attribute_name = "ttl"
+    enabled        = true
+  }
+ 
+  global_secondary_index {
+    name            = "status-index"
+    hash_key        = "status"
+    range_key       = "locked_at"
+    projection_type = "ALL"
+  }
+
+  tags = {
+    Name = "filepoolstore_adzu"
+  }
+}
