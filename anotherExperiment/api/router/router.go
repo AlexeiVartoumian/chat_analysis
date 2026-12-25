@@ -336,18 +336,18 @@ func MainRouter(authMiddleware *auth.AuthMiddleware, h *handlers.Handler) *http.
 	))
 
 	mux.Handle("POST /seekadzu", authMiddleware.Authenticate(models.ScopeAdmin)(
-		http.HandlerFunc(h.SendIcim),
+		http.HandlerFunc(h.SpotAdzuBlaster),
 	))
-	mux.Handle("POST /sendadzulifecycle", authMiddleware.Authenticate(models.ScopeAdmin)(
-		http.HandlerFunc(h.SendIcimLifecycle),
-	))
+	// mux.Handle("POST /sendadzulifecycle", authMiddleware.Authenticate(models.ScopeAdmin)(
+	// 	http.HandlerFunc(h.SendIcimLifecycle),
+	// ))
 
 	mux.Handle("POST /seekcvlib", authMiddleware.Authenticate(models.ScopeAdmin)(
-		http.HandlerFunc(h.SendIcim),
+		http.HandlerFunc(h.SpotCvlibBlaster),
 	))
-	mux.Handle("POST /sendcvliblifecycle", authMiddleware.Authenticate(models.ScopeAdmin)(
-		http.HandlerFunc(h.SendIcimLifecycle),
-	))
+	// mux.Handle("POST /sendcvliblifecycle", authMiddleware.Authenticate(models.ScopeAdmin)(
+	// 	http.HandlerFunc(h.SendIcimLifecycle),
+	// ))
 
 	return mux
 }

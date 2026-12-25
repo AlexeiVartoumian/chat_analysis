@@ -6299,3 +6299,66 @@ func (h *Handler) SpotAdzuBlaster(w http.ResponseWriter, r *http.Request) {
 
 	json.NewEncoder(w).Encode(response)
 }
+
+// like deed blaster but for spot
+func (h *Handler) SpotCvlibBlaster(w http.ResponseWriter, r *http.Request) {
+
+	if r.Method != http.MethodPost {
+		http.Error(w, r.Method, http.StatusBadRequest)
+		http.Error(w, "method not allowed ", http.StatusMethodNotAllowed)
+	}
+
+	var req BlastRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		log.Println(err)
+		http.Error(w, "Invalid Request body", http.StatusBadRequest)
+		return
+	}
+	defer r.Body.Close()
+
+	SearchTerms, err := h.Store.GetSearchTerms(req.FirstRun, req.NumberAccounts, "SEARCH_TERM_CVLIB")
+
+	if err != nil {
+		http.Error(w, "Internal server error", http.StatusInternalServerError)
+		return
+	}
+
+	if SearchTerms == nil {
+		fmt.Println("Job Done either second last run or last run ")
+		return
+	}
+
+	fmt.Println("here is your data", SearchTerms, len(SearchTerms))
+
+	//SendToScroller(SearchTerms)
+	//SendToScrollersqs(SearchTerms)
+	firstRunStr := "no"
+	if req.FirstRun {
+		firstRunStr = "yes"
+	}
+	// if err := SummonSpot(SearchTerms[0], req.InstanceID, firstRunStr); err != nil {
+	// 	log.Println(err)
+	// 	http.Error(w, "Problem summoning spot instance", http.StatusInternalServerError)
+	// 	return
+	// }
+	payload, err := SummonSpotv2(SearchTerms, req.InstanceID, firstRunStr, "/home/ubuntu/sendcvlib.py")
+	if err != nil {
+		log.Println(err)
+		http.Error(w, "Problem summoning spot instance", http.StatusInternalServerError)
+		return
+	}
+
+	fmt.Println("blasted the spot", len(payload))
+
+	w.Header().Set("Content-Type", "application/json")
+
+	response := struct {
+		Status     string `json:"status"`
+		StatusCode int
+	}{
+		Status:     fmt.Sprintf(" Successfully blasted summonspot. have a good day"),
+		StatusCode: 200,
+	}
+
+	json.NewEncoder(w).Encode(response)
+}
