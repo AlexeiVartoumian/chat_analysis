@@ -6,6 +6,11 @@ data "archive_file" "requests_hub_layer" {
   output_path = "${path.root}/module/sources/python.zip"
 }
 
+data "archive_file" "curl_layer" {
+  type        = "zip"
+  source_dir  = "${path.root}/module/sources/layer_curl"
+  output_path = "${path.root}/module/sources/python_curl.zip"
+}
 
 
 data "archive_file" "orchestrator_path" {
@@ -204,6 +209,17 @@ resource "aws_lambda_layer_version" "requests_hub_layer" {
     compatible_runtimes = ["python3.14", "python3.13", "python3.12", "python3.11", "python3.10"]
 
     depends_on = [data.archive_file.requests_hub_layer]
+}
+
+resource "aws_lambda_layer_version" "curl" {
+  layer_name               = "requests-curl-cffi"
+  filename                 = data.archive_file.curl_layer.output_path
+  source_code_hash         = data.archive_file.curl_layer.output_base64sha256
+  compatible_runtimes = ["python3.14", "python3.13", "python3.12", "python3.11", "python3.10"]
+  #compatible_architectures = ["x86_64"]
+
+      depends_on = [data.archive_file.curl_layer]
+
 }
 
 resource "aws_lambda_function" "orchestrator" {
