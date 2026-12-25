@@ -20,12 +20,15 @@ import base64
  on firstrun -> true , 3 , ""
 """
 
+search_term = "cloud engineer"
+search_term_id = -1
 
-
-# if len(sys.argv) > 1:
+if len(sys.argv) > 1:
 #     numberof = sys.argv[1]
 #     first_run = sys.argv[2]
 #     instance_id = sys.argv[3]
+    search_term = sys.argv[1]
+    search_term_id = sys.argv[2]
 
 # leads = json.loads(sys.stdin.read())
 # encoded = base64.b64encode(json.dumps(leads).encode()).decode()
@@ -112,6 +115,15 @@ numberof = int(numberof)
 first_run = "true"
 for count in range(numberof):
     workflow_id = str(uuid.uuid4())
+    message = json.dumps({
+        "workflow_type": "search_term",
+        "workflow_id": workflow_id,
+        "search_term_id": search_term_id,
+        "search_term": search_term,
+        "source_bucket": "alexeitranscribefile",
+        "file_id": f"cv-library/{workflow_id}",
+    })
+    queue_url = "https://sqs.eu-west-2.amazonaws.com/390746273208/workflow-cordinator-cvlib"
     if first_run == "true" or instance_id == "":
         
         file = acquire_lock(workflow_id)
@@ -141,6 +153,8 @@ for count in range(numberof):
 
     ssm_client = boto3.client('ssm', region_name="eu-west-2")
 
+    
+
     if instance_id:
 
         wait_for_ssm_online(ssm_client, instance_id)
@@ -150,11 +164,14 @@ for count in range(numberof):
             f"export DISPLAY=:1 && "
             f"export workflow_id={shlex.quote(workflow_id)} && "
             f"export profile_id={shlex.quote(file['profile_id'])} && "
+            f"export QUEUE_URL={shlex.quote(queue_url)} && "
+            f"export MESSAGE_BODY={shlex.quote(message)} && "
             f"cd /opt/myapp && "
             f"rm -f cookies-grouped.json && "
             f"timeout 1800 /venv/bin/python3 cv_library.py > /tmp/last_run.log 2>&1 && "
-            f"/venv/bin/python3 -c \"import boto3; boto3.client('s3').upload_file('cookies-grouped.json', 'alexeitranscribefile', 'cv-library/{workflow_id}.json')\" >> /tmp/last_run.log 2>&1; "
-            f"echo EXIT_CODE:$? > /tmp/exit_code.txt"
+            f"/venv/bin/python3 -c \"import boto3; boto3.client('s3').upload_file('cookies-grouped.json', 'alexeitranscribefile', 'cv-library/{workflow_id}.json')\" >> /tmp/last_run.log 2>&1 && "
+            f"/venv/bin/python3 -c \"import os, boto3; boto3.client('sqs', region_name='eu-west-2').send_message(QueueUrl=os.environ['QUEUE_URL'], MessageBody=os.environ['MESSAGE_BODY'])\" >> /tmp/last_run.log 2>&1; "
+            f"rc=$?; echo EXIT_CODE:$rc > /tmp/exit_code.txt; exit $rc"
         )
 
         full_cmd = f"sudo -u ubuntu bash -c {shlex.quote(inner_cmd)}"
@@ -163,6 +180,7 @@ for count in range(numberof):
             DocumentName="AWS-RunShellScript",
             Parameters={"commands": [full_cmd]}
         )
+
 
         command_id = ssm_response['Command']['CommandId']
 

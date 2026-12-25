@@ -22,13 +22,15 @@ import base64
 
 
 
-# if len(sys.argv) > 1:
-#     numberof = sys.argv[1]
-#     first_run = sys.argv[2]
-#     instance_id = sys.argv[3]
+if len(sys.argv) > 1:
+    numberof = sys.argv[1]
+    first_run = sys.argv[2]
+    instance_id = sys.argv[3]
 
-# leads = json.loads(sys.stdin.read())
-# encoded = base64.b64encode(json.dumps(leads).encode()).decode()
+search_terms = json.loads(sys.stdin.read())
+encoded = base64.b64encode(json.dumps(search_terms).encode()).decode()
+
+search_terms = json.loads(sys.stdin.read())
 numberof= 1
 dynamodb = boto3.resource('dynamodb' , region_name='eu-west-2')
 
@@ -110,8 +112,15 @@ def acquire_lock(workflow_id):
 scroller_count = 1
 numberof = int(numberof)
 first_run = "true"
-for count in range(numberof):
+
+
+#for count in range(numberof):
+
+for term in search_terms:
+    
     workflow_id = str(uuid.uuid4())
+    search_term_id = term["search_term_id"]
+    search_term = term["search_term"]
     if first_run == "true" or instance_id == "":
         
         file = acquire_lock(workflow_id)
@@ -150,10 +159,10 @@ for count in range(numberof):
             f"export DISPLAY=:1 && "
             f"export workflow_id={shlex.quote(workflow_id)} && "
             f"export profile_id={shlex.quote(file['profile_id'])} && "
+            f"export search_term={shlex.quote(search_term)} && "
+            f"export search_term_id={search_term_id} &&"
             f"cd /opt/myapp && "
-            f"rm -f cookies-grouped.json && "
             f"timeout 1800 /venv/bin/python3 adzu.py > /tmp/last_run.log 2>&1 && "
-            f"/venv/bin/python3 -c \"import boto3; boto3.client('s3').upload_file('cookies-grouped.json', 'alexeitranscribefile', 'adzu/{workflow_id}.json')\" >> /tmp/last_run.log 2>&1; "
             f"echo EXIT_CODE:$? > /tmp/exit_code.txt"
         )
 
