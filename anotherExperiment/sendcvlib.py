@@ -180,7 +180,7 @@ for term in search_terms:
             f"export workflow_id={shlex.quote(workflow_id)} && "
             f"export profile_id={shlex.quote(file['profile_id'])} && "
             f"export search_term={shlex.quote(search_term)} && "
-            f"export search_term_id={shlex.quote(search_term_id)} && "
+            f"export search_term_id={shlex.quote(str(search_term_id))} && "
             #f"export QUEUE_URL={shlex.quote(queue_url)} && "
             #f"export MESSAGE_BODY={shlex.quote(message)} && "
             f"cd /opt/myapp && "
