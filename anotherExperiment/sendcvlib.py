@@ -126,43 +126,43 @@ for term in search_terms:
         "file_id": f"cv-library/{workflow_id}",
     })
     queue_url = "https://sqs.eu-west-2.amazonaws.com/390746273208/workflow-cordinator-cvlib"
-    if first_run == "true" or instance_id == "":
-        
-        file = acquire_lock(workflow_id)
-        scroller_worker = f"sendcvlib-{scroller_count}"
-        scroller_count+=1
-        response = ec2_client.run_instances(LaunchTemplate={'LaunchTemplateId': 'lt-0989cbde3348f9e83', 'Version': '$Latest'} ,MinCount=1,MaxCount=1, TagSpecifications=[{'ResourceType': 'instance','Tags': [{'Key': 'Name', 'Value': f'{scroller_worker}'},{'Key': 'Role', 'Value': 'time-to-go'}]}])
+    #if first_run == "true" or instance_id == "":
+    
+    file = acquire_lock(workflow_id)
+    scroller_worker = f"sendcvlib-{scroller_count}"
+    scroller_count+=1
+    response = ec2_client.run_instances(LaunchTemplate={'LaunchTemplateId': 'lt-0989cbde3348f9e83', 'Version': '$Latest'} ,MinCount=1,MaxCount=1, TagSpecifications=[{'ResourceType': 'instance','Tags': [{'Key': 'Name', 'Value': f'{scroller_worker}'},{'Key': 'Role', 'Value': 'time-to-go'}]}])
 
-        instance_id = response['Instances'][0]['InstanceId']
+    instance_id = response['Instances'][0]['InstanceId']
 
+
+
+    ssm_client = boto3.client('ssm', region_name="eu-west-2")
+    wait_for_instance_running(ec2_client, instance_id)
+    wait_for_ssm_online(ssm_client, instance_id)
+    
     
 
-        ssm_client = boto3.client('ssm', region_name="eu-west-2")
-        wait_for_instance_running(ec2_client, instance_id)
-        wait_for_ssm_online(ssm_client, instance_id)
-        
-        
-
-        ssm_response = ssm_client.send_command(
-            InstanceIds=[instance_id],
-            DocumentName="AWS-RunShellScript",
-            Parameters={
-                "commands": [
-                    f"sudo -u ubuntu bash -c 'export DISPLAY=:1 && export Instance_id={instance_id} && export S3_BUCKET=alexeitranscribefile && export PROFILE_S3_KEY={file['profile_id']} && cd /opt/myapp && /venv/bin/python3 extractprofile.py'"
-                ]
-            }
-        )
-        result = wait_for_command(
-            ssm_client,
-            ssm_response['Command']['CommandId'],
-            instance_id,
-            timeout=600,
-        )
-        print("extractprofile:", result['Status'])
-        print(result['StandardOutputContent'])
-        if result['Status'] != 'Success':
-            print(result['StandardErrorContent'])
-            raise RuntimeError("extractprofile.py failed")
+    ssm_response = ssm_client.send_command(
+        InstanceIds=[instance_id],
+        DocumentName="AWS-RunShellScript",
+        Parameters={
+            "commands": [
+                f"sudo -u ubuntu bash -c 'export DISPLAY=:1 && export Instance_id={instance_id} && export S3_BUCKET=alexeitranscribefile && export PROFILE_S3_KEY={file['profile_id']} && cd /opt/myapp && /venv/bin/python3 extractprofile.py'"
+            ]
+        }
+    )
+    result = wait_for_command(
+        ssm_client,
+        ssm_response['Command']['CommandId'],
+        instance_id,
+        timeout=600,
+    )
+    print("extractprofile:", result['Status'])
+    print(result['StandardOutputContent'])
+    if result['Status'] != 'Success':
+        print(result['StandardErrorContent'])
+        raise RuntimeError("extractprofile.py failed")
 
     ssm_client = boto3.client('ssm', region_name="eu-west-2")
 
