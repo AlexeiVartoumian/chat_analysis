@@ -40,7 +40,7 @@ numberof= 1
 dynamodb = boto3.resource('dynamodb' , region_name='eu-west-2')
 
 #filepool_table_name = "filepoolstore_cvlib"
-filepool_table_name = "filepoolstore_icim"
+filepool_table_name = "filepoolstore_adzu"
 filepool_table = dynamodb.Table(filepool_table_name)
 
 ec2_client = boto3.client('ec2',  region_name='eu-west-2')
