@@ -131,7 +131,7 @@ for term in search_terms:
     if first_run == "true" or instance_id == "":
         
         file = acquire_lock(workflow_id)
-        scroller_worker = f"sendicim-{scroller_count}"
+        scroller_worker = f"sendcvlib-{scroller_count}"
         scroller_count+=1
         response = ec2_client.run_instances(LaunchTemplate={'LaunchTemplateId': 'lt-0989cbde3348f9e83', 'Version': '$Latest'} ,MinCount=1,MaxCount=1, TagSpecifications=[{'ResourceType': 'instance','Tags': [{'Key': 'Name', 'Value': f'{scroller_worker}'},{'Key': 'Role', 'Value': 'time-to-go'}]}])
 
