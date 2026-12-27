@@ -70,6 +70,11 @@ variable account_pool_table_adzu{
     type = string 
 }
 
+variable account_pool_table_cvlib{
+    type = string 
+}
+
+
 variable sqs_coordinator_arn {
     type = string
 }
@@ -178,9 +183,8 @@ variable sqs_coordinator_arn_sf {
     type = string
 }
 
-variable sqs_coordinator_arn_cvlib {
-    type = string
-}
+
+
 
 variable s3_output_bucket_ash_cache_arn {
     type =string

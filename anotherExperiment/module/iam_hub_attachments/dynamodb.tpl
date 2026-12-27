@@ -53,7 +53,10 @@
                 "arn:aws:dynamodb:eu-west-2:${hub_account}:table/${accountpool_table_icim}/index/status-index",
 
                 "arn:aws:dynamodb:eu-west-2:${hub_account}:table/${accountpool_table_adzu}",
-                "arn:aws:dynamodb:eu-west-2:${hub_account}:table/${accountpool_table_adzu}/index/status-index"
+                "arn:aws:dynamodb:eu-west-2:${hub_account}:table/${accountpool_table_adzu}/index/status-index",
+
+                "arn:aws:dynamodb:eu-west-2:${hub_account}:table/${accountpool_table_cvlib}",
+                "arn:aws:dynamodb:eu-west-2:${hub_account}:table/${accountpool_table_cvlib}/index/status-index"
 
 
                 
