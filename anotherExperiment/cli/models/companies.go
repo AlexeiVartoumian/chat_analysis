@@ -1,5 +1,7 @@
 package models
 
+import "database/sql"
+
 //todo handle uplaoding logo to db
 type COMPANY struct {
 	//Job_id      int       `json:"id,omitempty" db:"job_id"`
@@ -332,4 +334,20 @@ type COMPANY_SF struct {
 	CompanyName string `json:"company_name" db:"company_name"`
 	CompanyUrl  string `json:"company_url" db:"company_url"`
 	PublicUrl   string `json:"job_board_public_url" db:"job_board_public_url"`
+}
+
+type COMPANY_CVLIB struct {
+	CompanyID   int            `db:"company_id"`   // account.id
+	CompanyName string         `db:"company_name"` // account.name
+	AccountType sql.NullString `db:"account_type"` // account.type
+	PublicUrl   sql.NullString `db:"job_board_public_url"`
+}
+
+type COMPANY_ADZU struct {
+	CompanyName    string         `json:"company_name" db:"company_name"`
+	AdzunaCompany  sql.NullString `json:"adzuna_company" db:"adzuna_company"`
+	CompanySlug    sql.NullString `json:"company_slug" db:"company_slug"`
+	CompanyJobs    sql.NullInt64  `json:"company_jobs" db:"company_jobs"`
+	CompanyReviews sql.NullInt64  `json:"company_reviews" db:"company_reviews"`
+	EmployerUrl    sql.NullString `json:"employer_url" db:"employer_url"` // Adzuna's company page
 }

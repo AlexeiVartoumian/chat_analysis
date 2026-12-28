@@ -1,6 +1,9 @@
 package models
 
-import "time"
+import (
+	"database/sql"
+	"time"
+)
 
 type Search_term struct {
 	//search term id generated
@@ -352,4 +355,34 @@ type JOB_SEARCH_TERM_SF struct {
 	Job_id      string `db:"job_id"`
 	Workflow_id string `db:"workflow_id"`
 	Is_new_job  bool   `db:"is_new_job"`
+}
+
+type SearchWorkflowCvlib struct {
+	Workflow_id      string        `db:"workflow_id"`
+	Search_term_id   sql.NullInt64 `db:"search_term_id"`
+	Run_at           time.Time     `db:"run_at"`
+	Total_jobs_found int           `db:"total_jobs_found"`
+	Net_new_found    int           `db:"net_new_jobs"`
+}
+
+type JOB_SEARCH_TERM_CVLIB struct {
+	Job_id        string         `db:"job_id"`
+	Workflow_id   string         `db:"workflow_id"`
+	Is_new_job    bool           `db:"is_new_job"`
+	Match_quality sql.NullString `db:"match_quality"` // JSON text -> JSONB
+}
+
+type SearchWorkflowAdzu struct {
+	Workflow_id      string    `db:"workflow_id"`
+	Run_at           time.Time `db:"run_at"`
+	Search_term      string    `db:"search_term"`
+	Total_jobs_found int       `db:"total_jobs_found"`
+	Net_new_found    int       `db:"net_new_jobs"`
+}
+
+type JOB_SEARCH_TERM_ADZU struct {
+	Job_id       string `db:"job_id"`
+	Workflow_id  string `db:"workflow_id"`
+	Is_new_job   bool   `db:"is_new_job"`
+	Is_top_match bool   `db:"is_top_match"`
 }

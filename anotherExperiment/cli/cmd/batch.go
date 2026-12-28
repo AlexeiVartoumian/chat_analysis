@@ -901,6 +901,34 @@ func CsvFile(filepath string, tablename string) error {
 		return nil
 	}
 
+	if tablename == "COMPANY_CVLIB" && len(records) > 0 {
+		Company_Cvlib(records, tablename)
+		return nil
+	}
+	if tablename == "JOBS_CVLIB" && len(records) > 0 {
+		return Job_and_search_loader_cvlib(records, tablename, filepath)
+	}
+	if tablename == "JOB_DESCRIPTIONS_CVLIB" && len(records) > 0 {
+		Job_Descriptions_Cvlib(records, tablename)
+		return nil
+	}
+	if tablename == "JOB_LIFECYCLE_CVLIB" && len(records) > 0 {
+		Jobs_LifecycleCvlib(records, tablename, filepath)
+		return nil
+	}
+
+	if tablename == "COMPANY_ADZU" && len(records) > 0 {
+		return Company_Adzu(records)
+	}
+
+	if tablename == "JOBS_ADZU" && len(records) > 0 {
+		return Job_and_search_loader_adzu(records, filepath)
+	}
+
+	if tablename == "JOB_LIFECYCLE_ADZU" && len(records) > 0 {
+		return Jobs_LifecycleAdzu(records, tablename, filepath)
+	}
+
 	for index, record := range records {
 		fmt.Println(record)
 		fmt.Println(" ")
@@ -10810,4 +10838,713 @@ func DeadLinks_SF(records []map[string]string, filepath string) {
 			fmt.Println("dead update failed", id, ErrorHandler(err, "dead update"))
 		}
 	}
+}
+
+func Company_Cvlib(records []map[string]string, tablename string) {
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	for _, record := range records {
+		value, err := Company_CvlibLoader(record)
+		if err != nil {
+			fmt.Println(ErrorHandler(err, "company loader"))
+			continue
+		}
+		_, err = db.Exec(`
+			INSERT INTO company_cvlib (company_id, company_name, account_type, job_board_public_url)
+			VALUES ($1, $2, $3, $4)
+			ON CONFLICT (company_id) DO UPDATE SET
+				company_name         = EXCLUDED.company_name,
+				account_type         = COALESCE(EXCLUDED.account_type, company_cvlib.account_type),
+				job_board_public_url = EXCLUDED.job_board_public_url,
+				last_scanned_at      = NOW()`,
+			value.CompanyID, value.CompanyName, value.AccountType, value.PublicUrl)
+		if err != nil {
+			fmt.Println("failed to insert company", value.CompanyID, ErrorHandler(err, "company insert"))
+			continue
+		}
+	}
+}
+
+func Job_and_search_loader_cvlib(records []map[string]string, tablename string, filepath string) error {
+	db, err := ConnectDb()
+	if err != nil {
+		return ErrorHandler(err, "db conn error")
+	}
+	defer db.Close()
+
+	workflowID, ts, err := parseFilename(filepath)
+	if err != nil {
+		fmt.Println("error:", err)
+		return err
+	}
+	timestamp, err := parseTimestamp(ts)
+	if err != nil {
+		fmt.Println("bad timestamp parse")
+		return err
+	}
+
+	SearchWorkflow := models.SearchWorkflowCvlib{
+		Workflow_id:      workflowID,
+		Search_term_id:   intCvlib(records[0]["search_term_id"]), // one search term per file
+		Run_at:           timestamp,
+		Total_jobs_found: 0,
+		Net_new_found:    0,
+	}
+	if _, err = AddNewRow(SearchWorkflow, "SEARCH_WORKFLOW_CVLIB"); err != nil {
+		fmt.Println("workflow insert failed:", err)
+		return err
+	}
+
+	FailedCount := 0
+	LinkFailedCount := 0
+	DuplicateCount := 0
+	rows := expandCvlib(records)
+
+	for index, record := range rows {
+		value, err := JobLoaderCvlib(record)
+		if err != nil {
+			fmt.Println("record not saved at index", index, ErrorHandler(err, "loader error"))
+			FailedCount++
+			continue
+		}
+
+		// an existing job is skipped, so the first search term stays
+		jobExisted, err := AddNewRow(value, "JOBS_CVLIB")
+		if err != nil {
+			fmt.Println("job insert failed", value.JobID, ErrorHandler(err, "insert error"))
+			FailedCount++
+			continue
+		}
+
+		if jobExisted == 0 {
+			lifecycle := models.JobLifeCycleCvlib{
+				JobId:            value.JobID,
+				Job_state:        true,
+				FirstSeenAt:      timestamp,
+				LastSeenListedAt: timestamp,
+			}
+			if _, err := AddNewRow(lifecycle, "JOB_LIFECYCLE_CVLIB"); err != nil {
+				log.Printf("lifecycle insert failed job=%s: %v", value.JobID, err)
+			}
+		} else {
+			DuplicateCount++
+		}
+
+		link := models.JOB_SEARCH_TERM_CVLIB{
+			Job_id:        value.JobID,
+			Workflow_id:   workflowID,
+			Is_new_job:    jobExisted == 0,
+			Match_quality: matchQualityCvlib(record),
+		}
+		if _, err = AddNewRow(link, "JOB_SEARCH_TERM_CVLIB"); err != nil {
+			LinkFailedCount++
+			log.Printf("LINK INSERT FAILED workflow=%s job=%s: %v", workflowID, value.JobID, err)
+		}
+	}
+
+	log.Printf("workflow %s: %d csv rows, %d jobs, %d duplicates, %d failed, %d link inserts failed",
+		workflowID, len(records), len(rows), DuplicateCount, FailedCount, LinkFailedCount)
+
+	if err := RecountSearchWorkflow(db, "search_workflow_cvlib", "job_search_term_cvlib", workflowID); err != nil {
+		return ErrorHandler(err, "recount failed")
+	}
+	return nil
+}
+
+func Job_Descriptions_Cvlib(records []map[string]string, tablename string) {
+	for _, record := range expandCvlib(records) {
+		value := models.JOB_DESCRIPTIONS_CVLIB{
+			JobID:              strings.TrimSpace(record["id"]),
+			DescriptionSnippet: strings.TrimSpace(record["description"]),
+		}
+		if value.JobID == "" || value.DescriptionSnippet == "" {
+			continue
+		}
+		if _, err := AddNewRow(value, tablename); err != nil {
+			log.Printf("description insert failed job=%s: %v", value.JobID, err)
+		}
+	}
+}
+
+func Jobs_LifecycleCvlib(records []map[string]string, tablename string, filepath string) {
+	seenAt, err := fileTime(filepath)
+	if err != nil {
+		fmt.Println("bad filename timestamp", filepath, err)
+		return
+	}
+
+	created, existed, failed := 0, 0, 0
+	for _, record := range expandCvlib(records) {
+		id := strings.TrimSpace(record["id"])
+		if id == "" {
+			continue
+		}
+		lifecycle := models.JobLifeCycleCvlib{
+			JobId:            id,
+			Job_state:        true,
+			FirstSeenAt:      seenAt,
+			LastSeenListedAt: seenAt,
+		}
+		res, err := AddNewRow(lifecycle, tablename)
+		switch {
+		case err != nil:
+			failed++
+			log.Printf("lifecycle insert failed job=%s: %v", id, err)
+		case res != 0:
+			existed++
+		default:
+			created++
+		}
+	}
+	log.Printf("%s: %d created, %d already tracked, %d failed", tablename, created, existed, failed)
+}
+
+// ---------------------------------------------------------------- csv row -> model
+
+func Company_CvlibLoader(record map[string]string) (models.COMPANY_CVLIB, error) {
+	id := intCvlib(record["account.id"])
+	name := strings.TrimSpace(record["account.name"])
+	if !id.Valid || name == "" {
+		return models.COMPANY_CVLIB{}, fmt.Errorf("job %s has no account.id or account.name", record["id"])
+	}
+	return models.COMPANY_CVLIB{
+		CompanyID:   int(id.Int64),
+		CompanyName: name,
+		AccountType: textCvlib(record["account.type"]),
+		PublicUrl:   textCvlib(fmt.Sprintf("https://www.cv-library.co.uk/list-jobs/%d/%s", id.Int64, urlSlugCvlib(name))),
+	}, nil
+}
+
+func JobLoaderCvlib(record map[string]string) (models.JOBS_CVLIB, error) {
+	id := strings.TrimSpace(record["id"])
+	title := strings.TrimSpace(record["title"])
+	signature := strings.TrimSpace(record["job_signature"])
+	if id == "" || title == "" || signature == "" {
+		return models.JOBS_CVLIB{}, fmt.Errorf("missing id, title or job_signature (id=%q)", id)
+	}
+	company, err := Company_CvlibLoader(record)
+	if err != nil {
+		return models.JOBS_CVLIB{}, err
+	}
+	fromHome := strings.Contains(record["category"], "Work From Home")
+
+	return models.JOBS_CVLIB{
+		JobID:          id,
+		JobSignature:   signature,
+		Title:          title,
+		CompanyID:      company.CompanyID,
+		CompanyName:    company.CompanyName,
+		Location:       locationCvlib(record),
+		JobUrl:         fmt.Sprintf("https://www.cv-library.co.uk/job/%s/%s", id, urlSlugCvlib(title)),
+		Department:     departmentCvlib(record["category_paths"]),
+		EmploymentType: textCvlib(record["contract"]),
+		Salary:         salaryCvlib(record),
+		Applications:   intCvlib(record["applications"]),
+		Flags:          listCvlib(record["flags"]),
+		SearchTerm:     textCvlib(record["search_term"]),
+		PublishedDate:  textCvlib(record["posted"]),
+		Remote:         sql.NullBool{Bool: true, Valid: fromHome},
+	}, nil
+}
+
+// ---------------------------------------------------------------- CV-Library fields
+
+// expandCvlib gives one row per job id. CV-Library returns an advert once and lists
+// its copies in other towns, each with its own id, in group.locations.
+func expandCvlib(records []map[string]string) []map[string]string {
+	seen := map[string]bool{}
+	var out []map[string]string
+	for _, record := range records {
+		if !seen[record["id"]] {
+			seen[record["id"]] = true
+			out = append(out, record)
+		}
+	}
+
+	for _, record := range records {
+		raw := strings.TrimSpace(record["group.locations"])
+		if raw == "" {
+			continue
+		}
+		if !strings.HasPrefix(raw, "[") {
+			raw = "[" + raw + "]"
+		}
+		var copies []struct {
+			ID           string   `json:"id"`
+			Flags        []string `json:"flags"`
+			City         string   `json:"city"`
+			County       string   `json:"county"`
+			LocationName string   `json:"location_name"`
+		}
+		if err := json.Unmarshal([]byte(raw), &copies); err != nil {
+			log.Printf("bad group.locations job=%s: %v", record["id"], err)
+			continue
+		}
+		for _, c := range copies {
+			if c.ID == "" || seen[c.ID] {
+				continue
+			}
+			seen[c.ID] = true
+			row := map[string]string{}
+			for k, v := range record {
+				// location and match quality belong to the main copy's town
+				if !strings.HasPrefix(k, "location.") && !strings.HasPrefix(k, "match_quality.") {
+					row[k] = v
+				}
+			}
+			row["id"] = c.ID
+			row["applications"] = ""
+			row["flags"] = strings.Join(c.Flags, ",")
+			row["location.display_name"] = c.LocationName
+			row["location.city"] = c.City
+			row["location.county"] = c.County
+			out = append(out, row)
+		}
+	}
+	return out
+}
+
+func locationCvlib(record map[string]string) sql.NullString {
+	m := map[string]any{}
+	for key, col := range map[string]string{
+		"name": "location.display_name", "city": "location.city",
+		"county": "location.county", "state": "location.state",
+	} {
+		if v := strings.TrimSpace(record[col]); v != "" {
+			m[key] = v
+		}
+	}
+	return jsonCvlib(m)
+}
+
+func salaryCvlib(record map[string]string) sql.NullString {
+	m := map[string]any{}
+	for _, key := range []string{"min", "max", "annual_min", "annual_max"} {
+		if f, err := strconv.ParseFloat(record["salary."+key], 64); err == nil {
+			m[key] = f
+		}
+	}
+	if len(m) > 0 {
+		m["currency"] = record["salary.currency"]
+		m["period"] = record["salary.period"]
+	}
+	return jsonCvlib(m)
+}
+
+// matchQualityCvlib rebuilds the nested JSON from the match_quality.* columns.
+func matchQualityCvlib(record map[string]string) sql.NullString {
+	root := map[string]any{}
+	for col, raw := range record {
+		path, ok := strings.CutPrefix(col, "match_quality.")
+		if !ok || raw == "" {
+			continue
+		}
+		parts := strings.Split(path, ".")
+		last := len(parts) - 1
+		node := root
+		for _, part := range parts[:last] {
+			if _, ok := node[part].(map[string]any); !ok {
+				node[part] = map[string]any{}
+			}
+			node = node[part].(map[string]any)
+		}
+		node[parts[last]] = raw
+		if f, err := strconv.ParseFloat(raw, 64); err == nil && parts[last] == "score" {
+			node[parts[last]] = f
+		} else if parts[last] == "matched" {
+			node[parts[last]] = strings.EqualFold(raw, "true")
+		}
+	}
+	return jsonCvlib(root)
+}
+
+// departmentCvlib: "it/ai_engineer, it, engineering/..." -> "IT"
+func departmentCvlib(paths string) sql.NullString {
+	main, _, _ := strings.Cut(paths, ",")
+	main, _, _ = strings.Cut(strings.TrimSpace(main), "/")
+	if main == "it" || main == "hr" {
+		return textCvlib(strings.ToUpper(main))
+	}
+	words := strings.Fields(strings.ReplaceAll(main, "_", " "))
+	for i, w := range words {
+		words[i] = strings.ToUpper(w[:1]) + w[1:]
+	}
+	return textCvlib(strings.Join(words, " "))
+}
+
+// ---------------------------------------------------------------- blank -> NULL
+
+func textCvlib(s string) sql.NullString {
+	s = strings.TrimSpace(s)
+	return sql.NullString{String: s, Valid: s != ""}
+}
+
+func intCvlib(s string) sql.NullInt64 {
+	f, err := strconv.ParseFloat(strings.TrimSpace(s), 64)
+	return sql.NullInt64{Int64: int64(f), Valid: err == nil}
+}
+
+func listCvlib(s string) []string {
+	var out []string
+	for _, part := range strings.Split(s, ",") {
+		if part = strings.TrimSpace(part); part != "" {
+			out = append(out, part)
+		}
+	}
+	return out
+}
+
+func jsonCvlib(m map[string]any) sql.NullString {
+	b, err := json.Marshal(m)
+	return sql.NullString{String: string(b), Valid: err == nil && len(m) > 0}
+}
+
+var nonAlnumCvlib = regexp.MustCompile(`[^A-Za-z0-9]+`)
+
+func urlSlugCvlib(s string) string {
+	return strings.Trim(nonAlnumCvlib.ReplaceAllString(s, "-"), "-")
+}
+
+// LoadAdzu returns handled=false when tablename is not one of the ADZU tables.
+func LoadAdzu(records []map[string]string, tablename string, filepath string) (handled bool, err error) {
+	if len(records) == 0 {
+		return false, nil
+	}
+	switch tablename {
+	case "COMPANY_ADZU":
+		return true, Company_Adzu(records)
+	case "JOBS_ADZU":
+		return true, Job_and_search_loader_adzu(records, filepath)
+	case "JOB_LIFECYCLE_ADZU":
+		return true, Jobs_LifecycleAdzu(records, tablename, filepath)
+	}
+	return false, nil
+}
+
+// ---------- companies ----------
+
+func Company_Adzu(records []map[string]string) error {
+	db, err := ConnectDb()
+	if err != nil {
+		return ErrorHandler(err, "db conn error")
+	}
+	defer db.Close()
+
+	seen := map[string]bool{}
+	failed := 0
+	for index, record := range records {
+		value, err := Company_AdzuLoader(record)
+		if err != nil {
+			fmt.Println("company not saved at index", index, ErrorHandler(err, "company loader"))
+			failed++
+			continue
+		}
+		// Blank values never overwrite something we already have.
+		_, err = db.Exec(`
+			INSERT INTO company_adzu
+				(company_name, adzuna_company, company_slug, company_jobs, company_reviews, employer_url)
+			VALUES ($1, $2, $3, $4, $5, $6)
+			ON CONFLICT (lower(company_name)) DO UPDATE SET
+				adzuna_company  = COALESCE(EXCLUDED.adzuna_company,  company_adzu.adzuna_company),
+				company_slug    = COALESCE(EXCLUDED.company_slug,    company_adzu.company_slug),
+				company_jobs    = COALESCE(EXCLUDED.company_jobs,    company_adzu.company_jobs),
+				company_reviews = COALESCE(EXCLUDED.company_reviews, company_adzu.company_reviews),
+				employer_url    = COALESCE(EXCLUDED.employer_url,    company_adzu.employer_url)`,
+			value.CompanyName, value.AdzunaCompany, value.CompanySlug,
+			value.CompanyJobs, value.CompanyReviews, value.EmployerUrl)
+		if err != nil {
+			fmt.Println("failed to insert company", value.CompanyName, ErrorHandler(err, "company insert"))
+			failed++
+			continue
+		}
+		seen[strings.ToLower(value.CompanyName)] = true
+	}
+	log.Printf("COMPANY_ADZU: %d companies saved, %d rows failed", len(seen), failed)
+	return nil
+}
+
+func Company_AdzuLoader(record map[string]string) (models.COMPANY_ADZU, error) {
+	var c models.COMPANY_ADZU
+	c.CompanyName = adzuField(record, "company_name")
+	if c.CompanyName == "" {
+		return c, fmt.Errorf("company_name is empty")
+	}
+	var err error
+	if c.CompanyJobs, err = adzuNullInt(record, "company_jobs"); err != nil {
+		return c, err
+	}
+	if c.CompanyReviews, err = adzuNullInt(record, "company_reviews"); err != nil {
+		return c, err
+	}
+	c.AdzunaCompany = adzuNullText(adzuField(record, "adzuna_company"))
+	c.CompanySlug = adzuNullText(adzuField(record, "company_slug"))
+	c.EmployerUrl = adzuNullText(adzuField(record, "employer_url"))
+	return c, nil
+}
+
+func GetCompanyAdzuID(db *sql.DB, companyName string) (int, error) {
+	var id int
+	err := db.QueryRow(`SELECT company_id FROM company_adzu WHERE lower(company_name) = lower($1)`,
+		companyName).Scan(&id)
+	return id, err
+}
+
+// ---------- jobs + search workflow ----------
+
+func Job_and_search_loader_adzu(records []map[string]string, filepath string) error {
+	searchTerm, err := adzuSearchTerm(records)
+	if err != nil {
+		return err
+	}
+
+	db, err := ConnectDb()
+	if err != nil {
+		return ErrorHandler(err, "db conn error")
+	}
+	defer db.Close()
+
+	workflowID, ts, err := parseFilename(filepath)
+	if err != nil {
+		fmt.Println("error:", err)
+		return err
+	}
+	timestamp, err := parseTimestamp(ts)
+	if err != nil {
+		fmt.Println("bad timestamp parse")
+		return err
+	}
+
+	SearchWorkflow := models.SearchWorkflowAdzu{
+		Workflow_id:      workflowID,
+		Run_at:           timestamp,
+		Search_term:      searchTerm,
+		Total_jobs_found: 0,
+		Net_new_found:    0,
+	}
+	if _, err = AddNewRow(SearchWorkflow, "SEARCH_WORKFLOW_ADZU"); err != nil {
+		fmt.Println("workflow insert failed:", err)
+		return err
+	}
+
+	FailedCount := 0
+	LinkFailedCount := 0
+	DuplicateCount := 0
+	companyIDs := map[string]int{}
+
+	for index, record := range records {
+		companyName := adzuField(record, "company_name")
+		companyKey := strings.ToLower(companyName)
+		companyID, ok := companyIDs[companyKey]
+		if !ok {
+			companyID, err = GetCompanyAdzuID(db, companyName)
+			if err != nil {
+				fmt.Println("could not find companyId at index", index, companyName, err)
+				FailedCount++
+				continue
+			}
+			companyIDs[companyKey] = companyID
+		}
+
+		value, err := JobLoaderAdzu(record, companyID)
+		if err != nil {
+			fmt.Println("record not saved at index", index, ErrorHandler(err, "loader error"))
+			FailedCount++
+			continue
+		}
+		isTopMatch, err := adzuBool(record, "is_top_match")
+		if err != nil {
+			fmt.Println("record not saved at index", index, ErrorHandler(err, "loader error"))
+			FailedCount++
+			continue
+		}
+
+		jobExisted, err := AddNewRow(value, "JOBS_ADZU")
+		if err != nil {
+			fmt.Println("job insert failed", value.JobID, ErrorHandler(err, "insert error"))
+			FailedCount++
+			continue
+		}
+
+		if jobExisted == 0 {
+			lifecycle := models.JobLifeCycleAdzu{
+				JobId:            value.JobID,
+				Job_state:        true,
+				FirstSeenAt:      timestamp,
+				LastSeenListedAt: timestamp,
+			}
+			if _, err := AddNewRow(lifecycle, "JOB_LIFECYCLE_ADZU"); err != nil {
+				log.Printf("lifecycle insert failed job=%s: %v", value.JobID, err)
+			}
+		} else {
+			DuplicateCount++
+			if err := refreshJobAdzu(db, value, timestamp); err != nil {
+				log.Printf("refresh failed job=%s: %v", value.JobID, err)
+			}
+		}
+
+		link := models.JOB_SEARCH_TERM_ADZU{
+			Job_id:       value.JobID,
+			Workflow_id:  workflowID,
+			Is_new_job:   jobExisted == 0,
+			Is_top_match: isTopMatch,
+		}
+		if _, err = AddNewRow(link, "JOB_SEARCH_TERM_ADZU"); err != nil {
+			LinkFailedCount++
+			log.Printf("LINK INSERT FAILED workflow=%s job=%s: %v", workflowID, value.JobID, err)
+		}
+	}
+
+	log.Printf("workflow %s (%s): %d records, %d duplicates, %d failed, %d link inserts failed",
+		workflowID, searchTerm, len(records), DuplicateCount, FailedCount, LinkFailedCount)
+
+	if err := RecountSearchWorkflow(db, "search_workflow_adzu", "job_search_term_adzu", workflowID); err != nil {
+		return ErrorHandler(err, "recount failed")
+	}
+	return nil
+}
+
+func JobLoaderAdzu(record map[string]string, companyID int) (models.JOBS_ADZU, error) {
+	j := models.JOBS_ADZU{
+		JobID:       adzuField(record, "job_id"),
+		Title:       adzuField(record, "title"),
+		CompanyID:   companyID,
+		CompanyName: adzuField(record, "company_name"),
+		JobUrl:      adzuField(record, "job_url"),
+		Location:    adzuNullText(adzuField(record, "location")),
+		Salary:      adzuNullText(salaryBadgeAdzu.ReplaceAllString(adzuField(record, "salary"), "")),
+	}
+	if j.JobID == "" || j.Title == "" || j.JobUrl == "" {
+		return j, fmt.Errorf("job_id, title and job_url are required (job_id=%q)", j.JobID)
+	}
+	var err error
+	if adzuField(record, "salary_estimated") != "" {
+		if j.SalaryEstimated.Bool, err = adzuBool(record, "salary_estimated"); err != nil {
+			return j, err
+		}
+		j.SalaryEstimated.Valid = true
+	}
+	if j.EasyApply, err = adzuBool(record, "easy_apply"); err != nil {
+		return j, err
+	}
+	if j.IsNew, err = adzuBool(record, "is_new"); err != nil {
+		return j, err
+	}
+	j.ClosingSoon, err = adzuBool(record, "closing_soon")
+	return j, err
+}
+
+// refreshJobAdzu updates the badges and last-seen time of a job we already have.
+// Files older than the last sighting are ignored, so load order does not matter.
+func refreshJobAdzu(db *sql.DB, j models.JOBS_ADZU, seenAt time.Time) error {
+	res, err := db.Exec(`
+		UPDATE job_lifecycle_adzu SET last_seen_listed_at = $2
+		WHERE job_id = $1 AND last_seen_listed_at < $2`, j.JobID, seenAt)
+	if err != nil {
+		return err
+	}
+	if n, err := res.RowsAffected(); err != nil || n == 0 {
+		return err
+	}
+	_, err = db.Exec(`
+		UPDATE jobs_adzu SET easy_apply = $2, is_new = $3, closing_soon = $4
+		WHERE job_id = $1`, j.JobID, j.EasyApply, j.IsNew, j.ClosingSoon)
+	return err
+}
+
+// ---------- lifecycle ----------
+
+func Jobs_LifecycleAdzu(records []map[string]string, tablename string, filepath string) error {
+	seenAt, err := fileTime(filepath)
+	if err != nil {
+		fmt.Println("bad filename timestamp", filepath, err)
+		return err
+	}
+
+	created, existed, failed := 0, 0, 0
+	for _, record := range records {
+		id := adzuField(record, "job_id")
+		if id == "" {
+			continue
+		}
+		lifecycle := models.JobLifeCycleAdzu{
+			JobId:            id,
+			Job_state:        true,
+			FirstSeenAt:      seenAt,
+			LastSeenListedAt: seenAt,
+		}
+		res, err := AddNewRow(lifecycle, tablename)
+		switch {
+		case err != nil:
+			failed++
+			log.Printf("lifecycle insert failed job=%s: %v", id, err)
+		case res != 0:
+			existed++
+		default:
+			created++
+		}
+	}
+	log.Printf("%s: %d created, %d already tracked, %d failed", tablename, created, existed, failed)
+	return nil
+}
+
+// ---------- helpers ----------
+
+// Adzuna's "ABOVE AVERAGE SALARY" badge ends up at the end of the salary text.
+var salaryBadgeAdzu = regexp.MustCompile(`(?i)\s*above average salary\s*$`)
+
+// adzuField trims a CSV value. A UTF-8 BOM, if present, is stuck to the first header.
+func adzuField(record map[string]string, key string) string {
+	v, ok := record[key]
+	if !ok {
+		v = record["\ufeff"+key]
+	}
+	return strings.TrimSpace(v)
+}
+
+func adzuNullText(s string) sql.NullString {
+	return sql.NullString{String: s, Valid: s != ""}
+}
+
+func adzuNullInt(record map[string]string, key string) (sql.NullInt64, error) {
+	s := strings.ReplaceAll(adzuField(record, key), ",", "")
+	if s == "" {
+		return sql.NullInt64{}, nil
+	}
+	n, err := strconv.ParseInt(s, 10, 64)
+	if err != nil {
+		return sql.NullInt64{}, fmt.Errorf("%s: %w", key, err)
+	}
+	return sql.NullInt64{Int64: n, Valid: true}, nil
+}
+
+// adzuBool reads TRUE/FALSE; blank counts as false.
+func adzuBool(record map[string]string, key string) (bool, error) {
+	s := adzuField(record, key)
+	if s == "" {
+		return false, nil
+	}
+	b, err := strconv.ParseBool(s)
+	if err != nil {
+		return false, fmt.Errorf("%s: %w", key, err)
+	}
+	return b, nil
+}
+
+// adzuSearchTerm: a workflow row holds one term, so a file must contain exactly one.
+func adzuSearchTerm(records []map[string]string) (string, error) {
+	term := adzuField(records[0], "search_term")
+	if term == "" {
+		return "", fmt.Errorf("search_term is empty")
+	}
+	for i, r := range records {
+		if t := adzuField(r, "search_term"); t != term {
+			return "", fmt.Errorf("file has more than one search_term: %q and %q (index %d)", term, t, i)
+		}
+	}
+	return term, nil
 }

@@ -4,6 +4,8 @@ import (
 	"database/sql"
 	"encoding/json"
 	"time"
+
+	"github.com/lib/pq"
 )
 
 type JOBS struct {
@@ -451,4 +453,36 @@ type Everything struct {
 	Company_Metadata
 	COMPANY
 	JobDescription
+}
+
+type JOBS_CVLIB struct {
+	JobID          string         `db:"job_id"`
+	JobSignature   string         `db:"job_signature"`
+	Title          string         `db:"title"`
+	CompanyID      int            `db:"company_id"` // account.id
+	CompanyName    string         `db:"company_name"`
+	Location       sql.NullString `db:"location"` // JSON text -> JSONB
+	JobUrl         string         `db:"job_url"`
+	Department     sql.NullString `db:"department"`
+	EmploymentType sql.NullString `db:"employment_type"`
+	Salary         sql.NullString `db:"salary"`       // JSON text -> JSONB
+	Applications   sql.NullInt64  `db:"applications"` // NULL for the extra copies of an advert
+	Flags          pq.StringArray `db:"flags"`        // TEXT[]
+	SearchTerm     sql.NullString `db:"search_term"`
+	PublishedDate  sql.NullString `db:"published_date"`
+	Remote         sql.NullBool   `db:"remote"` // TRUE or NULL
+}
+
+type JOBS_ADZU struct {
+	JobID           string         `json:"job_id" db:"job_id"`
+	Title           string         `json:"title" db:"title"`
+	CompanyID       int            `db:"company_id"` // looked up from company_name
+	CompanyName     string         `json:"company_name" db:"company_name"`
+	JobUrl          string         `json:"job_url" db:"job_url"`
+	Location        sql.NullString `json:"location" db:"location"`
+	Salary          sql.NullString `json:"salary" db:"salary"`
+	SalaryEstimated sql.NullBool   `json:"salary_estimated" db:"salary_estimated"`
+	EasyApply       bool           `json:"easy_apply" db:"easy_apply"`
+	IsNew           bool           `json:"is_new" db:"is_new"`
+	ClosingSoon     bool           `json:"closing_soon" db:"closing_soon"`
 }

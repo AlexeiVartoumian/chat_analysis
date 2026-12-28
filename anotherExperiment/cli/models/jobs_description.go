@@ -153,3 +153,13 @@ type JobDescription_SF struct {
 	JobId           string `json:"job_id" db:"job_id"`
 	DescriptionHtml string `json:"description_html" db:"description_html"`
 }
+
+type JOB_DESCRIPTIONS_CVLIB struct {
+	JobID              string `db:"job_id"`
+	DescriptionSnippet string `db:"description_snippet"`
+}
+
+type JobDescription_Adzu struct {
+	JobId           string `json:"job_id" db:"job_id"`
+	DescriptionHtml string `json:"description_html" db:"description_html"`
+}
