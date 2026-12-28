@@ -6362,3 +6362,149 @@ func (h *Handler) SpotCvlibBlaster(w http.ResponseWriter, r *http.Request) {
 
 	json.NewEncoder(w).Encode(response)
 }
+
+// like deed blaster but for spot
+func (h *Handler) SpotTotalBlaster(w http.ResponseWriter, r *http.Request) {
+
+	if r.Method != http.MethodPost {
+		http.Error(w, r.Method, http.StatusBadRequest)
+		http.Error(w, "method not allowed ", http.StatusMethodNotAllowed)
+	}
+
+	var req BlastRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		log.Println(err)
+		http.Error(w, "Invalid Request body", http.StatusBadRequest)
+		return
+	}
+	defer r.Body.Close()
+
+	SearchTerms, err := h.Store.GetSearchTerms(req.FirstRun, req.NumberAccounts, "SEARCH_TERM_TOTAL")
+
+	if err != nil {
+		http.Error(w, "Internal server error", http.StatusInternalServerError)
+		return
+	}
+
+	if SearchTerms == nil {
+		fmt.Println("Job Done either second last run or last run ")
+		return
+	}
+
+	fmt.Println("here is your data", SearchTerms, len(SearchTerms))
+
+	//SendToScroller(SearchTerms)
+	//SendToScrollersqs(SearchTerms)
+	firstRunStr := "no"
+	if req.FirstRun {
+		firstRunStr = "yes"
+	}
+	// if err := SummonSpot(SearchTerms[0], req.InstanceID, firstRunStr); err != nil {
+	// 	log.Println(err)
+	// 	http.Error(w, "Problem summoning spot instance", http.StatusInternalServerError)
+	// 	return
+	// }
+	payload, err := SummonSpotv2(SearchTerms, req.InstanceID, firstRunStr, "/home/ubuntu/sendtotal.py")
+	if err != nil {
+		log.Println(err)
+		http.Error(w, "Problem summoning spot instance", http.StatusInternalServerError)
+		return
+	}
+
+	fmt.Println("blasted the spot", len(payload))
+
+	w.Header().Set("Content-Type", "application/json")
+
+	response := struct {
+		Status     string `json:"status"`
+		StatusCode int
+	}{
+		Status:     fmt.Sprintf(" Successfully blasted summonspot. have a good day"),
+		StatusCode: 200,
+	}
+
+	json.NewEncoder(w).Encode(response)
+}
+
+func (h *Handler) SqsBlasterReed(w http.ResponseWriter, r *http.Request) {
+
+	if r.Method != http.MethodPost {
+		http.Error(w, r.Method, http.StatusBadRequest)
+		http.Error(w, "method not allowed ", http.StatusMethodNotAllowed)
+	}
+
+	body, err := io.ReadAll(r.Body)
+
+	if err != nil {
+		http.Error(w, "Invalid requestr body", http.StatusBadRequest)
+	}
+	defer r.Body.Close()
+
+	first_run_and_number_accounts := string(body)
+	first_run := false
+	number_accounts := 0
+	//TODO dont use data for identification use something else
+	if strings.Contains(first_run_and_number_accounts, "first") {
+
+		first_run = true
+		number_accounts, err = strconv.Atoi(strings.Split(first_run_and_number_accounts, " ")[1])
+
+		if err != nil {
+			log.Println(err)
+			http.Error(w, "Problem executing most likely data in unexpected format", http.StatusInternalServerError)
+		}
+
+	} else {
+		number_accounts, err = strconv.Atoi(first_run_and_number_accounts)
+		if err != nil {
+			log.Println(err)
+			http.Error(w, "Problem executing most likely data in unexpected format", http.StatusInternalServerError)
+		}
+	}
+
+	fmt.Println(first_run_and_number_accounts)
+
+	SearchTerms, err := h.Store.GetSearchTerms(first_run, number_accounts, "SEARCH_TERM_REED")
+
+	if err != nil {
+		http.Error(w, "Internal server error", http.StatusInternalServerError)
+		return
+	}
+
+	if SearchTerms == nil {
+		fmt.Println("Job Done either second last run or last run ")
+		return
+	}
+
+	fmt.Println("here is your data", SearchTerms, len(SearchTerms))
+
+	payload := SendToSqsReed(SearchTerms)
+
+	w.Header().Set("Content-Type", "application/json")
+
+	response := struct {
+		Status     string `json:"status"`
+		StatusCode int
+	}{
+		Status:     fmt.Sprintf(" Successfully blasted sqs. have a good day %d", len(payload)),
+		StatusCode: 200,
+	}
+
+	json.NewEncoder(w).Encode(response)
+
+}
+
+func SendToSqsReed(SearchTerms []sqlconnect.SearchTerm) []byte {
+	payload, _ := json.Marshal(SearchTerms)
+
+	cmd := exec.Command("python3", "/home/ubuntu/sqsblasterreed.py")
+
+	cmd.Stdin = bytes.NewReader(payload)
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
+
+	if err := cmd.Run(); err != nil {
+		log.Printf("sqsblaster.py failed %v", err)
+	}
+	return payload
+}
