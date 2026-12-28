@@ -1,5 +1,6 @@
 /__pycache__
 .env
+.terraform*
 /chats
 conversations.json
 readme.md
