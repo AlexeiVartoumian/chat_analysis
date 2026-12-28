@@ -3100,6 +3100,187 @@ def create_tables(conn) -> None:
                 PRIMARY KEY (job_id, workflow_id)
             );
             """)
+
+        ####################################################
+        
+        
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS COMPANY_CVLIB (
+                company_id              INT             PRIMARY KEY,       -- account.id
+                company_name            VARCHAR(128)    NOT NULL,          -- account.name
+                account_type            TEXT,                              -- Recruitment Agency, Direct Employer, Corporate
+                company_about           TEXT,
+                last_scanned_at         TIMESTAMPTZ     NOT NULL DEFAULT NOW(),
+                company_url             TEXT,
+                job_board_public_url    TEXT,
+                visited                 BOOLEAN         NOT NULL DEFAULT FALSE
+            );
+        """)
+
+        cur.execute("""
+           CREATE TABLE IF NOT EXISTS JOBS_CVLIB (
+                job_id                  TEXT            PRIMARY KEY,       -- id, one per town
+                job_signature           TEXT            NOT NULL,          -- same for every copy of an advert
+                title                   TEXT            NOT NULL,
+                company_id              INT             NOT NULL,          -- account.id
+                company_name            VARCHAR(128)    NOT NULL,
+                location                JSONB,                             -- {name, city, county, state}
+                job_url                 TEXT            NOT NULL,          -- https://www.cv-library.co.uk/job/{id}/{title}
+                department              TEXT,                              -- main category, e.g. IT
+                employment_type         TEXT,                              -- contract: Permanent, Contract, ...
+                salary                  JSONB,                             -- {min, max, currency, period, annual_min, annual_max}
+                applications            INT,                               -- main copy only, NULL for the others
+                flags                   TEXT[],                            -- hybrid_working, featured, training_course, ...
+                search_term             TEXT,                              -- first term that found it, never updated
+                published_date          TIMESTAMPTZ,                       -- posted
+                remote                  BOOLEAN,                           -- TRUE or NULL, never FALSE
+
+                CONSTRAINT fk_jobs_company_cvlib
+                    FOREIGN KEY (company_id)
+                    REFERENCES COMPANY_CVLIB (company_id)
+                    ON DELETE CASCADE
+            );
+        """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS JOB_DESCRIPTIONS_CVLIB (
+                job_id               TEXT        PRIMARY KEY,
+                description_snippet  TEXT,                                 -- short text from the search results
+                description_html     TEXT,                                 -- NULL until the full text is fetched
+                CONSTRAINT fk_description_job_cvlib
+                    FOREIGN KEY (job_id)
+                    REFERENCES JOBS_CVLIB (job_id)
+                    ON DELETE CASCADE
+            );
+        """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS JOB_LIFECYCLE_CVLIB (
+                job_id               TEXT            PRIMARY KEY,
+                job_state            BOOLEAN         NOT NULL DEFAULT TRUE,
+                first_seen_at        TIMESTAMPTZ     NOT NULL DEFAULT NOW(),
+                last_seen_listed_at  TIMESTAMPTZ     NOT NULL DEFAULT NOW(),
+                first_seen_closed_at TIMESTAMPTZ,
+                next_scan_at         TIMESTAMPTZ,
+                visited              BOOLEAN         NOT NULL DEFAULT FALSE,
+                CONSTRAINT fk_job_lifecycle_jobs_cvlib
+                    FOREIGN KEY (job_id)
+                    REFERENCES JOBS_CVLIB (job_id)
+                    ON DELETE CASCADE
+            );
+        """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS SEARCH_WORKFLOW_CVLIB (
+                workflow_id         UUID          PRIMARY KEY,
+                search_term_id      INTEGER,                               -- id in SEARCH_TERM_CVLIB
+                run_at              TIMESTAMPTZ   NOT NULL DEFAULT NOW(),
+                total_jobs_found    INTEGER       NOT NULL,
+                net_new_jobs        INTEGER       NOT NULL
+            );
+        """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS JOB_SEARCH_TERM_CVLIB (
+                job_id              TEXT        NOT NULL,
+                workflow_id         UUID        NOT NULL,
+                is_new_job          BOOLEAN     NOT NULL DEFAULT false,
+                match_quality       JSONB,                                 -- {score, label, summary, breakdown}
+                PRIMARY KEY (job_id, workflow_id),
+                CONSTRAINT fk_jst_job_cvlib
+                    FOREIGN KEY (job_id) REFERENCES JOBS_CVLIB (job_id) ON DELETE CASCADE,
+                CONSTRAINT fk_jst_workflow_cvlib
+                    FOREIGN KEY (workflow_id) REFERENCES SEARCH_WORKFLOW_CVLIB (workflow_id) ON DELETE CASCADE
+            );
+        """)
+        #######################################################
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS COMPANY_ADZU (
+                company_id          SERIAL          PRIMARY KEY,
+                company_name        TEXT            NOT NULL,
+                adzuna_company      TEXT,
+                company_slug        TEXT,
+                company_jobs        INTEGER,
+                company_reviews     INTEGER,
+                employer_url        TEXT
+            );
+        """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS JOBS_ADZU (
+                job_id              TEXT            PRIMARY KEY,
+                title               TEXT            NOT NULL,
+                company_id          INTEGER         NOT NULL,
+                company_name        TEXT            NOT NULL,
+                job_url             TEXT            NOT NULL,
+                location            TEXT,
+                salary              TEXT,
+                salary_estimated    BOOLEAN,
+                easy_apply          BOOLEAN         NOT NULL DEFAULT FALSE,
+                is_new              BOOLEAN         NOT NULL DEFAULT FALSE,
+                closing_soon        BOOLEAN         NOT NULL DEFAULT FALSE,
+
+                CONSTRAINT fk_jobs_company_adzu
+                    FOREIGN KEY (company_id)
+                    REFERENCES COMPANY_ADZU (company_id)
+                    ON DELETE CASCADE
+            );
+        """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS JOB_DESCRIPTIONS_ADZU (
+                job_id              TEXT            PRIMARY KEY,
+                description_html    TEXT,
+                CONSTRAINT fk_description_job_adzu
+                    FOREIGN KEY (job_id)
+                    REFERENCES JOBS_ADZU (job_id)
+                    ON DELETE CASCADE
+            );
+        """)
+
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS JOB_LIFECYCLE_ADZU (
+                job_id                  TEXT            PRIMARY KEY,
+                job_state               BOOLEAN         NOT NULL DEFAULT TRUE,
+                first_seen_at           TIMESTAMPTZ     NOT NULL DEFAULT NOW(),
+                last_seen_listed_at     TIMESTAMPTZ     NOT NULL DEFAULT NOW(),
+                first_seen_closed_at    TIMESTAMPTZ,
+                next_scan_at            TIMESTAMPTZ,
+                visited                 BOOLEAN         NOT NULL DEFAULT FALSE,
+                CONSTRAINT fk_job_lifecycle_jobs_adzu
+                    FOREIGN KEY (job_id)
+                    REFERENCES JOBS_ADZU (job_id)
+                    ON DELETE CASCADE
+            );
+        """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS SEARCH_WORKFLOW_ADZU (
+                workflow_id         UUID            PRIMARY KEY,
+                run_at              TIMESTAMPTZ     NOT NULL DEFAULT NOW(),
+                search_term         TEXT            NOT NULL,
+                total_jobs_found    INTEGER         NOT NULL,
+                net_new_jobs        INTEGER         NOT NULL
+            );
+        """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS JOB_SEARCH_TERM_ADZU (
+                job_id              TEXT            NOT NULL,
+                workflow_id         UUID            NOT NULL,
+                is_new_job          BOOLEAN         NOT NULL DEFAULT FALSE,
+                is_top_match        BOOLEAN         NOT NULL DEFAULT FALSE,
+                PRIMARY KEY (job_id, workflow_id),
+                CONSTRAINT fk_jst_job_adzu
+                    FOREIGN KEY (job_id) REFERENCES JOBS_ADZU (job_id) ON DELETE CASCADE,
+                CONSTRAINT fk_jst_workflow_adzu
+                    FOREIGN KEY (workflow_id) REFERENCES SEARCH_WORKFLOW_ADZU (workflow_id) ON DELETE CASCADE
+            );
+        """)
+
                 
         
         
