@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"log"
+	"net/url"
 	"path/filepath"
 
 	"bufio"
@@ -929,6 +930,39 @@ func CsvFile(filepath string, tablename string) error {
 		return Jobs_LifecycleAdzu(records, tablename, filepath)
 	}
 
+	if tablename == "COMPANY_REED" && len(records) > 0 {
+		Company_Reed(records)
+		return nil
+	}
+	if tablename == "JOBS_REED" && len(records) > 0 {
+		Job_and_search_loader_reed(records, filepath)
+		return nil
+	}
+	if tablename == "LIVE_REED" && len(records) > 0 {
+		Live_Reed(records, filepath)
+		return nil
+	}
+	if tablename == "DEADLINKS_REED" && len(records) > 0 {
+		DeadLinks_Reed(records, filepath)
+		return nil
+	}
+
+	if tablename == "COMPANY_TOTAL" && len(records) > 0 {
+		return Company_Total(records)
+	}
+
+	if tablename == "JOBS_TOTAL" && len(records) > 0 {
+		return Job_and_search_loader_total(records, filepath)
+	}
+
+	if tablename == "JOB_LIFECYCLE_TOTAL" && len(records) > 0 {
+		return Jobs_LifecycleTotal(records, tablename, filepath)
+	}
+
+	if tablename == "JOB_DESCRIPTIONS_TOTAL" && len(records) > 0 {
+		return Job_DescriptionsTotal(records)
+	}
+
 	for index, record := range records {
 		fmt.Println(record)
 		fmt.Println(" ")
@@ -1444,8 +1478,11 @@ func ModelLoader(tablename string, record map[string]string) (interface{}, error
 	case "JOB_DESCRIPTIONS_ICIM":
 		return Jobs_DescriptionIcimLoader(record)
 
-	// case "JOB_DESCRIPTIONS_SMART":
-	// 	return Jobs_DescriptionSmartLoader(record)
+		// case "JOB_DESCRIPTIONS_SMART":
+		// 	return Jobs_DescriptionSmartLoader(record)
+
+	case "JOB_DESCRIPTIONS_REED":
+		return Jobs_DescriptionReedLoader(record)
 
 	case "COMPANY_DETAIL":
 		return CompanyDetailLoader(record)
@@ -11547,4 +11584,660 @@ func adzuSearchTerm(records []map[string]string) (string, error) {
 		}
 	}
 	return term, nil
+}
+
+func Company_ReedLoader(record map[string]string) (models.COMPANY_REED, error) {
+	v := models.COMPANY_REED{
+		CompanyName: strings.TrimSpace(record["company_name"]),
+		ProfileName: ns(record["profile_name"]),
+		CompanyUrl:  ns(record["company_url"]),
+	}
+	id, err := strconv.ParseInt(strings.TrimSpace(record["company_id"]), 10, 64)
+	if err != nil || id == 0 || v.CompanyName == "" {
+		return v, fmt.Errorf("company row missing company_id or company_name: %v", record)
+	}
+	v.CompanyID = id
+	if p, err := strconv.ParseInt(strings.TrimSpace(record["profile_id"]), 10, 64); err == nil {
+		v.ProfileID.Int64, v.ProfileID.Valid = p, true
+	}
+	return v, nil
+}
+
+func Company_Reed(records []map[string]string) {
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	for _, record := range records {
+		value, err := Company_ReedLoader(record)
+		if err != nil {
+			fmt.Println(ErrorHandler(err, "company loader"))
+			continue
+		}
+		_, err = db.Exec(`
+			INSERT INTO company_reed (company_id, company_name, profile_id, profile_name, company_url)
+			VALUES ($1, $2, $3, $4, $5)
+			ON CONFLICT (company_id) DO UPDATE SET
+				company_name    = EXCLUDED.company_name,
+				profile_id      = COALESCE(EXCLUDED.profile_id, company_reed.profile_id),
+				profile_name    = COALESCE(EXCLUDED.profile_name, company_reed.profile_name),
+				company_url     = COALESCE(EXCLUDED.company_url, company_reed.company_url),
+				last_scanned_at = NOW()`,
+			value.CompanyID, value.CompanyName, value.ProfileID, value.ProfileName, value.CompanyUrl)
+		if err != nil {
+			fmt.Println("failed to insert company", value.CompanyID, ErrorHandler(err, "company insert"))
+		}
+	}
+}
+
+func JobLoaderReed(record map[string]string) (models.JOBS_REED, error) {
+	id := strings.TrimSpace(record["job_id"])
+	v := models.JOBS_REED{
+		JobID:       id,
+		Title:       strings.TrimSpace(record["title"]),
+		CompanyName: strings.TrimSpace(record["company_name"]),
+		JobUrl:      strings.TrimSpace(record["job_url"]),
+		SearchTerm:  ns(record["search_term"]),
+
+		EmploymentType: ns(record["employment_type"]),
+		ContractType:   ns(record["contract_type"]),
+
+		Location:      nsJSON(record["location"], "location", id),
+		WorkingOption: ns(record["working_option"]),
+		Remote:        nb(record["remote"]),
+
+		Salary:          ns(record["salary"]),
+		SalaryMin:       ns(record["salary_min"]),
+		SalaryMax:       ns(record["salary_max"]),
+		SalaryYearlyMin: ns(record["salary_yearly_min"]),
+		SalaryYearlyMax: ns(record["salary_yearly_max"]),
+		SalaryType:      ns(record["salary_type"]),
+
+		Sector:       ns(record["sector"]),
+		ParentSector: ns(record["parent_sector"]),
+		Taxonomy:     ns(record["taxonomy"]),
+		Skills:       ns(record["skills"]),
+
+		PublishedDate: ns(record["published_date"]),
+		UpdatedDate:   ns(record["updated_date"]),
+		ExpiryDate:    ns(record["expiry_date"]),
+
+		IsAgency:           nb(record["is_agency"]),
+		RecruiterReference: ns(record["recruiter_reference"]),
+		ExternalUrl:        ns(record["external_url"]),
+
+		IsEasyApply:           nb(record["is_easy_apply"]),
+		IsPromoted:            nb(record["is_promoted"]),
+		IsGraduate:            nb(record["is_graduate"]),
+		UkEligibilityRequired: nb(record["uk_eligibility_required"]),
+
+		ExtraFields: nsJSON(record["extra_fields"], "extra_fields", id),
+	}
+	companyID, err := strconv.ParseInt(strings.TrimSpace(record["company_id"]), 10, 64)
+	if err != nil || companyID == 0 {
+		return v, fmt.Errorf("job %s has no valid company_id: %q", id, record["company_id"])
+	}
+	v.CompanyID = companyID
+	if v.JobID == "" || v.Title == "" || v.JobUrl == "" || v.CompanyName == "" {
+		return v, fmt.Errorf("job row missing job_id/title/job_url/company_name: %v", record)
+	}
+	return v, nil
+}
+
+func Job_and_search_loader_reed(records []map[string]string, filepath string) error {
+	db, err := ConnectDb()
+	if err != nil {
+		return ErrorHandler(err, "db conn error")
+	}
+	defer db.Close()
+
+	workflowID, ts, err := parseFilename(filepath)
+	if err != nil {
+		fmt.Println("error:", err)
+		return err
+	}
+	timestamp, err := parseTimestamp(ts)
+	if err != nil {
+		fmt.Println("bad timestamp parse")
+		return err
+	}
+
+	searchWorkflow := models.SearchWorkflowReed{
+		Workflow_id:      workflowID,
+		Run_at:           timestamp,
+		Total_jobs_found: 0,
+		Net_new_found:    0,
+	}
+	if _, err = AddNewRow(searchWorkflow, "SEARCH_WORKFLOW_REED"); err != nil {
+		fmt.Println("workflow insert failed:", err)
+		return err
+	}
+
+	failed, linkFailed, duplicates := 0, 0, 0
+	for index, record := range records {
+		value, err := JobLoaderReed(record)
+		if err != nil {
+			fmt.Println("record not saved at index", index, ErrorHandler(err, "loader error"))
+			failed++
+			continue
+		}
+
+		// A missing company makes this fail on fk_jobs_company: load companyReed first.
+		jobExisted, err := AddNewRow(value, "JOBS_REED")
+		if err != nil {
+			fmt.Println("job insert failed", value.JobID, ErrorHandler(err, "insert error"))
+			failed++
+			continue
+		}
+
+		if jobExisted == 0 {
+			lifecycle := models.JobLifeCycleReed{
+				JobId:            value.JobID,
+				Job_state:        true,
+				FirstSeenAt:      timestamp,
+				LastSeenListedAt: timestamp,
+			}
+			if _, err := AddNewRow(lifecycle, "JOB_LIFECYCLE_REED"); err != nil {
+				log.Printf("lifecycle insert failed job=%s: %v", value.JobID, err)
+			}
+		} else {
+			duplicates++
+		}
+
+		link := models.JOB_SEARCH_TERM_REED{
+			Job_id:      value.JobID,
+			Workflow_id: workflowID,
+			Is_new_job:  jobExisted == 0,
+		}
+		if _, err = AddNewRow(link, "JOB_SEARCH_TERM_REED"); err != nil {
+			linkFailed++
+			log.Printf("LINK INSERT FAILED workflow=%s job=%s: %v", workflowID, value.JobID, err)
+		}
+	}
+
+	log.Printf("workflow %s: %d records, %d duplicates, %d failed, %d link inserts failed",
+		workflowID, len(records), duplicates, failed, linkFailed)
+
+	if err := RecountSearchWorkflow(db, "search_workflow_reed", "job_search_term_reed", workflowID); err != nil {
+		return ErrorHandler(err, "recount failed")
+	}
+	return nil
+}
+
+func Jobs_DescriptionReedLoader(record map[string]string) (models.JobDescription_Reed, error) {
+	v := models.JobDescription_Reed{
+		JobId:           strings.TrimSpace(record["job_id"]),
+		DescriptionHtml: record["description_html"],
+	}
+	if v.JobId == "" {
+		return v, fmt.Errorf("description row missing job_id")
+	}
+	return v, nil
+}
+
+func Live_Reed(records []map[string]string, filepath string) {
+	seenAt, err := fileTime(filepath)
+	if err != nil {
+		fmt.Println("bad filename timestamp", filepath, err)
+		return
+	}
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	for _, record := range records {
+		id := strings.TrimSpace(record["job_id"])
+		if id == "" {
+			continue
+		}
+		if _, err := db.Exec(`
+			UPDATE job_lifecycle_reed
+			SET job_state = TRUE, last_seen_listed_at = $2, first_seen_closed_at = NULL
+			WHERE job_id = $1`, id, seenAt); err != nil {
+			fmt.Println("live update failed", id, ErrorHandler(err, "live update"))
+		}
+	}
+}
+
+func DeadLinks_Reed(records []map[string]string, filepath string) {
+	closedAt, err := fileTime(filepath)
+	if err != nil {
+		fmt.Println("bad filename timestamp", filepath, err)
+		return
+	}
+	db, err := ConnectDb()
+	if err != nil {
+		fmt.Println("db conn error ")
+		return
+	}
+	defer db.Close()
+
+	for _, record := range records {
+		if strings.TrimSpace(record["origin"]) != "reed" {
+			continue
+		}
+		id := strings.TrimSpace(record["job_id"])
+		if id == "" {
+			continue
+		}
+		if _, err := db.Exec(`
+			UPDATE job_lifecycle_reed
+			SET job_state = FALSE,
+			    first_seen_closed_at = COALESCE(first_seen_closed_at, $2)
+			WHERE job_id = $1`, id, closedAt); err != nil {
+			fmt.Println("dead update failed", id, ErrorHandler(err, "dead update"))
+		}
+	}
+}
+
+func Company_Total(records []map[string]string) error {
+	db, err := ConnectDb()
+	if err != nil {
+		return ErrorHandler(err, "db conn error")
+	}
+	defer db.Close()
+
+	seen := map[int64]bool{}
+	hidden, failed := 0, 0
+	for index, record := range records {
+		companyID, err := totalCompanyID(record)
+		if err != nil {
+			fmt.Println("company not saved at index", index, ErrorHandler(err, "company loader"))
+			failed++
+			continue
+		}
+		if !companyID.Valid { // hidden advertiser: nothing to save
+			hidden++
+			continue
+		}
+		if seen[companyID.Int64] {
+			continue
+		}
+
+		value := Company_TotalLoader(record, companyID.Int64)
+		// Blank values never overwrite something we already have.
+		_, err = db.Exec(`
+			INSERT INTO company_total (company_id, slug, company_name, employer_url)
+			VALUES ($1, $2, $3, $4)
+			ON CONFLICT (company_id) DO UPDATE SET
+				slug            = COALESCE(EXCLUDED.slug,         company_total.slug),
+				company_name    = EXCLUDED.company_name,
+				employer_url    = COALESCE(EXCLUDED.employer_url, company_total.employer_url),
+				last_scanned_at = NOW()`,
+			value.CompanyID, value.Slug, value.CompanyName, value.EmployerUrl)
+		if err != nil {
+			fmt.Println("failed to insert company", value.CompanyName, ErrorHandler(err, "company insert"))
+			failed++
+			continue
+		}
+		seen[companyID.Int64] = true
+	}
+	log.Printf("COMPANY_TOTAL: %d companies saved, %d rows with no company, %d rows failed",
+		len(seen), hidden, failed)
+	return nil
+}
+
+func Company_TotalLoader(record map[string]string, companyID int64) models.COMPANY_TOTAL {
+	employerUrl := totalField(record, "employer_url")
+	return models.COMPANY_TOTAL{
+		CompanyID:   companyID,
+		Slug:        totalNullText(totalCompanySlug(employerUrl)),
+		CompanyName: totalField(record, "company_name"),
+		EmployerUrl: totalNullText(employerUrl),
+	}
+}
+
+func Job_and_search_loader_total(records []map[string]string, filepath string) error {
+	searchTerm, err := totalSearchTerm(records)
+	if err != nil {
+		return err
+	}
+
+	db, err := ConnectDb()
+	if err != nil {
+		return ErrorHandler(err, "db conn error")
+	}
+	defer db.Close()
+
+	workflowID, ts, err := parseFilename(filepath)
+	if err != nil {
+		fmt.Println("error:", err)
+		return err
+	}
+	timestamp, err := parseTimestamp(ts)
+	if err != nil {
+		fmt.Println("bad timestamp parse")
+		return err
+	}
+
+	SearchWorkflow := models.SearchWorkflowTotal{
+		Workflow_id: workflowID,
+		Run_at:      timestamp,
+		Search_term: searchTerm,
+	}
+	if _, err = AddNewRow(SearchWorkflow, "SEARCH_WORKFLOW_TOTAL"); err != nil {
+		fmt.Println("workflow insert failed:", err)
+		return err
+	}
+
+	FailedCount := 0
+	LinkFailedCount := 0
+	DuplicateCount := 0
+
+	for index, record := range records {
+		value, err := JobLoaderTotal(record)
+		if err != nil {
+			fmt.Println("record not saved at index", index, ErrorHandler(err, "loader error"))
+			FailedCount++
+			continue
+		}
+
+		jobExisted, err := AddNewRow(value, "JOBS_TOTAL")
+		if err != nil {
+			fmt.Println("job insert failed", value.JobID, ErrorHandler(err, "insert error"))
+			FailedCount++
+			continue
+		}
+
+		if jobExisted == 0 {
+			lifecycle := models.JobLifeCycleTotal{
+				JobId:            value.JobID,
+				Job_state:        true,
+				FirstSeenAt:      timestamp,
+				LastSeenListedAt: timestamp,
+			}
+			if _, err := AddNewRow(lifecycle, "JOB_LIFECYCLE_TOTAL"); err != nil {
+				log.Printf("lifecycle insert failed job=%s: %v", value.JobID, err)
+			}
+		} else {
+			DuplicateCount++
+			if err := refreshJobTotal(db, value, timestamp); err != nil {
+				log.Printf("refresh failed job=%s: %v", value.JobID, err)
+			}
+		}
+
+		link := models.JOB_SEARCH_TERM_TOTAL{
+			Job_id:      value.JobID,
+			Workflow_id: workflowID,
+			Section:     totalNullText(totalField(record, "section")),
+			Is_new_job:  jobExisted == 0,
+		}
+		if _, err = AddNewRow(link, "JOB_SEARCH_TERM_TOTAL"); err != nil {
+			LinkFailedCount++
+			log.Printf("LINK INSERT FAILED workflow=%s job=%s: %v", workflowID, value.JobID, err)
+		}
+	}
+
+	log.Printf("workflow %s (%s): %d records, %d duplicates, %d failed, %d link inserts failed",
+		workflowID, searchTerm, len(records), DuplicateCount, FailedCount, LinkFailedCount)
+
+	if err := RecountSearchWorkflow(db, "search_workflow_total", "job_search_term_total", workflowID); err != nil {
+		return ErrorHandler(err, "recount failed")
+	}
+	return nil
+}
+
+func JobLoaderTotal(record map[string]string) (models.JOBS_TOTAL, error) {
+	j := models.JOBS_TOTAL{
+		JobID:        totalField(record, "job_id"),
+		Title:        totalField(record, "title"),
+		CompanyName:  totalNullText(totalField(record, "company_name")),
+		JobUrl:       totalField(record, "job_url"),
+		SearchTerm:   totalNullText(totalField(record, "search_term")),
+		Location:     totalNullText(totalField(record, "location")),
+		Salary:       totalNullText(totalField(record, "salary")),
+		Benefits:     totalNullText(totalField(record, "benefits")),
+		WorkFromHome: totalNullText(totalField(record, "work_from_home")),
+	}
+	if j.JobID == "" || j.Title == "" || j.JobUrl == "" {
+		return j, fmt.Errorf("job_id, title and job_url are required (job_id=%q)", j.JobID)
+	}
+	var err error
+	if j.CompanyID, err = totalCompanyID(record); err != nil {
+		return j, err
+	}
+	if j.IsFeatured, err = totalBool(record, "is_featured"); err != nil {
+		return j, err
+	}
+	if j.IsSponsored, err = totalBool(record, "is_sponsored"); err != nil {
+		return j, err
+	}
+	if j.DatePosted, err = totalNullTime(record, "date_posted"); err != nil {
+		return j, err
+	}
+	if j.DateExpires, err = totalNullTime(record, "date_expires"); err != nil {
+		return j, err
+	}
+	j.ExtraFields, err = totalExtraFields(record)
+	return j, err
+}
+func refreshJobTotal(db *sql.DB, j models.JOBS_TOTAL, seenAt time.Time) error {
+	tx, err := db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
+	_, err = tx.Exec(`
+		UPDATE jobs_total SET
+			title          = $2,
+			company_id     = COALESCE($3, company_id),
+			company_name   = COALESCE($4, company_name),
+			job_url        = $5,
+			location       = COALESCE($6, location),
+			salary         = COALESCE($7, salary),
+			benefits       = COALESCE($8, benefits),
+			work_from_home = COALESCE($9, work_from_home),
+			is_featured    = $10,
+			is_sponsored   = $11,
+			date_posted    = COALESCE($12, date_posted),
+			date_expires   = COALESCE($13, date_expires),
+			extra_fields   = COALESCE($14, extra_fields)
+		WHERE job_id = $1
+		  AND NOT EXISTS (
+			SELECT 1 FROM job_lifecycle_total l
+			WHERE l.job_id = $1 AND l.last_seen_listed_at > $15)`,
+		j.JobID, j.Title, j.CompanyID, j.CompanyName, j.JobUrl, j.Location,
+		j.Salary, j.Benefits, j.WorkFromHome, j.IsFeatured, j.IsSponsored,
+		j.DatePosted, j.DateExpires, j.ExtraFields, seenAt)
+	if err != nil {
+		return err
+	}
+
+	_, err = tx.Exec(`
+		UPDATE job_lifecycle_total SET
+			first_seen_at       = LEAST(first_seen_at, $2),
+			last_seen_listed_at = GREATEST(last_seen_listed_at, $2)
+		WHERE job_id = $1`, j.JobID, seenAt)
+	if err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+func Jobs_LifecycleTotal(records []map[string]string, tablename string, filepath string) error {
+	seenAt, err := fileTime(filepath)
+	if err != nil {
+		fmt.Println("bad filename timestamp", filepath, err)
+		return err
+	}
+
+	created, existed, failed := 0, 0, 0
+	for _, record := range records {
+		id := totalField(record, "job_id")
+		if id == "" {
+			continue
+		}
+		lifecycle := models.JobLifeCycleTotal{
+			JobId:            id,
+			Job_state:        true,
+			FirstSeenAt:      seenAt,
+			LastSeenListedAt: seenAt,
+		}
+		res, err := AddNewRow(lifecycle, tablename)
+		switch {
+		case err != nil:
+			failed++
+			log.Printf("lifecycle insert failed job=%s: %v", id, err)
+		case res != 0:
+			existed++
+		default:
+			created++
+		}
+	}
+	log.Printf("%s: %d created, %d already tracked, %d failed", tablename, created, existed, failed)
+	return nil
+}
+
+func Job_DescriptionsTotal(records []map[string]string) error {
+	db, err := ConnectDb()
+	if err != nil {
+		return ErrorHandler(err, "db conn error")
+	}
+	defer db.Close()
+
+	saved, blank, failed := 0, 0, 0
+	for _, record := range records {
+		id := totalField(record, "job_id")
+		description := totalField(record, "description")
+		if id == "" || description == "" {
+			blank++
+			continue
+		}
+		_, err := db.Exec(`
+			INSERT INTO job_descriptions_total (job_id, description)
+			VALUES ($1, $2)
+			ON CONFLICT (job_id) DO UPDATE SET description = EXCLUDED.description`,
+			id, description)
+		if err != nil {
+			failed++
+			log.Printf("description insert failed job=%s: %v", id, err)
+			continue
+		}
+		saved++
+	}
+	log.Printf("JOB_DESCRIPTIONS_TOTAL: %d saved, %d blank, %d failed", saved, blank, failed)
+	return nil
+}
+
+func totalField(record map[string]string, key string) string {
+	value, ok := record[key]
+	if !ok {
+		value = record["\ufeff"+key] // first column of a CSV saved as utf-8-sig
+	}
+	return strings.TrimSpace(value)
+}
+
+func totalNullText(value string) sql.NullString {
+	return sql.NullString{String: value, Valid: value != ""}
+}
+
+func totalBool(record map[string]string, key string) (bool, error) {
+	value := totalField(record, key)
+	if value == "" {
+		return false, nil
+	}
+	b, err := strconv.ParseBool(strings.ToLower(value))
+	if err != nil {
+		return false, fmt.Errorf("%s: %q is not true or false", key, value)
+	}
+	return b, nil
+}
+
+func totalNullTime(record map[string]string, key string) (sql.NullTime, error) {
+	value := totalField(record, key)
+	if value == "" {
+		return sql.NullTime{}, nil
+	}
+	t, err := time.Parse(time.RFC3339, value)
+	if err != nil {
+		return sql.NullTime{}, fmt.Errorf("%s: %w", key, err)
+	}
+	return sql.NullTime{Time: t, Valid: true}, nil
+}
+
+func totalCompanyID(record map[string]string) (sql.NullInt64, error) {
+	value := totalField(record, "company_id")
+	if value == "" || totalField(record, "company_name") == "" {
+		return sql.NullInt64{}, nil
+	}
+	id, err := strconv.ParseInt(value, 10, 64)
+	if err != nil {
+		return sql.NullInt64{}, fmt.Errorf("company_id: %w", err)
+	}
+	return sql.NullInt64{Int64: id, Valid: true}, nil
+}
+
+func totalCompanySlug(employerUrl string) string {
+	u, err := url.Parse(employerUrl)
+	if err != nil {
+		return ""
+	}
+	parts := strings.Split(strings.Trim(u.Path, "/"), "/")
+	if len(parts) < 2 || parts[0] != "jobs" {
+		return ""
+	}
+	return parts[1]
+}
+
+func totalSearchTerm(records []map[string]string) (string, error) {
+	term := ""
+	for index, record := range records {
+		value := totalField(record, "search_term")
+		if value == "" {
+			continue
+		}
+		if term == "" {
+			term = value
+		} else if value != term {
+			return "", fmt.Errorf("more than one search_term in file: %q and %q (row %d)", term, value, index)
+		}
+	}
+	if term == "" {
+		return "", fmt.Errorf("search_term is empty in every row")
+	}
+	return term, nil
+}
+
+// have a value. Returns NULL if none do.
+func totalExtraFields(record map[string]string) (sql.NullString, error) {
+	extra := map[string]any{}
+	for _, key := range []string{"harmonised_id", "post_code", "source_site"} {
+		if value := totalField(record, key); value != "" {
+			extra[key] = value
+		}
+	}
+	for _, key := range []string{"unified_salary", "skills", "labels", "top_labels"} {
+		value := totalField(record, key)
+		if value == "" {
+			continue
+		}
+		if !json.Valid([]byte(value)) {
+			return sql.NullString{}, fmt.Errorf("%s is not valid JSON", key)
+		}
+		extra[key] = json.RawMessage(value)
+	}
+	for _, key := range []string{"is_top_job", "is_highlighted", "is_anonymous", "is_partnership_job"} {
+		value, err := totalBool(record, key)
+		if err != nil {
+			return sql.NullString{}, err
+		}
+		if value {
+			extra[key] = true
+		}
+	}
+	if len(extra) == 0 {
+		return sql.NullString{}, nil
+	}
+	data, err := json.Marshal(extra)
+	if err != nil {
+		return sql.NullString{}, err
+	}
+	return totalNullText(string(data)), nil
 }

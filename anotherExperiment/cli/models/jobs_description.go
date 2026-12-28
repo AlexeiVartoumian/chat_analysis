@@ -163,3 +163,8 @@ type JobDescription_Adzu struct {
 	JobId           string `json:"job_id" db:"job_id"`
 	DescriptionHtml string `json:"description_html" db:"description_html"`
 }
+
+type JobDescription_Reed struct {
+	JobId           string `json:"job_id" db:"job_id"`
+	DescriptionHtml string `json:"description_html" db:"description_html"`
+}

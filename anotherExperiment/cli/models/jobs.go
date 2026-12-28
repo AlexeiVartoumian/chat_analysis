@@ -486,3 +486,64 @@ type JOBS_ADZU struct {
 	IsNew           bool           `json:"is_new" db:"is_new"`
 	ClosingSoon     bool           `json:"closing_soon" db:"closing_soon"`
 }
+
+type JOBS_REED struct {
+	JobID       string         `json:"job_id" db:"job_id"`
+	CompanyID   int64          `json:"company_id" db:"company_id"` // straight from the CSV, no lookup
+	Title       string         `json:"title" db:"title"`
+	CompanyName string         `json:"company_name" db:"company_name"`
+	JobUrl      string         `json:"job_url" db:"job_url"`
+	SearchTerm  sql.NullString `json:"search_term" db:"search_term"`
+
+	EmploymentType sql.NullString `json:"employment_type" db:"employment_type"`
+	ContractType   sql.NullString `json:"contract_type" db:"contract_type"`
+
+	Location      sql.NullString `json:"location" db:"location"` // JSON text -> JSONB
+	WorkingOption sql.NullString `json:"working_option" db:"working_option"`
+	Remote        sql.NullBool   `json:"remote" db:"remote"`
+
+	Salary          sql.NullString `json:"salary" db:"salary"`
+	SalaryMin       sql.NullString `json:"salary_min" db:"salary_min"` // "70000" -> NUMERIC
+	SalaryMax       sql.NullString `json:"salary_max" db:"salary_max"`
+	SalaryYearlyMin sql.NullString `json:"salary_yearly_min" db:"salary_yearly_min"`
+	SalaryYearlyMax sql.NullString `json:"salary_yearly_max" db:"salary_yearly_max"`
+	SalaryType      sql.NullString `json:"salary_type" db:"salary_type"`
+
+	Sector       sql.NullString `json:"sector" db:"sector"`
+	ParentSector sql.NullString `json:"parent_sector" db:"parent_sector"`
+	Taxonomy     sql.NullString `json:"taxonomy" db:"taxonomy"`
+	Skills       sql.NullString `json:"skills" db:"skills"`
+
+	PublishedDate sql.NullString `json:"published_date" db:"published_date"` // "2026-07-21T17:37:04Z" -> TIMESTAMPTZ
+	UpdatedDate   sql.NullString `json:"updated_date" db:"updated_date"`
+	ExpiryDate    sql.NullString `json:"expiry_date" db:"expiry_date"`
+
+	IsAgency           sql.NullBool   `json:"is_agency" db:"is_agency"`
+	RecruiterReference sql.NullString `json:"recruiter_reference" db:"recruiter_reference"`
+	ExternalUrl        sql.NullString `json:"external_url" db:"external_url"`
+
+	IsEasyApply           sql.NullBool `json:"is_easy_apply" db:"is_easy_apply"`
+	IsPromoted            sql.NullBool `json:"is_promoted" db:"is_promoted"`
+	IsGraduate            sql.NullBool `json:"is_graduate" db:"is_graduate"`
+	UkEligibilityRequired sql.NullBool `json:"uk_eligibility_required" db:"uk_eligibility_required"`
+
+	ExtraFields sql.NullString `json:"extra_fields" db:"extra_fields"` // JSON text -> JSONB
+}
+
+type JOBS_TOTAL struct {
+	JobID        string         `json:"job_id" db:"job_id"`
+	Title        string         `json:"title" db:"title"`
+	CompanyID    sql.NullInt64  `json:"company_id" db:"company_id"` // NULL if the advertiser is hidden
+	CompanyName  sql.NullString `json:"company_name" db:"company_name"`
+	JobUrl       string         `json:"job_url" db:"job_url"`
+	SearchTerm   sql.NullString `json:"search_term" db:"search_term"` // the search that first found it
+	Location     sql.NullString `json:"location" db:"location"`
+	Salary       sql.NullString `json:"salary" db:"salary"`
+	Benefits     sql.NullString `json:"benefits" db:"benefits"`
+	WorkFromHome sql.NullString `json:"work_from_home" db:"work_from_home"`
+	IsFeatured   bool           `json:"is_featured" db:"is_featured"`
+	IsSponsored  bool           `json:"is_sponsored" db:"is_sponsored"`
+	DatePosted   sql.NullTime   `json:"date_posted" db:"date_posted"`
+	DateExpires  sql.NullTime   `json:"date_expires" db:"date_expires"`
+	ExtraFields  sql.NullString `db:"extra_fields"` // JSON text
+}

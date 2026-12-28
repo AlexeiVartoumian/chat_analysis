@@ -351,3 +351,18 @@ type COMPANY_ADZU struct {
 	CompanyReviews sql.NullInt64  `json:"company_reviews" db:"company_reviews"`
 	EmployerUrl    sql.NullString `json:"employer_url" db:"employer_url"` // Adzuna's company page
 }
+
+type COMPANY_REED struct {
+	CompanyID   int64          `json:"company_id" db:"company_id"` // Reed's employer number (ouId)
+	CompanyName string         `json:"company_name" db:"company_name"`
+	ProfileID   sql.NullInt64  `json:"profile_id" db:"profile_id"`
+	ProfileName sql.NullString `json:"profile_name" db:"profile_name"`
+	CompanyUrl  sql.NullString `json:"company_url" db:"company_url"`
+}
+
+type COMPANY_TOTAL struct {
+	CompanyID   int64          `json:"company_id" db:"company_id"` // Totaljobs' own ID
+	Slug        sql.NullString `db:"slug"`                         // taken from employer_url
+	CompanyName string         `json:"company_name" db:"company_name"`
+	EmployerUrl sql.NullString `json:"employer_url" db:"employer_url"`
+}
