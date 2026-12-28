@@ -3281,6 +3281,232 @@ def create_tables(conn) -> None:
             );
         """)
 
+        #############################################################################
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS COMPANY_TOTAL (
+                company_id       INT          PRIMARY KEY,   
+                slug             TEXT,
+                company_name     TEXT         NOT NULL,
+                employer_url     TEXT,
+                last_scanned_at  TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+        );
+        
+        """)
+
+        cur.execute("""
+
+            CREATE TABLE IF NOT EXISTS JOBS_TOTAL (
+                job_id          TEXT         PRIMARY KEY,
+                title           TEXT         NOT NULL,
+                company_id      INT,                         -- NULL if the advertiser is hidden
+                company_name    TEXT,
+                job_url         TEXT         NOT NULL,
+                search_term     TEXT,                        -- the search that first found this job
+                location        TEXT,
+                salary          TEXT,
+                benefits        TEXT,
+                work_from_home  TEXT,
+                is_featured     BOOLEAN      NOT NULL DEFAULT FALSE,
+                is_sponsored    BOOLEAN      NOT NULL DEFAULT FALSE,
+                date_posted     TIMESTAMPTZ,
+                date_expires    TIMESTAMPTZ,                 -- signal only; LIFECYCLE decides if closed
+                extra_fields    JSONB,
+                CONSTRAINT fk_jobs_total_company
+                    FOREIGN KEY (company_id)
+                    REFERENCES COMPANY_TOTAL (company_id)
+                    ON DELETE CASCADE
+            );  
+                """)
+
+        cur.execute("""
+
+            CREATE TABLE IF NOT EXISTS JOB_DESCRIPTIONS_TOTAL (
+                job_id            TEXT  PRIMARY KEY,
+                description       TEXT,                      -- short text from the results page
+                description_html  TEXT,                      -- full advert, empty for now
+                CONSTRAINT fk_description_total_job
+                    FOREIGN KEY (job_id)
+                    REFERENCES JOBS_TOTAL (job_id)
+                    ON DELETE CASCADE
+            );
+
+        """)
+
+        
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS JOB_LIFECYCLE_TOTAL (
+                job_id                TEXT         PRIMARY KEY,
+                job_state             BOOLEAN      NOT NULL DEFAULT TRUE,
+                first_seen_at         TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+                last_seen_listed_at   TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+                first_seen_closed_at  TIMESTAMPTZ,
+                next_scan_at          TIMESTAMPTZ,
+                visited               BOOLEAN      NOT NULL DEFAULT FALSE,
+                CONSTRAINT fk_lifecycle_total_job
+                    FOREIGN KEY (job_id)
+                    REFERENCES JOBS_TOTAL (job_id)
+                    ON DELETE CASCADE
+            );
+
+        """)
+
+        
+        
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS SEARCH_WORKFLOW_TOTAL (
+                workflow_id       UUID         PRIMARY KEY,
+                run_at            TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+                total_jobs_found  INTEGER      NOT NULL,
+                net_new_jobs      INTEGER      NOT NULL
+            );
+
+        """)
+
+        
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS JOB_SEARCH_TERM_TOTAL (
+                job_id       TEXT     NOT NULL,
+                workflow_id  UUID     NOT NULL,
+                search_term  TEXT     NOT NULL,
+                section      TEXT,                           -- main / regional / semantic
+                is_new_job   BOOLEAN  NOT NULL DEFAULT FALSE,
+                PRIMARY KEY (job_id, workflow_id, search_term),
+                CONSTRAINT fk_jst_total_job
+                    FOREIGN KEY (job_id)
+                    REFERENCES JOBS_TOTAL (job_id)
+                    ON DELETE CASCADE,
+                CONSTRAINT fk_jst_total_workflow
+                    FOREIGN KEY (workflow_id)
+                    REFERENCES SEARCH_WORKFLOW_TOTAL (workflow_id)
+                    ON DELETE CASCADE
+        
+                """)
+
+
+        ################################################################
+
+        cur.execute("""
+                        
+            CREATE TABLE IF NOT EXISTS COMPANY_REED (
+                company_id              BIGINT          PRIMARY KEY,       
+                company_name            VARCHAR(128)    NOT NULL,
+                profile_id              BIGINT,                           
+                profile_name            TEXT,
+                company_url             TEXT,                              
+                last_scanned_at         TIMESTAMPTZ     NOT NULL DEFAULT NOW(),
+                visited                 BOOLEAN         NOT NULL DEFAULT FALSE
+            );
+            
+            """)
+
+        cur.execute("""           
+            CREATE TABLE IF NOT EXISTS JOBS_REED (
+                job_id                  TEXT            PRIMARY KEY,      
+                company_id              BIGINT          NOT NULL,          
+                title                   TEXT            NOT NULL,
+                company_name            VARCHAR(128)    NOT NULL,
+                job_url                 TEXT            NOT NULL,
+                search_term             TEXT,                              
+
+                employment_type         TEXT,                              -- FULL_TIME, PART_TIME, CONTRACTOR, TEMPORARY
+                contract_type           TEXT,                              -- Permanent, Contract, Temporary (job page)
+
+                location                JSONB,                             -- [{"name": null, "location": "Milton Keynes", "primary": true,
+                                                                        --   "town": ..., "county": ..., "region": ..., "country": ...,
+                                                                        --   "country_code": "GB", "postcode": "MK7"}]
+                working_option          TEXT,                              -- hybrid, onSite, remote
+                remote                  BOOLEAN,                           -- true remote, false on-site/hybrid, NULL unknown
+
+                salary                  TEXT,                              -- as shown, e.g. "£70,000 - £85,000 per annum"
+                salary_min              NUMERIC(12,2),                     -- NULL when  0 (not specified)
+                salary_max              NUMERIC(12,2),
+                salary_yearly_min       NUMERIC(12,2),
+                salary_yearly_max       NUMERIC(12,2),
+                salary_type             TEXT,                              -- per annum, per day, per hour...
+
+                sector                  TEXT,                              -- e.g. Other IT & Telecoms
+                parent_sector           TEXT,                              -- e.g. IT & Telecoms
+                taxonomy                TEXT,                              -- e.g. Information Technology / Engineer / Data Engineer
+                skills                  TEXT,                              -- comma-separated
+
+                published_date          TIMESTAMPTZ,
+                updated_date            TIMESTAMPTZ,
+                expiry_date             TIMESTAMPTZ,
+
+                is_agency               BOOLEAN,
+                recruiter_reference     TEXT,                              -- the advertiser's own reference, e.g. CF00744
+                external_url            TEXT,
+
+                is_easy_apply           BOOLEAN,
+                is_promoted             BOOLEAN,
+                is_graduate             BOOLEAN,
+                uk_eligibility_required BOOLEAN,
+
+                extra_fields            JSONB,                             -- other fields: {"search": {...}, "page": {...}}
+
+                CONSTRAINT fk_jobs_company
+                    FOREIGN KEY (company_id)
+                    REFERENCES COMPANY_REED (company_id)
+                    ON DELETE CASCADE
+            );
+            
+            """)
+
+        cur.execute("""           
+                    CREATE TABLE IF NOT EXISTS JOB_DESCRIPTIONS_REED (
+                        job_id                  TEXT            PRIMARY KEY,
+                        description_html        TEXT,
+                        CONSTRAINT fk_description_job
+                            FOREIGN KEY (job_id)
+                            REFERENCES JOBS_REED (job_id)
+                            ON DELETE CASCADE
+                    );            
+        """)
+
+        cur.execute("""           
+                        
+        CREATE TABLE IF NOT EXISTS JOB_LIFECYCLE_REED (
+            job_id                  TEXT            PRIMARY KEY,
+            job_state               BOOLEAN         NOT NULL DEFAULT TRUE,
+            first_seen_at           TIMESTAMPTZ     NOT NULL DEFAULT NOW(),
+            last_seen_listed_at     TIMESTAMPTZ     NOT NULL DEFAULT NOW(),
+            first_seen_closed_at    TIMESTAMPTZ,
+            next_scan_at            TIMESTAMPTZ,
+            visited                 BOOLEAN         NOT NULL DEFAULT FALSE,
+            CONSTRAINT fk_job_lifecycle_jobs
+                FOREIGN KEY (job_id)
+                REFERENCES JOBS_REED (job_id)
+                ON DELETE CASCADE
+        );   
+    """)
+        
+
+        
+        cur.execute("""           
+        CREATE TABLE IF NOT EXISTS SEARCH_WORKFLOW_REED (
+            workflow_id             UUID            PRIMARY KEY,
+            run_at                  TIMESTAMPTZ     NOT NULL DEFAULT NOW(),
+            total_jobs_found        INTEGER         NOT NULL,
+            net_new_jobs            INTEGER         NOT NULL
+        );
+        """)
+
+        cur.execute("""           
+
+            CREATE TABLE IF NOT EXISTS JOB_SEARCH_TERM_REED (
+                job_id                  TEXT            NOT NULL,
+                workflow_id             UUID            NOT NULL,
+                is_new_job              BOOLEAN         NOT NULL DEFAULT FALSE,
+                PRIMARY KEY (job_id, workflow_id),
+                CONSTRAINT fk_jst_job
+                    FOREIGN KEY (job_id) REFERENCES JOBS_REED (job_id) ON DELETE CASCADE,
+                CONSTRAINT fk_jst_workflow
+                    FOREIGN KEY (workflow_id) REFERENCES SEARCH_WORKFLOW_REED (workflow_id) ON DELETE CASCADE
+            );
+                
+        """)
+        
                 
         
         
