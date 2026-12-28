@@ -182,6 +182,9 @@ variable sqs_coordinator_arn_mana {
 variable sqs_coordinator_arn_sf {
     type = string
 }
+variable sqs_coordinator_arn_reed {
+    type = string
+}
 
 
 
@@ -251,6 +254,10 @@ variable account_pool_table_bambi{
  }
 
 variable account_pool_table_workaworka{
+    type = string
+ }
+
+variable account_pool_table_total{
     type = string
  }
 
@@ -457,5 +464,23 @@ variable s3_output_bucket_adzu_cache_arn {
 
  
  variable s3_output_bucket_adzu_store_arn{
+    type = string
+ }
+
+ variable s3_output_bucket_reed_cache_arn {
+    type = string
+}
+
+ 
+ variable s3_output_bucket_reed_store_arn{
+    type = string
+ }
+
+  variable s3_output_bucket_total_cache_arn {
+    type = string
+}
+
+ 
+ variable s3_output_bucket_total_store_arn{
     type = string
  }

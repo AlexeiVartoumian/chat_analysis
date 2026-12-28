@@ -271,3 +271,19 @@ resource "aws_s3_bucket" "output_store_adzu_cache" {
 resource "aws_s3_bucket" "output_store_adzu_store" {
     bucket = "${local.s3_bucket_name_output_adzu_store }-${data.aws_caller_identity.current.account_id}"
 }
+
+resource "aws_s3_bucket" "output_store_total_cache" {
+    bucket = "${local.s3_bucket_name_output_total_cache}-${data.aws_caller_identity.current.account_id}"
+}
+
+resource "aws_s3_bucket" "output_store_total_store" {
+    bucket = "${local.s3_bucket_name_output_total_store }-${data.aws_caller_identity.current.account_id}"
+}
+
+resource "aws_s3_bucket" "output_store_reed_cache" {
+    bucket = "${local.s3_bucket_name_output_reed_cache}-${data.aws_caller_identity.current.account_id}"
+}
+
+resource "aws_s3_bucket" "output_store_reed_store" {
+    bucket = "${local.s3_bucket_name_output_reed_store }-${data.aws_caller_identity.current.account_id}"
+}

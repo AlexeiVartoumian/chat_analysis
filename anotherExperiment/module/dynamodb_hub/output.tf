@@ -122,3 +122,12 @@ output "accountpoolcvlib_table_name"{
 output "accountpoolcvlib_table_arn" {
   value = aws_dynamodb_table.accountpoolcvlib.arn
 }
+
+output "accountpooltotal_table_name"{
+  value = aws_dynamodb_table.accountpooltotal.name
+}
+
+
+output "accountpooltotal_table_arn" {
+  value = aws_dynamodb_table.accountpooltotal.arn
+}

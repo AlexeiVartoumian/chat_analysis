@@ -399,3 +399,18 @@ output "coordinator_mana_sqs_queue_name" {
     value = aws_sqs_queue.sqs_hub_requests_mana.name
 }
 
+output "coordinator_reed_sqs_queue_arn" {
+    description = "sqs arn"
+    value = aws_sqs_queue.sqs_hub_requests_reed.arn   
+}
+
+output "coordinator_reed_sqs_queue_id" {
+    description = "sqs arn"
+    value = aws_sqs_queue.sqs_hub_requests_reed.id  
+}
+
+output "coordinator_reed_sqs_queue_name" {
+    description = "sqs_queue_name"
+    value = aws_sqs_queue.sqs_hub_requests_reed.name
+}
+

@@ -199,6 +199,11 @@ data "archive_file" "seek_mana_posts" {
     output_path = "${path.root}/module/sources/seek_mana_posts/seek_mana_posts.zip"
 }
 
+data "archive_file" "seek_reed_posts" {
+    type = "zip"
+    source_file = "${path.root}/module/sources/seek_reed_posts/seek_reed_posts.py"
+    output_path = "${path.root}/module/sources/seek_reed_posts/seek_reed_posts.zip"
+}
 
 
 
@@ -925,6 +930,28 @@ resource "aws_lambda_function" "seek_sf_posts" {
 }
 
 
+resource "aws_lambda_function" "seek_reed_posts" {
+    filename = data.archive_file.seek_reed_posts.output_path
+    source_code_hash = data.archive_file.seek_reed_posts.output_base64sha256
+    function_name = "seek_reed_posts"
+    role = var.aws_iam_role_main_arn
+    handler = "seek_reed_posts.lambda_handler"
+    runtime = "python3.13" 
+    timeout     = 900
+    layers = [aws_lambda_layer_version.requests_hub_layer.arn]
+    memory_size = 356
+    environment {
+        variables = {
+            RoleArn = var.aws_iam_role_main_arn
+            output_bucket= var.s3_output_bucket_reed_cache_name
+            sqs_queue_id = var.sqs_coordinator_reed_sqs_queue_id
+            s3_source_bucket = var.s3_output_bucket_reed_store_name
+            //TODO : if sqs_deadletter_arn = var.sqs_deadletter_arn it means parsing has gone wrong
+        }
+    }
+    #depends_on = [aws_cloudwatch_log_group.processor]
+}
+
 
 resource "aws_lambda_permission" "allow_sqs_request_deed" {
   statement_id  = "AllowExecutionFromSqs"
@@ -1331,4 +1358,20 @@ resource "aws_lambda_permission" "allow_sqs_request_mana" {
   function_name = aws_lambda_function.seek_mana_posts.function_name
   principal     = "sqs.amazonaws.com"
   source_arn    = var.sqs_cordinator_mana_arn
+}
+
+
+resource "aws_lambda_event_source_mapping" "processor_trigger_reed" {
+  event_source_arn = var.sqs_cordinator_reed_arn
+  function_name    = aws_lambda_function.seek_reed_posts.arn
+  batch_size       = 10
+  enabled          = var.polling_enabled
+  depends_on = [aws_lambda_function.seek_reed_posts]
+}
+resource "aws_lambda_permission" "allow_sqs_request_reed" {
+  statement_id  = "AllowExecutionFromSqs"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.seek_reed_posts.function_name
+  principal     = "sqs.amazonaws.com"
+  source_arn    = var.sqs_cordinator_reed_arn
 }

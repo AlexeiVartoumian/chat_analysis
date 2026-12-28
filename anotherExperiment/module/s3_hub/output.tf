@@ -883,3 +883,62 @@ output "s3_bucket_output_adzu_store_name" {
     description = "s3 bucket file"
     value = aws_s3_bucket.output_store_adzu_store.bucket
 }
+
+
+output "s3_bucket_output_total_cache_arn" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_total_cache.arn
+}
+output "s3_bucket_output_total_cache_id" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_total_cache.id
+}
+
+output "s3_bucket_output_total_cache_name" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_total_cache.bucket
+}
+
+
+output "s3_bucket_output_total_store_arn" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_total_store.arn
+}
+output "s3_bucket_output_total_store_id" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_total_store.id
+}
+
+output "s3_bucket_output_total_store_name" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_total_store.bucket
+}
+
+output "s3_bucket_output_reed_cache_arn" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_reed_cache.arn
+}
+output "s3_bucket_output_reed_cache_id" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_reed_cache.id
+}
+
+output "s3_bucket_output_reed_cache_name" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_reed_cache.bucket
+}
+
+
+output "s3_bucket_output_reed_store_arn" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_reed_store.arn
+}
+output "s3_bucket_output_reed_store_id" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_reed_store.id
+}
+
+output "s3_bucket_output_reed_store_name" {
+    description = "s3 bucket file"
+    value = aws_s3_bucket.output_store_reed_store.bucket
+}

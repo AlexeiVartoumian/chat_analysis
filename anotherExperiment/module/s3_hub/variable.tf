@@ -364,3 +364,27 @@ variable "s3_bucket_name_output_cvlib_store" {
     description = "name of bucket"
     default = "output-store-cvlib-store"
 }
+
+variable "s3_bucket_name_output_total_cache" {
+    type = string
+    description = "name of bucket"
+    default = "output-store-total-cache"
+}
+
+variable "s3_bucket_name_output_total_store" {
+    type = string
+    description = "name of bucket"
+    default = "output-store-total-store"
+}
+
+variable "s3_bucket_name_output_reed_cache" {
+    type = string
+    description = "name of bucket"
+    default = "output-store-reed-cache"
+}
+
+variable "s3_bucket_name_output_reed_store" {
+    type = string
+    description = "name of bucket"
+    default = "output-store-reed-store"
+}

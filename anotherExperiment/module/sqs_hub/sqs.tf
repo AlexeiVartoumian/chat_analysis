@@ -336,6 +336,19 @@ resource "aws_sqs_queue" "sqs_hub_requests_icim" {
 }
 
 
+resource "aws_sqs_queue" "sqs_hub_requests_reed" {
+  name                      = "workflow-cordinator-reed"
+  delay_seconds             = 90
+  max_message_size          = 2048
+  message_retention_seconds = 86400
+  receive_wait_time_seconds = 10
+  visibility_timeout_seconds = 1500
+  tags = {
+    Environment = "production"
+  }
+}
+
+
 
 
 
@@ -553,5 +566,14 @@ resource "aws_sqs_queue_policy" "sqs_hub_requests_mana"{
     policy = templatefile("${path.module}/sqs_access.tpl" ,{
         aws_account  = data.aws_caller_identity.current.account_id
         sqs_queuename  = aws_sqs_queue.sqs_hub_requests_mana.name
+    })
+}
+
+
+resource "aws_sqs_queue_policy" "sqs_hub_requests_reed"{
+    queue_url = aws_sqs_queue.sqs_hub_requests_reed.id
+    policy = templatefile("${path.module}/sqs_access.tpl" ,{
+        aws_account  = data.aws_caller_identity.current.account_id
+        sqs_queuename  = aws_sqs_queue.sqs_hub_requests_reed.name
     })
 }

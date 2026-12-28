@@ -168,6 +168,13 @@ variable "sqs_cordinator_mana_arn" {
     type = string
 }
 
+variable "sqs_coordinator_reed_sqs_queue_id" {
+    type = string 
+}
+variable "sqs_cordinator_reed_arn" {
+    type = string
+}
+
 
 
 
@@ -370,6 +377,12 @@ variable "s3_output_bucket_mana_cache_name" {
     type = string
 }
 variable "s3_output_bucket_mana_store_name" {
+    type = string
+}
+variable "s3_output_bucket_reed_cache_name" {
+    type = string
+}
+variable "s3_output_bucket_reed_store_name" {
     type = string
 }
 

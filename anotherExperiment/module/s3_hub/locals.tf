@@ -90,4 +90,10 @@ locals{
 
     s3_bucket_name_output_cvlib_cache = var.s3_bucket_name_output_cvlib_cache
     s3_bucket_name_output_cvlib_store = var.s3_bucket_name_output_cvlib_store
+
+    s3_bucket_name_output_total_cache = var.s3_bucket_name_output_total_cache
+    s3_bucket_name_output_total_store = var.s3_bucket_name_output_total_store
+
+    s3_bucket_name_output_reed_cache = var.s3_bucket_name_output_reed_cache
+    s3_bucket_name_output_reed_store = var.s3_bucket_name_output_reed_store
 }
