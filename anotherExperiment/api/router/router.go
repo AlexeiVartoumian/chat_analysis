@@ -356,5 +356,12 @@ func MainRouter(authMiddleware *auth.AuthMiddleware, h *handlers.Handler) *http.
 	// 	http.HandlerFunc(h.SendIcimLifecycle),
 	// ))
 
+	mux.Handle("POST /seekreed", authMiddleware.Authenticate(models.ScopeAdmin)(
+		http.HandlerFunc(h.SqsBlasterReed),
+	))
+	// mux.Handle("POST /sendcvliblifecycle", authMiddleware.Authenticate(models.ScopeAdmin)(
+	// 	http.HandlerFunc(h.SendIcimLifecycle),
+	// ))
+
 	return mux
 }
