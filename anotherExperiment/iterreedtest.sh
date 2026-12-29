@@ -9,7 +9,6 @@ while IFS= read -r file; do
 
     elif [ "$type" = "PROCESSEDJOBSREED" ]; then
         ./start insert $file JOBS_REED
-        ./start insert $file JOB_LIFECYCLE_REED
 
     elif [ "$type" = "JOBDESCRIPTIONREED" ]; then
         ./start insert $file JOB_DESCRIPTIONS_REED
