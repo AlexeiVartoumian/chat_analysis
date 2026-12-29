@@ -215,6 +215,16 @@ func CsvFile(filepath string, tablename string) error {
 		return nil
 	}
 
+	if tablename == "FILE_KEYS_TOTAL" {
+		InsertNewKeys(filepath, tablename)
+		return nil
+	}
+
+	if tablename == "FILE_KEYS_REED" {
+		InsertNewKeys(filepath, tablename)
+		return nil
+	}
+
 	file, err := os.Open(filepath)
 	if err != nil {
 		//return ErrorHandler(err, ""), jobModel
